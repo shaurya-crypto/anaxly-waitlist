@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
+import { Link } from 'react-router-dom'
 import { CtaPair } from '../components/Buttons'
 
 const POINTS = [
@@ -151,6 +152,18 @@ export default function Landing({ onReserve }: { onReserve: () => void }) {
             <p>{x.p}</p>
           </article>
         ))}
+      </section>
+
+      <section className="crash-promo" aria-label="Anaxly Crash Course">
+        <div className="crash-promo-inner" data-spot onPointerMove={spot}>
+          <p className="eyebrow">New · Anaxly Crash Course</p>
+          <h2>Boards close? Finish the syllabus in 45 days.</h2>
+          <p>
+            A separate 60-day CBSE programme for Classes 9–12: 45 days of live 1-on-1 classes, then 15 days of
+            revision with weekly, monthly and final mock tests. One fee per class, from ₹4,499.
+          </p>
+          <Link to="/crash-course" className="btn btn-primary lg"><span>See the Crash Course</span></Link>
+        </div>
       </section>
 
       <section className="closing">

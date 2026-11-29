@@ -54,7 +54,7 @@ export function Privacy() {
 
       <h2>5. Protection of Minor Students</h2>
       <p>
-        Anaxly is built strictly for school students in <strong>Classes 9–12</strong> (CBSE, ICSE, and IB). If you are under
+        Anaxly is built strictly for school students in <strong>Classes 9–12</strong> (CBSE). If you are under
         18, please have a parent or guardian complete the waitlist reservation or payment with their consent. Parents and
         guardians may ask us to delete a child&rsquo;s entry at any time.
       </p>
@@ -86,7 +86,7 @@ export function Terms() {
       <p>
         These Terms cover your use of the <strong>Anaxly waitlist and early-access checkout website</strong>. By
         verifying your email, reserving a seat, or completing payment, you agree to them and to our Privacy Policy.
-        Anaxly is designed exclusively for school students in <strong>Classes 9 to 12</strong> (CBSE, ICSE and IB). If
+        Anaxly is designed exclusively for school students in <strong>Classes 9 to 12</strong> (CBSE). If
         you are under 18, you confirm you have a parent or guardian&rsquo;s consent.
       </p>
 

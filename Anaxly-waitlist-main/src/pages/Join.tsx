@@ -16,9 +16,9 @@ import {
   type PlanId,
 } from '../lib/supabase'
 import { loadRazorpayScript } from '../lib/razorpay'
-import { PLANS } from '../lib/plans'
+import { CRASH_COURSES, PLANS, isCrashPlan } from '../lib/plans'
 
-const isPlan = (v: string | null): v is PlanId => PLANS.some((p) => p.id === v)
+const isPlan = (v: string | null): v is PlanId => PLANS.some((p) => p.id === v) || isCrashPlan(v)
 
 function formatInr(paise: number): string {
   return `₹${Math.round(paise / 100).toLocaleString('en-IN')}`
@@ -51,9 +51,15 @@ export default function Join() {
   >(null)
   const [copied, setCopied] = useState(false)
 
-  const chosen = PLANS.find((p) => p.id === plan)!
+  const crash = CRASH_COURSES.find((c) => c.id === plan)
+  const chosen = crash
+    ? { name: crash.name, monthly: 0, annual: 0 }
+    : PLANS.find((p) => p.id === plan)!
+  const changeTo = crash ? '/crash-course' : '/reserve'
   const isPaidPlan = plan !== 'free'
-  const basePaise = isPaidPlan ? (cycle === 'annual' ? chosen.annual * 12 : chosen.monthly) * 100 : 0
+  const basePaise = crash
+    ? crash.price * 100
+    : isPaidPlan ? (cycle === 'annual' ? chosen.annual * 12 : chosen.monthly) * 100 : 0
   const discountPaise = isPaidPlan && appliedCode?.ok ? appliedCode.discountPaise : 0
   const finalPaise = isPaidPlan ? Math.max(0, basePaise - discountPaise) : 0
   const displayFinalPaise = finalPaise > 0 && finalPaise < 100 ? 100 : finalPaise
@@ -253,7 +259,7 @@ export default function Join() {
         amount: order.amountPaise,
         currency: order.currency ?? 'INR',
         name: 'Anaxly',
-        description: `${chosen.name} (${cycle === 'annual' ? 'Annual' : 'Monthly'})`,
+        description: crash ? `${chosen.name} (60 days)` : `${chosen.name} (${cycle === 'annual' ? 'Annual' : 'Monthly'})`,
         order_id: order.orderId,
         prefill: { email: cleanEmail },
         theme: { color: '#1F3852' },
@@ -319,7 +325,7 @@ export default function Join() {
                 : <>Your subscription for <b>{done.subscription.email}</b> is active. Check your inbox or contact <b>support@anaxly.in</b> for a copy of your receipt.</>}
             </p>
             <div className="receipt-box">
-              <div><span>Plan</span><b>{chosen.name} ({done.subscription.billingCycle})</b></div>
+              <div><span>Plan</span><b>{chosen.name} ({crash ? '60-day course' : done.subscription.billingCycle})</b></div>
               {done.subscription.discountPaise > 0 && done.subscription.appliedCode && (
                 <div><span>Code ({done.subscription.appliedCode})</span><b className="ok-text">−{formatInr(done.subscription.discountPaise)}</b></div>
               )}
@@ -357,12 +363,12 @@ export default function Join() {
                 </div>
               </div>
             )}
-            <Link to="/reserve" className="btn btn-ghost md"><span>Change plan</span></Link>
+            <Link to={changeTo} className="btn btn-ghost md"><span>Change plan</span></Link>
           </>
         ) : (
           <>
             <p className="eyebrow">{isPaidPlan ? 'Early Access Checkout' : 'Join the waitlist'}</p>
-            <h1>{isPaidPlan ? `Subscribe to ${chosen.name}` : 'Reserve your free seat'}</h1>
+            <h1>{crash ? `Enrol in the ${chosen.name}` : isPaidPlan ? `Subscribe to ${chosen.name}` : 'Reserve your free seat'}</h1>
             <p className="auth-sub">
               Verify your email with a 6-digit code, apply a referral or discount code if you have one, and {isPaidPlan ? 'complete payment securely via Razorpay.' : 'lock in your free spot.'}
             </p>
@@ -372,14 +378,16 @@ export default function Join() {
               <div className="field">
                 <span>Selected plan</span>
                 <p className="auth-sub" style={{ fontSize: 14, margin: 0 }}>
-                  <b>{chosen.name}</b> — {plan === 'free'
+                  <b>{chosen.name}</b> — {crash
+                    ? `${formatInr(basePaise)} one-time · 60 days, all features`
+                    : plan === 'free'
                     ? 'Free forever'
                     : `₹${(cycle === 'annual' ? chosen.annual : chosen.monthly).toLocaleString('en-IN')}/mo (${cycle === 'annual' ? `${formatInr(basePaise)}/yr` : 'billed monthly'})`}
-                  {' · '}<Link className="plain-link" to="/reserve">Change</Link>
+                  {' · '}<Link className="plain-link" to={changeTo}>Change</Link>
                 </p>
               </div>
 
-              {isPaidPlan && (
+              {isPaidPlan && !crash && (
                 <div className="cycle" role="group" aria-label="Billing cycle">
                   {(['monthly', 'annual'] as const).map((c) => (
                     <button key={c} type="button" aria-pressed={cycle === c} className={cycle === c ? 'on' : ''} onClick={() => setCycle(c)}>

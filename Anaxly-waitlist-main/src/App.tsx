@@ -10,6 +10,7 @@ import Landing from './pages/Landing'
 import Pricing from './pages/Pricing'
 import Join from './pages/Join'
 import Careers from './pages/Careers'
+import CrashCourse from './pages/CrashCourse'
 import { Privacy, Terms } from './pages/Legal'
 import NotFound from './pages/NotFound'
 import { rememberReferral } from './lib/supabase'
@@ -56,6 +57,7 @@ export default function App() {
           <Route path="/" element={<Landing onReserve={reserve} />} />
           <Route path="/reserve" element={<Pricing selectOnly />} />
           <Route path="/pricing" element={<Pricing />} />
+          <Route path="/crash-course" element={<CrashCourse />} />
           <Route path="/join" element={<Join />} />
           <Route path="/careers" element={<Careers />} />
           <Route path="/privacy" element={<Privacy />} />
