@@ -31,6 +31,8 @@ export const SITE_JSON_LD = {
       description:
         'Anaxly is a personal AI tutor for CBSE students in India that teaches Maths and Science one-on-one, live on an interactive chalkboard.',
       areaServed: 'IN',
+      email: 'support@anaxly.in',
+      contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: 'support@anaxly.in', areaServed: 'IN', availableLanguage: 'en' },
     },
     {
       '@type': 'WebSite',
@@ -73,7 +75,7 @@ export const ROUTES: RouteMeta[] = [
     description:
       'Anaxly is a personal AI tutor that teaches CBSE Maths and Science one-on-one, live on a chalkboard, at a fraction of the cost of a private tutor. Reserve your seat.',
     body: `<h1>A personal tutor that thinks with you.</h1>
-<p>Anaxly teaches Maths and Science one-on-one, live on a chalkboard, at a fraction of the cost of a private tutor.</p>
+<p>Anaxly is a personal AI tutor for CBSE Maths and Science. It teaches one-on-one, live on a chalkboard, asking questions instead of lecturing, at a fraction of the cost of a private tutor.</p>
 <p>Socratic voice lessons: it asks, you think. Built around the CBSE (NCERT) curriculum.</p>
 <h2>Anaxly Crash Course</h2>
 <p>Boards close? Finish the syllabus in 45 days. <a href="/crash-course">See the CBSE Crash Course</a>.</p>
@@ -88,12 +90,12 @@ export const ROUTES: RouteMeta[] = [
     jsonLd: [crashCourseJsonLd],
     body: `<p>Anaxly Crash Course · CBSE · Classes 9–12</p>
 <h1>The whole syllabus in 45 days. Then 15 days of revision.</h1>
-<p>A short, exam-focused programme taught through live 1-on-1 Socratic AI tutoring on an interactive chalkboard. One course per class, one fee, every feature included.</p>
+<p>The Anaxly CBSE Crash Course is a 60-day, exam-focused programme for Classes 9–12, taught through live 1-on-1 Socratic AI tutoring on an interactive chalkboard. One course per class, one fee, every feature included.</p>
 <h2>Crash course fees</h2>
 <ul>${CRASH_COURSES.map((c) => `<li>Class ${c.cls}: ${inr(c.price)}</li>`).join('')}</ul>
-<h2>Two phases, 60 days</h2>
+<h2>How does the 60-day crash course work?</h2>
 <p>45 days to cover the full CBSE syllabus, then 15 days of revision and mock tests.</p>
-<h2>Mock tests and answer checking</h2>
+<h2>How are mock tests checked?</h2>
 <p>Weekly, monthly and final mock tests, with answers checked step by step against CBSE marking keys.</p>
 <p><a href="/join?plan=crash10">Enrol</a> · <a href="/">About Anaxly</a></p>`,
   },

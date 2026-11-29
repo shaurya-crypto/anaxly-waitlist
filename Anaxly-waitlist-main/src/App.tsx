@@ -10,7 +10,7 @@ import Landing from './pages/Landing'
 const Pricing = lazy(() => import('./pages/Pricing'))
 const Join = lazy(() => import('./pages/Join'))
 const Careers = lazy(() => import('./pages/Careers'))
-const CrashCourse = lazy(() => import('./pages/CrashCourse'))
+import CrashCourse from './pages/CrashCourse'
 const Privacy = lazy(() => import('./pages/Legal').then((m) => ({ default: m.Privacy })))
 const Terms = lazy(() => import('./pages/Legal').then((m) => ({ default: m.Terms })))
 import NotFound from './pages/NotFound'
