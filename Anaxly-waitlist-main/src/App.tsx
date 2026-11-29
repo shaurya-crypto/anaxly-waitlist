@@ -11,6 +11,10 @@ const Pricing = lazy(() => import('./pages/Pricing'))
 const Join = lazy(() => import('./pages/Join'))
 const Careers = lazy(() => import('./pages/Careers'))
 import CrashCourse from './pages/CrashCourse'
+const HowItWorks = lazy(() => import('./pages/HowItWorks'))
+const BoardExamHub = lazy(() => import('./pages/BoardExam').then((m) => ({ default: m.BoardExamHub })))
+const RevisionPlan = lazy(() => import('./pages/BoardExam').then((m) => ({ default: m.RevisionPlan })))
+const MarkingScheme = lazy(() => import('./pages/BoardExam').then((m) => ({ default: m.MarkingScheme })))
 const Privacy = lazy(() => import('./pages/Legal').then((m) => ({ default: m.Privacy })))
 const Terms = lazy(() => import('./pages/Legal').then((m) => ({ default: m.Terms })))
 import NotFound from './pages/NotFound'
@@ -62,6 +66,13 @@ export default function App() {
           <Route path="/reserve" element={<Pricing selectOnly />} />
           <Route path="/pricing" element={<Pricing />} />
           <Route path="/crash-course" element={<CrashCourse />} />
+          {[9, 10, 11, 12].map((n) => (
+            <Route key={n} path={`/crash-course/class-${n}`} element={<CrashCourse key={n} forClass={n} />} />
+          ))}
+          <Route path="/how-it-works" element={<HowItWorks />} />
+          <Route path="/cbse-board-exam" element={<BoardExamHub />} />
+          <Route path="/cbse-board-exam/revision-plan" element={<RevisionPlan />} />
+          <Route path="/cbse-board-exam/marking-scheme" element={<MarkingScheme />} />
           <Route path="/join" element={<Join />} />
           <Route path="/careers" element={<Careers />} />
           <Route path="/privacy" element={<Privacy />} />

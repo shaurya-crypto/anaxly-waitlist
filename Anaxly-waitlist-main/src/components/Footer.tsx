@@ -13,6 +13,8 @@ export default function Footer({ onReserve }: { onReserve: () => void }) {
           <nav aria-label="Footer Navigation" className="footer-nav">
             <Link className="lhl" to="/pricing">Pricing</Link>
             <Link className="lhl" to="/crash-course">Crash Course</Link>
+            <Link className="lhl" to="/how-it-works">How it works</Link>
+            <Link className="lhl" to="/cbse-board-exam">Board exam prep</Link>
             <Link className="lhl" to="/careers">Careers</Link>
             <a className="lhl" href="mailto:support@anaxly.in?subject=Contact%20Anaxly">Contact</a>
           </nav>
