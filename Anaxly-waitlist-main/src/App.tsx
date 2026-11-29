@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import Lenis from 'lenis'
 import { gsap } from 'gsap'
@@ -7,11 +7,12 @@ import Nav from './components/Nav'
 import Footer from './components/Footer'
 import LineField from './components/LineField'
 import Landing from './pages/Landing'
-import Pricing from './pages/Pricing'
-import Join from './pages/Join'
-import Careers from './pages/Careers'
-import CrashCourse from './pages/CrashCourse'
-import { Privacy, Terms } from './pages/Legal'
+const Pricing = lazy(() => import('./pages/Pricing'))
+const Join = lazy(() => import('./pages/Join'))
+const Careers = lazy(() => import('./pages/Careers'))
+const CrashCourse = lazy(() => import('./pages/CrashCourse'))
+const Privacy = lazy(() => import('./pages/Legal').then((m) => ({ default: m.Privacy })))
+const Terms = lazy(() => import('./pages/Legal').then((m) => ({ default: m.Terms })))
 import NotFound from './pages/NotFound'
 import { rememberReferral } from './lib/supabase'
 import { useRouteMeta } from './seo/useRouteMeta'
@@ -55,6 +56,7 @@ export default function App() {
       <LineField />
       <Nav onReserve={reserve} />
       <main>
+        <Suspense fallback={null}>
         <Routes>
           <Route path="/" element={<Landing onReserve={reserve} />} />
           <Route path="/reserve" element={<Pricing selectOnly />} />
@@ -66,6 +68,7 @@ export default function App() {
           <Route path="/terms" element={<Terms />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
+        </Suspense>
       </main>
       <Footer onReserve={reserve} />
     </>
