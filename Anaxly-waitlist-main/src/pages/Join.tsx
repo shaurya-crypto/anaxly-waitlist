@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import {
   createCheckoutOrder,
+  createTokenPackOrder,
   getPublicSiteOrigin,
   rememberReferral,
   reserveVerifiedWaitlist,
@@ -10,6 +11,7 @@ import {
   validateCheckoutCode,
   verifyCheckoutPayment,
   verifyEmailOtp,
+  type PaidTokenPack,
   type CodeValidationResult,
   type Cycle,
   type PaidSubscription,
@@ -17,6 +19,7 @@ import {
 } from '../lib/supabase'
 import { loadRazorpayScript } from '../lib/razorpay'
 import { CRASH_COURSES, PLANS, isCrashPlan } from '../lib/plans'
+import { TOKEN_PACKS } from '../lib/plans'
 
 const isPlan = (v: string | null): v is PlanId => PLANS.some((p) => p.id === v) || isCrashPlan(v)
 
@@ -27,6 +30,8 @@ function formatInr(paise: number): string {
 export default function Join() {
   const [params] = useSearchParams()
   const rawPlan = params.get('plan')
+  const rawPack = params.get('pack')
+  const tokenPack = TOKEN_PACKS.find((item) => item.id === rawPack) ?? null
   const plan: PlanId = isPlan(rawPlan) ? rawPlan : 'topper'
   const [cycle, setCycle] = useState<Cycle>(params.get('cycle') === 'monthly' ? 'monthly' : 'annual')
 
@@ -36,7 +41,7 @@ export default function Join() {
   const [cooldown, setCooldown] = useState(0)
   const [verificationToken, setVerificationToken] = useState<string | null>(null)
 
-  const [initialPrefillRef] = useState(() => (params.get('ref') ?? storedReferral()).trim().toUpperCase())
+  const [initialPrefillRef] = useState(() => (tokenPack ? '' : (params.get('ref') ?? storedReferral()).trim().toUpperCase()))
   const [codeInput, setCodeInput] = useState(initialPrefillRef)
   const [appliedCode, setAppliedCode] = useState<CodeValidationResult | null>(null)
   const [codeBusy, setCodeBusy] = useState(false)
@@ -46,6 +51,7 @@ export default function Join() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [done, setDone] = useState<
     | { kind: 'paid'; subscription: PaidSubscription; emailSent: boolean }
+    | { kind: 'tokens'; purchase: PaidTokenPack }
     | { kind: 'reserved'; referralCode: string | null }
     | null
   >(null)
@@ -56,13 +62,15 @@ export default function Join() {
     ? { name: crash.name, monthly: 0, annual: 0 }
     : PLANS.find((p) => p.id === plan)!
   const changeTo = crash ? '/crash-course' : '/reserve'
-  const isPaidPlan = plan !== 'free'
-  const basePaise = crash
-    ? crash.price * 100
+  const isTokenPack = Boolean(tokenPack)
+  const isPaidPlan = plan !== 'free' && !isTokenPack
+  const basePaise = isTokenPack
+    ? tokenPack!.price * 100
+    : crash ? crash.price * 100
     : isPaidPlan ? (cycle === 'annual' ? chosen.annual * 12 : chosen.monthly) * 100 : 0
   const discountPaise = isPaidPlan && appliedCode?.ok ? appliedCode.discountPaise : 0
   const finalPaise = isPaidPlan ? Math.max(0, basePaise - discountPaise) : 0
-  const displayFinalPaise = finalPaise > 0 && finalPaise < 100 ? 100 : finalPaise
+  const displayFinalPaise = isTokenPack ? basePaise : finalPaise > 0 && finalPaise < 100 ? 100 : finalPaise
 
   useEffect(() => {
     if (cooldown <= 0) return
@@ -213,7 +221,7 @@ export default function Join() {
 
   async function handlePaySubmit(e: FormEvent) {
     e.preventDefault()
-    if (!isPaidPlan) {
+    if (plan === 'free' && !isTokenPack) {
       await handleReserveOnly()
       return
     }
@@ -232,7 +240,17 @@ export default function Join() {
     try {
       const cleanEmail = email.trim().toLowerCase()
       const activeCode = appliedCode?.ok && appliedCode.code ? appliedCode.code : undefined
-      const order = await createCheckoutOrder(cleanEmail, verificationToken, plan, cycle, activeCode)
+      const order = isTokenPack
+        ? await createTokenPackOrder(cleanEmail, verificationToken, tokenPack!.id)
+        : plan !== 'free'
+        ? await createCheckoutOrder(cleanEmail, verificationToken, plan, cycle, activeCode)
+        : null
+
+      if (!order) {
+        setBusyMode('idle')
+        setErrorMsg('Free waitlist seats do not require payment checkout.')
+        return
+      }
 
       if (!order.ok) {
         setBusyMode('idle')
@@ -240,10 +258,18 @@ export default function Join() {
         return
       }
 
-      if (order.zeroPaymentCompleted && order.subscription) {
+      if ('zeroPaymentCompleted' in order && order.zeroPaymentCompleted && order.subscription) {
         rememberReferral(null)
         setBusyMode('idle')
         setDone({ kind: 'paid', subscription: order.subscription, emailSent: Boolean(order.emailSent) })
+        return
+      }
+
+      if (order.amountPaise !== displayFinalPaise) {
+        setBusyMode('idle')
+        setErrorMsg(
+          `The checkout amount does not match your selection. You selected ${formatInr(displayFinalPaise)}, but the server returned ${formatInr(order.amountPaise ?? 0)}. No payment was started. Refresh the page and try again after the pricing update is deployed.`,
+        )
         return
       }
 
@@ -259,7 +285,9 @@ export default function Join() {
         amount: order.amountPaise,
         currency: order.currency ?? 'INR',
         name: 'Anaxly',
-        description: crash ? `${chosen.name} (60 days)` : `${chosen.name} (${cycle === 'annual' ? 'Annual' : 'Monthly'})`,
+        description: tokenPack
+          ? `${tokenPack.name} (${tokenPack.tokens.toLocaleString('en-IN')} tokens)`
+          : crash ? `${chosen.name} (60 days)` : `${chosen.name} (${cycle === 'annual' ? 'Annual' : 'Monthly'})`,
         order_id: order.orderId,
         prefill: { email: cleanEmail },
         theme: { color: '#1F3852' },
@@ -274,6 +302,9 @@ export default function Join() {
                 subscription: verified.subscription,
                 emailSent: Boolean(verified.emailSent),
               })
+            } else if (verified.ok && verified.tokenPack) {
+              rememberReferral(null)
+              setDone({ kind: 'tokens', purchase: verified.tokenPack })
             } else {
               setErrorMsg(verified.message ?? 'Payment verification failed. Contact support@anaxly.in.')
             }
@@ -300,7 +331,7 @@ export default function Join() {
     }
   }
 
-  const myReferralCode = done?.kind === 'paid' ? done.subscription.referralCode : done?.referralCode
+  const myReferralCode = done?.kind === 'paid' ? done.subscription.referralCode : done?.kind === 'reserved' ? done.referralCode : null
   const shareLink = myReferralCode ? `${getPublicSiteOrigin()}/?ref=${myReferralCode}` : ''
 
   async function copyLink() {
@@ -317,12 +348,12 @@ export default function Join() {
       <div className="auth-card beam">
         {done?.kind === 'paid' ? (
           <>
-            <p className="eyebrow" style={{ color: '#15803D' }}>Payment Successful • Subscription Active</p>
-            <h1>Welcome to {chosen.name}</h1>
+            <p className="eyebrow" style={{ color: '#15803D' }}>Payment Successful • {crash ? 'Crash Course Active' : 'Subscription Active'}</p>
+            <h1>{crash ? `You're enrolled in ${chosen.name}` : `Welcome to ${chosen.name}`}</h1>
             <p className="auth-sub">
               {done.emailSent
-                ? <>We sent your subscription confirmation &amp; receipt to <b>{done.subscription.email}</b> from <b>support@anaxly.in</b>.</>
-                : <>Your subscription for <b>{done.subscription.email}</b> is active. Check your inbox or contact <b>support@anaxly.in</b> for a copy of your receipt.</>}
+                ? <>We sent your {crash ? 'course enrollment confirmation' : 'subscription confirmation'} &amp; receipt to <b>{done.subscription.email}</b> from <b>support@anaxly.in</b>.</>
+                : <>Your {crash ? 'course' : 'subscription'} for <b>{done.subscription.email}</b> is active. Check your inbox or contact <b>support@anaxly.in</b> for a copy of your receipt.</>}
             </p>
             <div className="receipt-box">
               <div><span>Plan</span><b>{chosen.name} ({crash ? '60-day course' : done.subscription.billingCycle})</b></div>
@@ -344,6 +375,18 @@ export default function Join() {
               </div>
             )}
             <Link to="/" className="btn btn-primary md"><span>Back to home</span></Link>
+          </>
+        ) : done?.kind === 'tokens' ? (
+          <>
+            <p className="eyebrow" style={{ color: '#15803D' }}>Payment successful · tokens added</p>
+            <h1>{done.purchase.tokensGranted.toLocaleString('en-IN')} tokens purchased</h1>
+            <p className="auth-sub">Your {done.purchase.packName} has been credited to <b>{done.purchase.email}</b>. Booster tokens do not expire.</p>
+            <div className="receipt-box">
+              <div><span>Amount paid</span><b>{formatInr(tokenPack?.price ? tokenPack.price * 100 : 0)}</b></div>
+              <div><span>Payment ID</span><code>{done.purchase.paymentId}</code></div>
+              <div><span>Order ID</span><code>{done.purchase.orderId}</code></div>
+            </div>
+            <Link to="/pricing" className="btn btn-primary md"><span>Back to pricing</span></Link>
           </>
         ) : done?.kind === 'reserved' ? (
           <>
@@ -367,10 +410,10 @@ export default function Join() {
           </>
         ) : (
           <>
-            <p className="eyebrow">{isPaidPlan ? 'Early Access Checkout' : 'Join the waitlist'}</p>
-            <h1>{crash ? `Enrol in the ${chosen.name}` : isPaidPlan ? `Subscribe to ${chosen.name}` : 'Reserve your free seat'}</h1>
+            <p className="eyebrow">{isTokenPack ? 'Token pack checkout' : isPaidPlan ? 'Early Access Checkout' : 'Join the waitlist'}</p>
+            <h1>{isTokenPack ? `Buy ${tokenPack!.name}` : crash ? `Enrol in the ${chosen.name}` : isPaidPlan ? `Subscribe to ${chosen.name}` : 'Reserve your free seat'}</h1>
             <p className="auth-sub">
-              Verify your email with a 6-digit code, apply a referral or discount code if you have one, and {isPaidPlan ? 'complete payment securely via Razorpay.' : 'lock in your free spot.'}
+              Verify your email with a 6-digit code, then {isTokenPack ? 'pay securely via Razorpay. These tokens never expire.' : crash ? 'pay securely via Razorpay for this one-time 60-day course.' : isPaidPlan ? 'apply an optional code and pay securely via Razorpay. Your plan renews manually.' : 'lock in your free spot.'}
             </p>
 
             <form onSubmit={handlePaySubmit}>
@@ -378,20 +421,20 @@ export default function Join() {
               <div className="field">
                 <span>Selected plan</span>
                 <p className="auth-sub" style={{ fontSize: 14, margin: 0 }}>
-                  <b>{chosen.name}</b> — {crash
-                    ? `${formatInr(basePaise)} one-time · 60 days, all features`
-                    : plan === 'free'
-                    ? 'Free forever'
+                  <b>{isTokenPack ? tokenPack!.name : chosen.name}</b> — {isTokenPack
+                    ? `${tokenPack!.tokens.toLocaleString('en-IN')} tokens · never expire · ${formatInr(basePaise)}`
+                    : crash ? `${formatInr(basePaise)} one-time · 60 days`
+                    : plan === 'free' ? '50 tokens one time · not a monthly refresh'
                     : `₹${(cycle === 'annual' ? chosen.annual : chosen.monthly).toLocaleString('en-IN')}/mo (${cycle === 'annual' ? `${formatInr(basePaise)}/yr` : 'billed monthly'})`}
-                  {' · '}<Link className="plain-link" to={changeTo}>Change</Link>
+                  {!isTokenPack && <> {' · '}<Link className="plain-link" to="/reserve">Change</Link></>}
                 </p>
               </div>
 
-              {isPaidPlan && !crash && (
+              {isPaidPlan && !crash && !isTokenPack && (
                 <div className="cycle" role="group" aria-label="Billing cycle">
                   {(['monthly', 'annual'] as const).map((c) => (
                     <button key={c} type="button" aria-pressed={cycle === c} className={cycle === c ? 'on' : ''} onClick={() => setCycle(c)}>
-                      {c === 'monthly' ? 'Monthly' : 'Annual (Save 18–25%)'}
+                      {c === 'monthly' ? 'Monthly' : 'Annual (one payment for 12 months)'}
                     </button>
                   ))}
                 </div>
@@ -465,7 +508,7 @@ export default function Join() {
               )}
 
               {/* Step 2: Single Referral / Discount Code ("One code, one use") */}
-              <div className="field">
+              {!isTokenPack && <div className="field">
                 <span>
                   {isPaidPlan ? '2. Referral or Discount Code' : '2. Referral Code'}{' '}
                   <small>(optional · one code, one use)</small>
@@ -505,13 +548,13 @@ export default function Join() {
                   </p>
                 )}
                 {codeError && <p className="err">{codeError}</p>}
-              </div>
+              </div>}
 
               {/* Order Summary for Paid Plans */}
-              {isPaidPlan && (
+              {(isPaidPlan || isTokenPack) && (
                 <div className="summary-box">
                   <div>
-                    <span>{chosen.name} ({cycle})</span>
+                    <span>{isTokenPack ? `${tokenPack!.name} · ${tokenPack!.tokens} tokens` : crash ? `${chosen.name} (60-day course)` : `${chosen.name} (${cycle})`}</span>
                     <span>{formatInr(basePaise)}</span>
                   </div>
                   {discountPaise > 0 && appliedCode?.code && (
@@ -545,13 +588,17 @@ export default function Join() {
                     ? 'Confirming subscription…'
                     : busyMode === 'reserving'
                     ? 'Reserving seat…'
+                    : isTokenPack
+                    ? `Pay ${formatInr(displayFinalPaise)} & Add Tokens`
+                    : crash
+                    ? `Pay ${formatInr(displayFinalPaise)} & Enrol`
                     : isPaidPlan
                     ? `Pay ${formatInr(displayFinalPaise)} & Activate Seat`
                     : 'Join Free Waitlist'}
                 </span>
               </button>
 
-              {isPaidPlan && (
+              {isPaidPlan && !crash && !isTokenPack && (
                 <button
                   type="button"
                   className="btn btn-ghost md"

@@ -1,16 +1,22 @@
 // Supabase Edge Function: handles "One code, one use" validation, verified waitlist reservation,
 // Razorpay order creation, payment signature verification, and immediate Brevo subscription confirmation email.
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2'
-import { createWaitlistEmailStore, dispatchSubscriptionEmailIfNeeded, type WaitlistDbLike } from '../_shared/brevo.ts'
+import { createWaitlistOrderEmailStore, dispatchSubscriptionEmailIfNeeded, type WaitlistOrderDbLike } from '../_shared/brevo.ts'
 import { handleCors, json } from '../_shared/cors.ts'
 import { hmacSha256Hex, timingSafeEqual, verifyVerificationToken } from '../_shared/crypto.ts'
 import {
   REFERRAL_DISCOUNT_PERCENT,
   computeBaseAmountPaise,
+  computeTokenPackAmountPaise,
   formatInrFromPaise,
   isBillingCycle,
+  isCrashPlanId,
   isPaidPlanId,
   isPlanId,
+  isTokenPackId,
+  TOKEN_PACKS,
+  minimumSafePlanAmountPaise,
+  minimumSafeTokenPackPricePaise,
   type BillingCycle,
   type PlanId,
 } from '../_shared/plans.ts'
@@ -136,6 +142,13 @@ async function resolveSingleCode(params: {
       label = `${formatInrFromPaise(promo.discount_value * 100)} off (${code})`
     }
     discountPaise = Math.min(discountPaise, basePaise)
+    if (params.plan !== 'free' && !isCrashPlanId(params.plan)) {
+      const safeDiscount = Math.max(0, basePaise - minimumSafePlanAmountPaise(params.plan, params.cycle))
+      if (discountPaise > safeDiscount) {
+        discountPaise = safeDiscount
+        label = `${formatInrFromPaise(discountPaise)} off (${code}; margin-safe amount)`
+      }
+    }
 
     return { ok: true, code, codeType: 'promo', discountPaise, label }
   }
@@ -154,13 +167,17 @@ async function resolveSingleCode(params: {
     return { ok: false, reason: 'self_referral', message: 'You cannot use your own referral code.' }
   }
 
-  const discountPaise = Math.round((basePaise * REFERRAL_DISCOUNT_PERCENT) / 100)
+  let discountPaise = Math.round((basePaise * REFERRAL_DISCOUNT_PERCENT) / 100)
+  if (params.plan !== 'free' && !isCrashPlanId(params.plan)) {
+    const safeDiscount = Math.max(0, basePaise - minimumSafePlanAmountPaise(params.plan, params.cycle))
+    if (discountPaise > safeDiscount) discountPaise = safeDiscount
+  }
   return {
     ok: true,
     code,
     codeType: 'referral',
     discountPaise,
-    label: `${REFERRAL_DISCOUNT_PERCENT}% referral discount (${code})`,
+    label: `${formatInrFromPaise(discountPaise)} referral discount (${code}${discountPaise < Math.round((basePaise * REFERRAL_DISCOUNT_PERCENT) / 100) ? '; margin-safe amount' : ''})`,
   }
 }
 
@@ -170,7 +187,7 @@ async function sendSubscriptionEmail(
   orderId: string,
 ): Promise<boolean> {
   return dispatchSubscriptionEmailIfNeeded(
-    createWaitlistEmailStore(db as unknown as WaitlistDbLike),
+    createWaitlistOrderEmailStore(db as unknown as WaitlistOrderDbLike),
     rpcResult,
     orderId,
   )
@@ -240,6 +257,9 @@ Deno.serve(async (req) => {
     if (!isPlanId(body?.plan) || !isBillingCycle(body?.billingCycle)) {
       return json({ ok: false, error: 'invalid_plan', message: 'Invalid plan selection.' }, 400)
     }
+    if (isCrashPlanId(body.plan)) {
+      return json({ ok: false, error: 'payment_required', message: 'Crash Course enrollment requires payment checkout.' }, 400)
+    }
 
     const { data: existing } = await db
       .from('waitlist')
@@ -307,7 +327,67 @@ Deno.serve(async (req) => {
       return json({ ok: false, error: 'server_error', message: 'Could not save your waitlist seat.' }, 500)
     }
 
+    if (body.plan === 'free') {
+      const { error: grantErr } = await db.rpc('grant_free_waitlist_tokens', { p_email: email })
+      if (grantErr) {
+        console.error('free token grant failed:', grantErr.message)
+        return json({ ok: false, error: 'server_error', message: 'Your seat was saved, but the free trial could not be initialized. Please contact support.' }, 500)
+      }
+    }
+
     return json({ ok: true, referralCode: saved.referral_code })
+  }
+
+  if (action === 'create_token_pack_order') {
+    if (!isTokenPackId(body?.packId)) {
+      return json({ ok: false, error: 'invalid_token_pack', message: 'Choose a valid token pack.' }, 400)
+    }
+    const pack = TOKEN_PACKS[body.packId]
+    const amountPaise = computeTokenPackAmountPaise(body.packId)
+    if (amountPaise < minimumSafeTokenPackPricePaise(body.packId)) {
+      return json({ ok: false, error: 'margin_floor', message: 'This token pack price is not currently available.' }, 500)
+    }
+    const rzpKeyId = env('RAZORPAY_KEY_ID')
+    const rzpKeySecret = env('RAZORPAY_KEY_SECRET')
+    const receipt = `anx_${Date.now()}_${crypto.randomUUID().slice(0, 6)}`
+    const rzpRes = await fetch('https://api.razorpay.com/v1/orders', {
+      method: 'POST',
+      headers: {
+        Authorization: `Basic ${btoa(`${rzpKeyId}:${rzpKeySecret}`)}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        amount: amountPaise,
+        currency: 'INR',
+        receipt,
+        notes: { email, productType: 'token_pack', tokenPackId: body.packId, source: 'anaxly-waitlist' },
+      }),
+    })
+    if (!rzpRes.ok) {
+      console.error('Razorpay token pack order failed:', rzpRes.status, await rzpRes.text())
+      return json({ ok: false, error: 'razorpay_order_failed', message: 'Could not initialize payment gateway. Please try again.' }, 502)
+    }
+    const rzpOrder = await rzpRes.json()
+    const orderId = String(rzpOrder.id)
+    const { error: insertErr } = await db.from('waitlist_orders').insert({
+      order_id: orderId,
+      email,
+      product_type: 'token_pack',
+      token_pack_id: body.packId,
+      plan: null,
+      billing_cycle: null,
+      base_amount_paise: amountPaise,
+      discount_paise: 0,
+      final_amount_paise: amountPaise,
+      currency: 'INR',
+      status: 'created',
+      metadata: { receipt },
+    })
+    if (insertErr) {
+      console.error('token pack order insert failed:', insertErr.message)
+      return json({ ok: false, error: 'server_error', message: 'Unable to record token pack order.' }, 500)
+    }
+    return json({ ok: true, orderId, amountPaise, currency: 'INR', keyId: rzpKeyId, packId: body.packId, tokens: pack.tokens })
   }
 
   if (action === 'create_order') {
@@ -317,19 +397,30 @@ Deno.serve(async (req) => {
 
     const { data: existingWaitlist } = await db
       .from('waitlist')
-      .select('payment_status')
+      .select('payment_status, plan, billing_cycle, subscription_ends_at')
       .eq('email', email)
       .maybeSingle()
 
-    if (existingWaitlist?.payment_status === 'paid') {
+    if (isCrashPlanId(body.plan) && existingWaitlist?.subscription_ends_at
+      && new Date(existingWaitlist.subscription_ends_at).getTime() > Date.now()) {
       return json({
-        ok: false,
-        error: 'already_subscribed',
-        message: 'This email already has an active paid subscription.',
+        ok: false, error: 'active_plan_exists',
+        message: 'Please wait until your current paid access ends before enrolling in a Crash Course.',
+      }, 409)
+    }
+
+    if (!isCrashPlanId(body.plan) && existingWaitlist?.subscription_ends_at && new Date(existingWaitlist.subscription_ends_at).getTime() > Date.now()
+      && (existingWaitlist.plan !== body.plan || existingWaitlist.billing_cycle !== body.billingCycle)) {
+      return json({
+        ok: false, error: 'active_plan_change_unavailable',
+        message: 'Your current plan is still active. You can renew it now or change plans after it expires.',
       }, 409)
     }
 
     const basePaise = computeBaseAmountPaise(body.plan, body.billingCycle)
+    if (!isCrashPlanId(body.plan) && basePaise < minimumSafePlanAmountPaise(body.plan, body.billingCycle)) {
+      return json({ ok: false, error: 'margin_floor', message: 'This plan price is not currently available.' }, 500)
+    }
     const resolved = await resolveSingleCode({
       db,
       email,
@@ -352,6 +443,7 @@ Deno.serve(async (req) => {
       const { error: freeInsertErr } = await db.from('waitlist_orders').insert({
         order_id: freeOrderId,
         email,
+        product_type: isCrashPlanId(body.plan) ? 'crash_course' : 'subscription',
         plan: body.plan,
         billing_cycle: body.billingCycle,
         base_amount_paise: basePaise,
@@ -432,6 +524,7 @@ Deno.serve(async (req) => {
     const { error: orderInsertErr } = await db.from('waitlist_orders').insert({
       order_id: orderId,
       email,
+      product_type: isCrashPlanId(body.plan) ? 'crash_course' : 'subscription',
       plan: body.plan,
       billing_cycle: body.billingCycle,
       base_amount_paise: basePaise,
@@ -479,12 +572,25 @@ Deno.serve(async (req) => {
 
     const { data: orderRow, error: orderErr } = await db
       .from('waitlist_orders')
-      .select('email')
+      .select('email, product_type, token_pack_id, final_amount_paise')
       .eq('order_id', orderId)
       .maybeSingle()
 
     if (orderErr || !orderRow || orderRow.email !== email) {
       return json({ ok: false, error: 'order_not_found', message: 'Payment order not found for this email.' }, 404)
+    }
+
+    const paymentRes = await fetch(`https://api.razorpay.com/v1/payments/${encodeURIComponent(paymentId)}`, {
+      headers: { Authorization: `Basic ${btoa(`${env('RAZORPAY_KEY_ID')}:${rzpKeySecret}`)}` },
+    })
+    if (!paymentRes.ok) {
+      console.error('Razorpay payment fetch failed:', paymentRes.status, await paymentRes.text())
+      return json({ ok: false, error: 'payment_status_unavailable', message: 'Could not confirm payment status yet. Please retry in a moment.' }, 502)
+    }
+    const paymentEntity = await paymentRes.json()
+    if (paymentEntity.id !== paymentId || paymentEntity.order_id !== orderId || paymentEntity.status !== 'captured'
+      || paymentEntity.captured !== true || paymentEntity.amount !== orderRow.final_amount_paise || paymentEntity.currency !== 'INR') {
+      return json({ ok: false, error: 'payment_not_captured', message: 'Payment is not captured for the expected amount yet. Please retry shortly.' }, 409)
     }
 
     const { data: rpcData, error: rpcErr } = await db.rpc('complete_waitlist_payment', {
@@ -496,6 +602,22 @@ Deno.serve(async (req) => {
     if (rpcErr || !rpcData?.ok) {
       console.error('complete_waitlist_payment failed:', rpcErr?.message, rpcData)
       return json({ ok: false, error: 'activation_failed', message: 'Payment succeeded but subscription activation failed. Contact support@anaxly.in.' }, 500)
+    }
+
+    if (orderRow.product_type === 'token_pack') {
+      const pack = isTokenPackId(orderRow.token_pack_id) ? TOKEN_PACKS[orderRow.token_pack_id] : null
+      if (!pack) return json({ ok: false, error: 'invalid_token_pack', message: 'Token pack is unavailable.' }, 500)
+      return json({
+        ok: true,
+        tokenPack: {
+          email,
+          packId: orderRow.token_pack_id,
+          packName: pack.name,
+          tokensGranted: Number(rpcData.tokens_granted ?? pack.tokens),
+          paymentId: String(rpcData.payment_id ?? paymentId),
+          orderId,
+        },
+      })
     }
 
     const emailSent = await sendSubscriptionEmail(db, rpcData, orderId)

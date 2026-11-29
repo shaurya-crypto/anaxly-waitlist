@@ -42,6 +42,33 @@ export interface PaidSubscription {
   endsAt?: string | null
 }
 
+export interface PaidTokenPack {
+  email: string
+  packId: string
+  packName: string
+  tokensGranted: number
+  paymentId: string
+  orderId: string
+}
+
+export function createTokenPackOrder(email: string, verificationToken: string, packId: string) {
+  return callEdgeFn<{
+    ok: boolean
+    orderId?: string
+    amountPaise?: number
+    currency?: string
+    keyId?: string
+    packId?: string
+    tokens?: number
+    message?: string
+  }>('waitlist-checkout', {
+    action: 'create_token_pack_order',
+    email,
+    verificationToken,
+    packId,
+  })
+}
+
 async function callEdgeFn<T>(fnName: string, payload: Record<string, unknown>): Promise<T> {
   if (!url || !key) {
     throw new Error('Waitlist backend is not configured.')
@@ -140,7 +167,13 @@ export function verifyCheckoutPayment(
   verificationToken: string,
   payment: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string },
 ) {
-  return callEdgeFn<{ ok: boolean; emailSent?: boolean; subscription?: PaidSubscription; message?: string }>(
+  return callEdgeFn<{
+    ok: boolean
+    emailSent?: boolean
+    subscription?: PaidSubscription
+    tokenPack?: PaidTokenPack
+    message?: string
+  }>(
     'waitlist-checkout',
     {
       action: 'verify_payment',

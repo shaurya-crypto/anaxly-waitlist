@@ -6,6 +6,11 @@ import {
   REFERRAL_DISCOUNT_PERCENT,
   computeBaseAmountPaise,
   formatInrFromPaise,
+  estimateGrossMarginPercent,
+  minimumSafePlanPricePaise,
+  minimumSafeTokenPackPricePaise,
+  PLAN_MARGIN_COSTS,
+  TOKEN_PACKS as SHARED_TOKEN_PACKS,
 } from '../supabase/functions/_shared/plans.ts'
 import {
   generateOtp6,
@@ -16,27 +21,68 @@ import {
 } from '../supabase/functions/_shared/crypto.ts'
 import {
   buildSubscriptionConfirmationHtml,
+  buildTokenPackConfirmationHtml,
   dispatchSubscriptionEmailIfNeeded,
   esc,
   parseSender,
   type EmailClaimStore,
 } from '../supabase/functions/_shared/brevo.ts'
-import { PLANS as FRONTEND_PLANS } from '../src/lib/plans.ts'
+import {
+  CRASH_COURSES as FRONTEND_CRASH_COURSES,
+  PLANS as FRONTEND_PLANS,
+  TOKEN_PACKS as FRONTEND_TOKEN_PACKS,
+} from '../src/lib/plans.ts'
 
-test('frontend and edge function plan prices stay in exact parity', () => {
+test('frontend and Edge Function plan prices and monthly token grants stay in exact parity', () => {
   for (const fp of FRONTEND_PLANS) {
     const sp = SHARED_PLANS[fp.id]
     assert.ok(sp, `missing plan ${fp.id} in shared plans`)
     assert.equal(fp.monthly, sp.monthly)
     assert.equal(fp.annual, sp.annual)
     assert.equal(fp.name, sp.name)
+    assert.equal(fp.tokens, sp.tokens)
   }
-  assert.equal(computeBaseAmountPaise('scholar', 'monthly'), 49900)
-  assert.equal(computeBaseAmountPaise('scholar', 'annual'), 478800)
-  assert.equal(computeBaseAmountPaise('topper', 'annual'), 1078800)
-  assert.equal(computeBaseAmountPaise('mastery', 'annual'), 1798800)
-  assert.equal(formatInrFromPaise(1078800), '₹10,788')
+  assert.equal(computeBaseAmountPaise('scholar', 'monthly'), 69900)
+  assert.equal(computeBaseAmountPaise('scholar', 'annual'), 789600)
+  assert.equal(computeBaseAmountPaise('topper', 'annual'), 1317600)
+  assert.equal(computeBaseAmountPaise('mastery', 'annual'), 2109600)
+  assert.equal(formatInrFromPaise(1317600), '₹13,176')
   assert.equal(REFERRAL_DISCOUNT_PERCENT, 10)
+})
+
+test('frontend and Edge Function token pack prices stay in exact parity', () => {
+  for (const pack of FRONTEND_TOKEN_PACKS) {
+    const shared = SHARED_TOKEN_PACKS[pack.id]
+    assert.ok(shared, `missing token pack ${pack.id} in shared plans`)
+    assert.equal(pack.name, shared.name)
+    assert.equal(pack.price, shared.price)
+    assert.equal(pack.tokens, shared.tokens)
+  }
+})
+
+test('frontend and Edge Function crash-course prices stay in exact parity', () => {
+  for (const course of FRONTEND_CRASH_COURSES) {
+    const shared = SHARED_PLANS[course.id]
+    assert.ok(shared, `missing crash course ${course.id} in shared plans`)
+    assert.equal(shared.oneTime, course.price)
+    assert.equal(computeBaseAmountPaise(course.id, 'annual'), course.price * 100)
+  }
+})
+
+test('full-use plan and token-pack estimates stay above 70% gross margin', () => {
+  const planPrices = { scholar: 658, topper: 1098, mastery: 1758 } as const
+  for (const plan of Object.keys(planPrices) as (keyof typeof planPrices)[]) {
+    const costs = PLAN_MARGIN_COSTS[plan]
+    assert.ok(minimumSafePlanPricePaise(plan) < planPrices[plan] * 100)
+    assert.ok(estimateGrossMarginPercent({ priceInr: planPrices[plan], ...costs }) > 70)
+    const monthlyPrices = { scholar: 699, topper: 1199, mastery: 1899 } as const
+    assert.ok(estimateGrossMarginPercent({ priceInr: monthlyPrices[plan], ...costs }) > 70)
+  }
+
+  for (const [packId, pack] of Object.entries(SHARED_TOKEN_PACKS)) {
+    assert.ok(minimumSafeTokenPackPricePaise(packId as keyof typeof SHARED_TOKEN_PACKS) < pack.price * 100)
+    assert.ok(estimateGrossMarginPercent({ priceInr: pack.price, aiCostInr: pack.tokens * 0.554, perkCostInr: 0 }) > 70)
+  }
 })
 
 test('OTP generation and HMAC verification token enforce email & expiry', async () => {
@@ -72,8 +118,8 @@ test('email helpers escape HTML and build subscription confirmation', () => {
     email: 'student@example.com',
     plan: 'topper',
     billingCycle: 'annual',
-    amountPaidPaise: 970900,
-    discountPaise: 107900,
+    amountPaidPaise: 1302200,
+    discountPaise: 15400,
     appliedCode: 'EARLY10',
     paymentId: 'pay_test123',
     orderId: 'order_test123',
@@ -88,6 +134,19 @@ test('email helpers escape HTML and build subscription confirmation', () => {
   assert.match(html, /AB12CD34/)
   assert.match(html, /https:\/\/www\.anaxly\.in\/\?ref=AB12CD34/)
   assert.match(html, /support@anaxly\.in/)
+  assert.match(html, /does not auto-renew/)
+  assert.match(html, /500/)
+
+  const packHtml = buildTokenPackConfirmationHtml({
+    email: 'student@example.com',
+    packId: 'exam_sprint',
+    amountPaidPaise: 122900,
+    paymentId: 'pay_pack123',
+    orderId: 'order_pack123',
+  })
+  assert.match(packHtml, /600 tokens/)
+  assert.match(packHtml, /do not expire/)
+  assert.match(packHtml, /pay_pack123/)
 })
 
 test('dispatchSubscriptionEmailIfNeeded prevents duplicate concurrent sends and releases on failure', async () => {
@@ -113,8 +172,8 @@ test('dispatchSubscriptionEmailIfNeeded prevents duplicate concurrent sends and 
     email: 'student@example.com',
     plan: 'topper',
     billing_cycle: 'annual',
-    amount_paid_paise: 970900,
-    discount_paise: 107900,
+    amount_paid_paise: 1302200,
+    discount_paise: 15400,
     applied_code: 'EARLY10',
     payment_id: 'pay_test123',
     referral_code: 'AB12CD34',

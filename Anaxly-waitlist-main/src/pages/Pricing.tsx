@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { storedReferral, type PlanId } from '../lib/supabase'
+import { PLANS as PRICE_DATA, TOKEN_COSTS, TOKEN_PACKS } from '../lib/plans'
 import { Check, ArrowRight, HelpCircle, Star, Users, Tv, Clock } from 'lucide-react'
 import {
   HairlineHeroIllustration,
@@ -50,10 +51,10 @@ export default function Pricing({ selectOnly = false }: { selectOnly?: boolean }
     {
       id: 'free',
       name: 'Chalkboard Free',
-      description: 'The ultimate visual discovery engine. Interactive digital chalkboard and dynamic science diagrams forever.',
+      description: 'Try a focused live lesson and explore the visual study tools.',
       monthlyPrice: 0,
       annualPrice: 0,
-      priceSuffix: 'forever',
+      priceSuffix: 'one-time trial',
       annualSavings: '',
       crest: <HairlineFreeCrest />,
       featuresHeader: 'TOP 5 HIGHLIGHTS:',
@@ -67,13 +68,13 @@ export default function Pricing({ selectOnly = false }: { selectOnly?: boolean }
           freeHighlight: true,
         },
         {
-          text: '3 Live Socratic Classes / month (~1 hour total)',
+          text: '50 one-time tokens (10 live study minutes)',
         },
         {
-          text: '3 Quick Last-Minute Summaries / month',
+          text: '2 flashcard decks, 2 summaries and 3 PYQ previews',
         },
         {
-          text: 'CBSE (NCERT) Core Curriculum standards',
+          text: '3-minute camera/avatar demo; advanced tools locked',
         },
       ],
       ctaText: 'Get Started Free',
@@ -83,11 +84,11 @@ export default function Pricing({ selectOnly = false }: { selectOnly?: boolean }
       id: 'scholar',
       name: 'Scholar',
       badge: 'Syllabus Completion',
-      description: '1-on-1 Socratic Audio Tutor guaranteeing complete school syllabus coverage if taken properly.',
-      monthlyPrice: 499,
-      annualPrice: 399,
+      description: 'Focused live study with clean notes and board question practice.',
+      monthlyPrice: 699,
+      annualPrice: 658,
       priceSuffix: '/ month',
-      annualSavings: '₹4,788 billed annually (Save 20%)',
+      annualSavings: '₹7,896 billed once per year',
       crest: <HairlineScholarCrest />,
       featuresHeader: 'TOP 5 HIGHLIGHTS:',
       features: [
@@ -96,15 +97,15 @@ export default function Pricing({ selectOnly = false }: { selectOnly?: boolean }
           freeHighlight: true,
         },
         {
-          text: '8 Live Socratic Classes / month (80 classes over term)',
+          text: '300 tokens / month (60 live study minutes)',
           highlight: true,
         },
         {
-          text: 'Guaranteed School Syllabus Coverage (Maths & Science)',
+          text: '3 focused 20-minute live lessons each month',
           highlight: true,
         },
         {
-          text: 'Unlimited Quick Last-Minute Summaries & Flashcards',
+          text: '3 flashcard decks, 3 summaries and 5 PYQs each month',
         },
         {
           text: 'Downloadable Unwatermarked Clean PDF Master Notes',
@@ -118,28 +119,28 @@ export default function Pricing({ selectOnly = false }: { selectOnly?: boolean }
       name: 'Topper Pro',
       badge: 'Most Popular',
       popular: true,
-      description: 'Face-to-face live video tutoring for 100% of your classes, past exam solver & exam blitz.',
-      monthlyPrice: 1099,
-      annualPrice: 899,
+      description: 'More live study time, board practice and a short video avatar allowance.',
+      monthlyPrice: 1199,
+      annualPrice: 1098,
       priceSuffix: '/ month',
-      annualSavings: '₹10,788 billed annually (Save 18%)',
+      annualSavings: '₹13,176 billed once per year',
       crest: <HairlineTopperCrest />,
       featuresHeader: 'TOP 5 HIGHLIGHTS:',
       features: [
         {
-          text: '15 Live Classes / month — ALL with Face-to-Face Video Teacher',
+          text: '500 tokens / month (100 live study minutes)',
           highlight: true,
         },
         {
-          text: '150 Live Face-to-Face Video Classes across the school academic year',
+          text: '30 camera minutes and 5 avatar minutes each month',
           highlight: true,
         },
         {
-          text: 'Full 10-Year Board PYQ Solver with Step-by-Step Marking Keys',
+          text: '5 flashcard decks, 5 summaries and 10 PYQs each month',
           highlight: true,
         },
         {
-          text: '10-Minute Morning High-Yield Exam Blitz Mode',
+          text: 'Morning Exam Blitz access',
           highlight: true,
         },
         {
@@ -154,32 +155,32 @@ export default function Pricing({ selectOnly = false }: { selectOnly?: boolean }
       id: 'mastery',
       name: 'Mastery Infinity',
       badge: 'Ultimate Academic Shield',
-      description: 'Nearly daily 1-on-1 live video tutoring, notebook camera homework diagnostics & daily parent dashboard updates & weekly WhatsApp reports.',
-      monthlyPrice: 1999,
-      annualPrice: 1499,
+      description: 'The largest monthly study allowance, mock exam access and parent progress reports.',
+      monthlyPrice: 1899,
+      annualPrice: 1758,
       priceSuffix: '/ month',
-      annualSavings: '₹17,988 billed annually (Save 25%)',
+      annualSavings: '₹21,096 billed once per year',
       crest: <HairlineMasteryCrest />,
       featuresHeader: 'TOP 5 HIGHLIGHTS:',
       features: [
         {
-          text: '24 Live Classes / month — ALL with Face-to-Face Video Teacher',
+          text: '790 tokens / month (158 live study minutes)',
           highlight: true,
         },
         {
-          text: '240 Live Face-to-Face Video Classes across the school academic year',
+          text: '45 camera minutes each month; no included avatar minutes',
           highlight: true,
         },
         {
-          text: 'Notebook Camera Step-by-Step Homework Error Check',
+          text: '10 flashcard decks, 10 summaries and 20 PYQs each month',
           highlight: true,
         },
         {
-          text: 'Timed Board Mock Exam Simulator with Automated Grading',
+          text: '1 mock exam and Parent WhatsApp progress report',
           highlight: true,
         },
         {
-          text: 'Daily Parent Dashboard Updates & Weekly WhatsApp Progress Report',
+          text: 'CBSE, ICSE and IB board access',
         },
       ],
       ctaText: 'Join Mastery Infinity',
@@ -211,102 +212,81 @@ export default function Pricing({ selectOnly = false }: { selectOnly?: boolean }
       mastery: '100% Free',
     },
     {
-      title: 'Monthly Live Socratic Classes',
-      free: '3 Classes / mo',
-      scholar: '8 Classes / mo',
-      topper: '15 Classes / mo',
-      mastery: '24 Classes / mo',
+      title: 'Tokens / live study time each month',
+      free: '50 one-time / 10 min',
+      scholar: '300 / 60 min',
+      topper: '500 / 100 min',
+      mastery: '790 / 158 min',
     },
     {
-      title: 'Total Classes Over School Academic Term',
-      free: '30 Classes',
-      scholar: '80 Classes',
-      topper: '150 Classes',
-      mastery: '240 Classes',
+      title: '20-minute live lessons each month',
+      free: '10-minute trial',
+      scholar: '3',
+      topper: '5',
+      mastery: '7 full lessons + 90 tokens',
     },
     {
-      title: 'Face-to-Face Live AI Video Teacher',
-      free: false,
-      scholar: false,
-      topper: '100% of All Classes',
-      mastery: '100% of All Classes',
+      title: 'Free camera minutes / video avatar minutes each month',
+      free: '3-minute demo',
+      scholar: '15 / via tokens',
+      topper: '30 / 5',
+      mastery: '45 / via tokens',
     },
     {
-      title: 'Guaranteed School Syllabus Completion',
-      free: false,
-      scholar: true,
-      topper: true,
-      mastery: true,
+      title: 'Flashcard decks / summaries each month',
+      free: '2 / 2',
+      scholar: '3 / 3',
+      topper: '5 / 5',
+      mastery: '10 / 10',
     },
     {
-      title: 'Instant Speech Barge-in & Conversational Interruption',
-      free: true,
-      scholar: true,
-      topper: true,
-      mastery: true,
+      title: 'Unlimited self-study notes, diagrams and graphs',
+      free: '0 tokens',
+      scholar: '0 tokens',
+      topper: '0 tokens',
+      mastery: '0 tokens',
     },
     {
-      title: '60-Second Last-Minute Revision Summaries',
-      free: '3 / month',
-      scholar: 'Unlimited',
-      topper: 'Unlimited',
-      mastery: 'Unlimited',
+      title: 'PYQ step-by-step checks each month',
+      free: '3 previews',
+      scholar: '5',
+      topper: '10',
+      mastery: '20',
     },
     {
-      title: 'Smart Memory Revision Flashcards',
-      free: '1 Demo Deck',
-      scholar: 'Unlimited',
-      topper: 'Unlimited',
-      mastery: 'Unlimited',
-    },
-    {
-      title: 'Authentic Past Year Question (PYQ) Solver',
-      free: '5 Previews',
-      scholar: '30 / chapter',
-      topper: '10-Year Bank',
-      mastery: '10-Year + Predicted',
-    },
-    {
-      title: '10-Minute Morning Exam Blitz Sprint Mode',
-      free: false,
+      title: 'Morning Exam Blitz',
+      free: 'Locked',
       scholar: false,
       topper: true,
       mastery: true,
     },
     {
-      title: 'Timed Board Mock Exam with Handwriting Grading',
+      title: 'Full mock exam grading each month',
       free: false,
       scholar: false,
       topper: false,
-      mastery: true,
+      mastery: '1',
     },
     {
-      title: 'Notebook Camera Step-by-Step Error Check',
-      free: false,
-      scholar: false,
-      topper: false,
-      mastery: true,
-    },
-    {
-      title: 'CBSE NCERT Textbook Curriculum Standards',
-      free: true,
+      title: 'Clean PDF Master Notes export',
+      free: 'Locked',
       scholar: true,
       topper: true,
       mastery: true,
     },
     {
-      title: 'Clean Unwatermarked Master Notes PDF Export',
-      free: false,
-      scholar: true,
-      topper: true,
-      mastery: true,
-    },
-    {
-      title: 'Daily Parent Dashboard Updates + Weekly WhatsApp Progress Report',
+      title: 'Parent WhatsApp progress report',
       free: false,
       scholar: false,
       topper: false,
-      mastery: true,
+      mastery: 'Weekly',
+    },
+    {
+      title: 'CBSE, ICSE and IB curriculum support',
+      free: 'Core',
+      scholar: 'Single board',
+      topper: 'Single board',
+      mastery: 'All boards',
     },
   ]
 
@@ -337,7 +317,7 @@ export default function Pricing({ selectOnly = false }: { selectOnly?: boolean }
       youtube: 'Unstructured, leaves critical textbook exercise questions unworked.',
       pw: 'Paced for competitive JEE/NEET, skips school textbook nuances.',
       tutor: 'Slow and inconsistent pacing before school term examinations.',
-      anaxly: 'Systematic 10-month schedule covering all textbook chapters & exercises.',
+      anaxly: 'Live lessons use a fixed monthly token allowance; self-study notes and diagrams stay free.',
     },
     {
       dimension: 'Interactive Visual Chalkboard',
@@ -351,14 +331,14 @@ export default function Pricing({ selectOnly = false }: { selectOnly?: boolean }
       youtube: 'Zero visibility into child screen time.',
       pw: 'Generic portal logins rarely opened by parents.',
       tutor: 'Occasional informal parent updates.',
-      anaxly: 'Daily updates on the parent dashboard plus a weekly WhatsApp report with attendance & concept mastery.',
+      anaxly: 'A weekly WhatsApp progress report is included with Mastery Infinity.',
     },
     {
       dimension: 'Monthly Cost (INR)',
       youtube: 'Free (Costly in lost focus & bad study habits)',
       pw: '₹3,500 – ₹5,000 / year (Passive group broadcast)',
       tutor: '₹6,000 – ₹12,000 / month (High expense & travel)',
-      anaxly: '₹399 – ₹899 / month (Private 1-on-1 Socratic quality at 1/4th the cost)',
+      anaxly: '₹658 – ₹1,758 / month equivalent annually; monthly from ₹699. Manual renewal.',
     },
   ]
 
@@ -368,12 +348,12 @@ export default function Pricing({ selectOnly = false }: { selectOnly?: boolean }
       a: 'We believe genuine understanding happens through visual proof and active problem-solving, not passive video lectures. Our interactive chalkboard, animated science diagrams, and coordinate math graph tools are 100% free forever to every student in India.',
     },
     {
-      q: 'How does the Live AI Avatar video tutoring work in Topper Pro & Mastery?',
-      a: 'In Topper Pro and Mastery Infinity, every live class features a face-to-face visual teacher. The teacher looks directly at your child, speaks with natural educator cadence, listens and responds in real time, and dynamically writes notes and step-by-step derivations on the chalkboard.',
+      q: 'How do tokens and video minutes work?',
+      a: 'Paid plans add their monthly token allowance after each successful payment. Live voice tutoring uses 5 tokens per minute; camera view adds 1 token per minute and the video avatar adds 2 tokens per minute after any included monthly minutes. Unused plan tokens expire at the end of their monthly allowance period. Purchased token packs do not expire.',
     },
     {
-      q: 'How does the Scholar plan guarantee school syllabus completion?',
-      a: 'The Scholar plan provides 8 live Socratic classes every month (80 classes over the 10-month school academic term). This covers all 27–30 chapters in school Maths and Science with dedicated sessions for challenging concepts and textbook exercise problem solving.',
+      q: 'How many live lessons are included?',
+      a: 'A 20-minute lesson uses 100 tokens. Scholar includes enough for 3 lessons each month, Topper Pro for 5, and Mastery Infinity for 7 full lessons with 90 tokens remaining. Camera, avatar and other metered features use tokens after included allowances.',
     },
     {
       q: 'Why is 1-on-1 Socratic tutoring better than PhysicsWallah or YouTube?',
@@ -384,8 +364,8 @@ export default function Pricing({ selectOnly = false }: { selectOnly?: boolean }
       a: 'We exclusively serve school students in Classes 9 to 12 under the CBSE board (NCERT syllabus). We do not distract students with college entrance exams—every explanation matches the CBSE marking scheme.',
     },
     {
-      q: 'Can I cancel or switch plans at any time?',
-      a: 'Yes. You can upgrade, downgrade, or cancel your subscription at any time with a single click. When upgrading, your remaining days are automatically credited toward your new tier.',
+      q: 'Do plans renew automatically?',
+      a: 'No. Each payment covers the selected month or year. Renew manually before your access expires to continue your plan and receive the next token grant.',
     },
     {
       q: 'What payment methods do you accept?',
@@ -442,9 +422,8 @@ export default function Pricing({ selectOnly = false }: { selectOnly?: boolean }
           {!selectOnly && (
             <>
               <h1 className="font-sans text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[var(--ink-primary)] leading-[1.14] sm:leading-[1.12] lg:leading-[1.1]">
-                World-Class <span className="text-[var(--accent-warm)]">1-on-1 Socratic Tutoring</span>, starting at{' '}
-                <span className="underline decoration-[var(--accent-warm-border)] decoration-4 underline-offset-8 text-[var(--ink-primary)] font-black">₹399/mo</span> — at{' '}
-                <span className="text-[var(--accent-warm)] underline decoration-[var(--accent-warm-border)] decoration-4 underline-offset-6">1/4th the Cost</span> of Private Tuitions.
+                Focused <span className="text-[var(--accent-warm)]">1-on-1 Socratic Tutoring</span>, from{' '}
+                <span className="underline decoration-[var(--accent-warm-border)] decoration-4 underline-offset-8 text-[var(--ink-primary)] font-black">₹658/mo</span> with annual billing.
               </h1>
 
               <p className="text-base sm:text-lg font-medium text-[var(--ink-secondary)] leading-relaxed max-w-3xl mx-auto">
@@ -452,7 +431,7 @@ export default function Pricing({ selectOnly = false }: { selectOnly?: boolean }
                 <span className="text-[var(--accent-warm-hover)] font-bold underline decoration-[var(--accent-warm-border)] decoration-2">
                   100% Free Forever
                 </span>
-                . Unlock live Socratic classes starting at <span className="text-[var(--ink-primary)] font-bold underline decoration-[var(--border-strong)] decoration-2">₹399/mo</span> and face-to-face AI video teachers at <span className="text-[var(--ink-primary)] font-bold underline decoration-[var(--accent-warm-border)] decoration-2">₹899/mo</span>.
+                . Paid plans are manually renewed; annual prices are billed once for 12 months. Included monthly tokens expire at month end, while purchased token packs do not expire.
               </p>
 
               {/* Clean Hairline Scholastic Illustration (No text metadata) */}
@@ -485,7 +464,7 @@ export default function Pricing({ selectOnly = false }: { selectOnly?: boolean }
               >
                 <span>Annual Billing</span>
                 <span className="rounded-full bg-[var(--accent-warm-soft)] text-[var(--accent-warm-hover)] text-xs font-black px-2 py-0.5 uppercase tracking-wide">
-                  Save 20-25%
+                  Pay once yearly
                 </span>
               </button>
             </div>
@@ -506,7 +485,8 @@ export default function Pricing({ selectOnly = false }: { selectOnly?: boolean }
         {/* Pricing Cards Grid - Wider, Roomier Cards */}
           <section className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-7 items-stretch">
           {plans.map((plan) => {
-            const price = billingCycle === 'annual' ? plan.annualPrice : plan.monthlyPrice
+            const sourcePlan = PRICE_DATA.find((item) => item.id === plan.id)!
+            const price = billingCycle === 'annual' ? sourcePlan.annual : sourcePlan.monthly
             return (
               <div
                 key={plan.id}
@@ -545,7 +525,7 @@ export default function Pricing({ selectOnly = false }: { selectOnly?: boolean }
 
                   <div className="pt-2 flex items-baseline gap-1.5">
                     <span className="text-4xl sm:text-5xl font-black tracking-tight text-[var(--ink-primary)]">
-                      {price === 0 ? '₹0' : `₹${price}`}
+                      {price === 0 ? '₹0' : `₹${price.toLocaleString('en-IN')}`}
                     </span>
                     <span className="text-xs sm:text-sm text-[var(--ink-muted)] font-semibold">{plan.priceSuffix}</span>
                   </div>
@@ -624,6 +604,56 @@ export default function Pricing({ selectOnly = false }: { selectOnly?: boolean }
             )
           })}
         </section>
+
+        {!selectOnly && (
+          <section aria-labelledby="token-packs" className="mt-20 rounded-3xl border border-[var(--border-subtle)] bg-[var(--canvas-soft)] p-6 sm:p-10">
+            <div className="mx-auto max-w-3xl text-center">
+              <h2 id="token-packs" className="font-sans text-3xl sm:text-4xl font-extrabold tracking-tight text-[var(--ink-primary)]">Need more study time?</h2>
+              <p className="mt-3 text-sm sm:text-base text-[var(--ink-secondary)]">Token packs are a one-time purchase and never expire.</p>
+            </div>
+            <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+              {TOKEN_PACKS.map((pack) => (
+                <article key={pack.id} className="rounded-2xl border border-[var(--border-subtle)] bg-white p-5 flex flex-col">
+                  <div className="flex-1">
+                    <h3 className="font-bold text-[var(--ink-primary)]">{pack.name}</h3>
+                    <p className="mt-2 text-2xl font-black text-[var(--ink-primary)]">{pack.tokens.toLocaleString('en-IN')} tokens</p>
+                    <p className="mt-1 text-sm text-[var(--ink-secondary)]">{pack.description}; permanent balance</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/join?pack=${pack.id}`)}
+                    className="mt-5 min-h-11 rounded-full border border-[var(--accent-primary)] px-4 py-2 font-semibold text-[var(--accent-primary)] hover:bg-[var(--accent-primary-soft)]"
+                  >
+                    Buy for ₹{pack.price.toLocaleString('en-IN')}
+                  </button>
+                </article>
+              ))}
+            </div>
+            <div className="mt-10 rounded-2xl border border-[var(--border-subtle)] bg-white p-5 sm:p-7">
+              <h3 className="font-bold text-[var(--ink-primary)]">Token costs after included monthly quotas</h3>
+              <dl className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-3 text-sm">
+                {[
+                  ['Live Socratic voice class', `${TOKEN_COSTS.liveVoicePerMinute} tokens / min`],
+                  ['Live camera add-on', `+${TOKEN_COSTS.cameraPerMinute} token / min`],
+                  ['Video avatar add-on', `+${TOKEN_COSTS.avatarPerMinute} tokens / min`],
+                  ['Flashcard deck or summary', `${TOKEN_COSTS.flashcard} token / request`],
+                  ['AI diagram', `${TOKEN_COSTS.diagram} token / request`],
+                  ['PYQ marking', `${TOKEN_COSTS.pyq} tokens / question`],
+                  ['Notebook photo scan', `${TOKEN_COSTS.photoScan} tokens / scan`],
+                  ['Custom teacher voice', `${TOKEN_COSTS.voiceClone} tokens / clone`],
+                  ['Mock exam grading', `${TOKEN_COSTS.mockExam} tokens / exam`],
+                  ['10-minute Exam Blitz', `${TOKEN_COSTS.examBlitz} tokens / sprint`],
+                  ['Notes, textbook PDFs and graphs', '0 tokens'],
+                ].map(([feature, cost]) => (
+                  <div key={feature} className="flex items-baseline justify-between gap-3 border-b border-[var(--border-subtle)] pb-2">
+                    <dt className="text-[var(--ink-secondary)]">{feature}</dt>
+                    <dd className="shrink-0 font-bold text-[var(--ink-primary)]">{cost}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </section>
+        )}
 
         {!selectOnly && (
           <>

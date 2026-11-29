@@ -1,7 +1,7 @@
 // Supabase Edge Function: Razorpay asynchronous webhook handler for waitlist orders.
 // Guarantees subscription activation & Brevo confirmation email even if the browser closes mid-redirect.
 import { createClient } from 'npm:@supabase/supabase-js@2'
-import { createWaitlistEmailStore, dispatchSubscriptionEmailIfNeeded, type WaitlistDbLike } from '../_shared/brevo.ts'
+import { buildTokenPackConfirmationHtml, createWaitlistOrderEmailStore, dispatchSubscriptionEmailIfNeeded, getReplyTo, getWaitlistSender, sendBrevoEmail, type WaitlistOrderDbLike } from '../_shared/brevo.ts'
 import { hmacSha256Hex, timingSafeEqual } from '../_shared/crypto.ts'
 
 const env = (k: string) => {
@@ -49,7 +49,7 @@ Deno.serve(async (req) => {
   const db = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY'))
   const { data: orderRow } = await db
     .from('waitlist_orders')
-    .select('order_id, final_amount_paise')
+    .select('order_id, email, product_type, token_pack_id, final_amount_paise')
     .eq('order_id', orderId)
     .maybeSingle()
 
@@ -57,9 +57,11 @@ Deno.serve(async (req) => {
     return new Response(JSON.stringify({ received: true }), { status: 200, headers: { 'Content-Type': 'application/json' } })
   }
 
-  if (typeof paymentEntity.amount === 'number' && paymentEntity.amount !== orderRow.final_amount_paise) {
-    console.error('webhook amount mismatch', orderId, paymentEntity.amount, orderRow.final_amount_paise)
-    return new Response('amount mismatch', { status: 400 })
+  if (paymentEntity.status !== 'captured' || paymentEntity.captured !== true
+    || paymentEntity.order_id !== orderId || paymentEntity.currency !== 'INR'
+    || typeof paymentEntity.amount !== 'number' || paymentEntity.amount !== orderRow.final_amount_paise) {
+    console.error('webhook payment mismatch', orderId, paymentEntity.status, paymentEntity.amount, paymentEntity.currency, orderRow.final_amount_paise)
+    return new Response('payment mismatch', { status: 400 })
   }
 
   const { data: rpcData, error: rpcErr } = await db.rpc('complete_waitlist_payment', {
@@ -73,12 +75,45 @@ Deno.serve(async (req) => {
     return new Response('internal error', { status: 500 })
   }
 
-  await dispatchSubscriptionEmailIfNeeded(
-    createWaitlistEmailStore(db as unknown as WaitlistDbLike),
-    rpcData as Record<string, unknown>,
-    orderId,
-    paymentId,
-  )
+  if (orderRow.product_type === 'token_pack') {
+    const claimIso = new Date().toISOString()
+    const { data: claimed } = await db.from('waitlist_orders')
+      .update({ receipt_email_sent_at: claimIso })
+      .eq('order_id', orderId)
+      .eq('status', 'paid')
+      .is('receipt_email_sent_at', null)
+      .select('email, token_pack_id, final_amount_paise')
+      .maybeSingle()
+    if (claimed) {
+      try {
+        const html = buildTokenPackConfirmationHtml({
+          email: claimed.email,
+          packId: claimed.token_pack_id,
+          amountPaidPaise: claimed.final_amount_paise,
+          paymentId,
+          orderId,
+        })
+        await sendBrevoEmail({
+          toEmail: claimed.email,
+          subject: 'Your Anaxly token pack is ready',
+          html,
+          fromEmail: getWaitlistSender(),
+          replyTo: getReplyTo(),
+        })
+      } catch (err) {
+        console.error('token pack receipt failed:', err)
+        await db.from('waitlist_orders').update({ receipt_email_sent_at: null })
+          .eq('order_id', orderId).eq('receipt_email_sent_at', claimIso)
+      }
+    }
+  } else {
+    await dispatchSubscriptionEmailIfNeeded(
+      createWaitlistOrderEmailStore(db as unknown as WaitlistOrderDbLike),
+      rpcData as Record<string, unknown>,
+      orderId,
+      paymentId,
+    )
+  }
 
   return new Response(JSON.stringify({ received: true }), { status: 200, headers: { 'Content-Type': 'application/json' } })
 })

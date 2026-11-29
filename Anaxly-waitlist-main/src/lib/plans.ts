@@ -1,53 +1,70 @@
 import type { CrashPlanId, PlanId } from './supabase'
 
-// Copied from the main Anaxly pricing page (AI_TUTOR src/app/pricing/page.tsx).
-export const PLANS: { id: PlanId; name: string; badge: string; popular: boolean; desc: string; monthly: number; annual: number; savings: string; cta: string; features: string[] }[] = [
+export interface PlanDefinition {
+  id: PlanId
+  name: string
+  badge: string
+  popular: boolean
+  desc: string
+  monthly: number
+  annual: number
+  tokens: number
+  savings: string
+  cta: string
+  features: string[]
+}
+
+export const PLANS: PlanDefinition[] = [
   {
-    id: 'free', name: 'Chalkboard Free', badge: 'Free forever', popular: false,
-    desc: 'The ultimate visual discovery engine. Interactive digital chalkboard and dynamic science diagrams forever.',
-    monthly: 0, annual: 0, savings: '', cta: 'Get Started Free',
+    id: 'free', name: 'Chalkboard Free', badge: 'Free trial', popular: false,
+    desc: 'Try a focused live lesson and explore the visual study tools.',
+    monthly: 0, annual: 0, tokens: 50, savings: '', cta: 'Get Started Free',
     features: [
       'Interactive Digital Chalkboard & Derivations (100% Free)',
       'Dynamic Science Diagrams & Math Graphs (100% Free)',
-      '3 Live Socratic Classes / month (~1 hour total)',
-      '3 Quick Last-Minute Summaries / month',
+      '50 one-time tokens (10 live study minutes)',
+      '2 flashcard decks, 2 summaries and 3 PYQ previews',
+      '3-minute camera/avatar demo; advanced tools locked',
       'CBSE (NCERT) Core Curriculum standards',
     ],
   },
   {
     id: 'scholar', name: 'Scholar', badge: 'Syllabus Completion', popular: false,
-    desc: '1-on-1 Socratic Audio Tutor guaranteeing complete school syllabus coverage if taken properly.',
-    monthly: 499, annual: 399, savings: '₹4,788 billed annually (Save 20%)', cta: 'Start Scholar Plan',
+    desc: 'A focused live study allowance with clean notes and board question practice.',
+    monthly: 699, annual: 658, tokens: 300,
+    savings: '₹7,896 billed once per year', cta: 'Start Scholar Plan',
     features: [
-      'Interactive Chalkboard & Math Graphs (100% Free)',
-      '8 Live Socratic Classes / month (80 classes over term)',
-      'Guaranteed School Syllabus Coverage (Maths & Science)',
-      'Unlimited Quick Last-Minute Summaries & Flashcards',
-      'Downloadable Unwatermarked Clean PDF Master Notes',
+      '300 tokens each month (60 live study minutes)',
+      '15 free camera minutes each month',
+      '3 flashcard decks, 3 summaries and 5 PYQs each month',
+      'Clean PDF Master Notes',
+      'Chalkboard, graphs and study notes use 0 tokens',
     ],
   },
   {
     id: 'topper', name: 'Topper Pro', badge: 'Most Popular', popular: true,
-    desc: 'Face-to-face live video tutoring for 100% of your classes, past exam solver & exam blitz.',
-    monthly: 1099, annual: 899, savings: '₹10,788 billed annually (Save 18%)', cta: 'Start Topper Pro',
+    desc: 'More live study time, board question practice and a short video avatar allowance.',
+    monthly: 1199, annual: 1098, tokens: 500,
+    savings: '₹13,176 billed once per year', cta: 'Start Topper Pro',
     features: [
-      '15 Live Classes / month — ALL with Face-to-Face Video Teacher',
-      '150 Live Face-to-Face Video Classes across the school academic year',
-      'Full 10-Year Board PYQ Solver with Step-by-Step Marking Keys',
-      '10-Minute Morning High-Yield Exam Blitz Mode',
-      'Interactive Chalkboard & Visual Diagrams (100% Free)',
+      '500 tokens each month (100 live study minutes)',
+      '30 free camera minutes and 5 video avatar minutes each month',
+      '5 flashcard decks, 5 summaries and 10 PYQs each month',
+      'Morning Exam Blitz access',
+      'Chalkboard, graphs and study notes use 0 tokens',
     ],
   },
   {
-    id: 'mastery', name: 'Mastery Infinity', badge: 'Ultimate Academic Shield', popular: false,
-    desc: 'Nearly daily 1-on-1 live video tutoring, notebook camera homework diagnostics & daily parent dashboard updates & weekly WhatsApp reports.',
-    monthly: 1999, annual: 1499, savings: '₹17,988 billed annually (Save 25%)', cta: 'Join Mastery Infinity',
+    id: 'mastery', name: 'Mastery Infinity', badge: 'All Boards', popular: false,
+    desc: 'The largest monthly study allowance, mock exam access and parent progress reports.',
+    monthly: 1899, annual: 1758, tokens: 790,
+    savings: '₹21,096 billed once per year', cta: 'Join Mastery Infinity',
     features: [
-      '24 Live Classes / month — ALL with Face-to-Face Video Teacher',
-      '240 Live Face-to-Face Video Classes across the school academic year',
-      'Notebook Camera Step-by-Step Homework Error Check',
-      'Timed Board Mock Exam Simulator with Automated Grading',
-      'Daily Parent Dashboard Updates & Weekly WhatsApp Progress Report',
+      '790 tokens each month (158 live study minutes)',
+      '45 free camera minutes each month',
+      '10 flashcard decks, 10 summaries and 20 PYQs each month',
+      '1 mock exam and Parent WhatsApp progress report',
+      'Chalkboard, graphs and study notes use 0 tokens',
     ],
   },
 ]
@@ -61,3 +78,33 @@ export const CRASH_COURSES: { id: CrashPlanId; cls: number; name: string; price:
 ]
 
 export const isCrashPlan = (v: string | null | undefined): v is CrashPlanId => CRASH_COURSES.some((c) => c.id === v)
+
+export interface TokenPack {
+  id: string
+  name: string
+  tokens: number
+  price: number
+  description: string
+  popular?: boolean
+}
+
+export const TOKEN_PACKS: TokenPack[] = [
+  { id: 'quick_doubt', name: 'Quick Doubt Pack', tokens: 100, price: 221, description: '20 live study minutes' },
+  { id: 'chapter_finisher', name: 'Chapter Finisher Pack', tokens: 250, price: 529, description: '50 live study minutes' },
+  { id: 'exam_sprint', name: 'Exam Sprint Pack', tokens: 600, price: 1229, description: '120 live study minutes', popular: true },
+  { id: 'board_topper_vault', name: 'Board Topper Vault', tokens: 1500, price: 3049, description: '300 live study minutes' },
+]
+
+export const TOKEN_COSTS = {
+  liveVoicePerMinute: 5,
+  cameraPerMinute: 1,
+  avatarPerMinute: 2,
+  flashcard: 1,
+  summary: 1,
+  diagram: 1,
+  pyq: 2,
+  photoScan: 3,
+  voiceClone: 10,
+  mockExam: 32,
+  examBlitz: 50,
+} as const

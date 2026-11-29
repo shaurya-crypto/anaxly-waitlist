@@ -1,7 +1,7 @@
 // Waitlist & early-access checkout legal pages.
 // Tone, contact and minors/DPDP wording align with Anaxly Classes 9-12 policies.
 
-const UPDATED = 'November 28, 2026'
+const UPDATED = 'November 29, 2026'
 const CONTACT = 'support@anaxly.in'
 const Mail = () => <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
 
@@ -33,21 +33,22 @@ export function Privacy() {
         <li><strong>Your email address</strong> and whether and when it was verified by OTP.</li>
         <li><strong>The plan and billing cycle you chose</strong> (for example, Topper Pro, billed annually).</li>
         <li><strong>Referral and discount code usage:</strong> your personal shareable referral code, and the single referral or promo code applied at checkout (if any).</li>
-        <li><strong>Payment references (paid plans only):</strong> Razorpay order ID, payment ID, amount paid, and subscription validity dates. We never collect or store raw card numbers, CVVs, or UPI PINs—those are handled directly by Razorpay.</li>
+        <li><strong>Payment references:</strong> Razorpay order ID, payment ID, amount paid, and plan validity dates where applicable. We never collect or store raw card numbers, CVVs, or UPI PINs—those are handled directly by Razorpay.</li>
+        <li><strong>Token wallet records:</strong> plan token grants, token-pack purchases, and monthly feature entitlements associated with your verified email.</li>
       </ul>
       <p>We do not use third-party advertising cookies or cross-site trackers.</p>
 
       <h2>3. How We Use It</h2>
       <ul>
         <li>To verify ownership of your email address via a 6-digit OTP before reserving or activating a seat.</li>
-        <li>To process your selected subscription payment and immediately send your payment receipt and subscription confirmation email.</li>
+        <li>To process plan and token-pack payments, keep an accurate token ledger, and send payment receipts.</li>
         <li>To enforce our &ldquo;One code, one use&rdquo; referral and discount policy fairly.</li>
         <li>To email unpaid waitlist members when their batch opens, or reply when you contact us.</li>
       </ul>
 
       <h2>4. Third-Party Sub-Processors</h2>
       <ul>
-        <li><strong>Supabase (PostgreSQL &amp; Edge Functions):</strong> Stores waitlist, OTP verification records, and order metadata, protected by Row Level Security (RLS).</li>
+        <li><strong>Supabase (PostgreSQL &amp; Edge Functions):</strong> Stores waitlist, OTP verification, payment orders, token grants and feature entitlements, protected by Row Level Security (RLS).</li>
         <li><strong>Brevo:</strong> Delivers email verification OTPs (from <code>no-reply@anaxly.in</code>) and waitlist, access, and subscription confirmation emails (from <code>support@anaxly.in</code>).</li>
         <li><strong>Razorpay:</strong> Processes UPI, card, and net-banking payments securely for paid plan subscriptions.</li>
       </ul>
@@ -93,7 +94,10 @@ export function Terms() {
       <h2>2. Waitlist &amp; Early-Access Subscriptions</h2>
       <ul>
         <li>Joining the free waitlist does not charge anything and opens in batches.</li>
-        <li>Paid early-access plans (Scholar, Topper Pro, Mastery Infinity) are billed immediately via Razorpay for the selected monthly or annual cycle, and your subscription confirmation is emailed right after payment verification.</li>
+        <li>Paid plans are one-time Razorpay payments for the selected month or year. Plans do not auto-renew. Renew manually before your access expires to continue and receive the next token grant.</li>
+        <li>Annual plan prices show the monthly equivalent, but the full 12-month amount is charged upfront.</li>
+        <li>Unused plan tokens expire at the end of each monthly allowance period. Token packs are separate one-time purchases and do not expire.</li>
+        <li>Token packs are credited after Razorpay payment verification. The current waitlist site stores wallet grants and plan entitlements by verified email.</li>
         <li>All prices are shown in Indian Rupees (INR) before you confirm payment.</li>
       </ul>
 

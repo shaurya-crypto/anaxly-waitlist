@@ -1,17 +1,21 @@
 # Waitlist, Email OTP, Referral/Discount & Razorpay Setup
 
-The waitlist app (`Anaxly-waitlist-main`) handles email OTP verification, "One code, one use" referrals/discounts, Razorpay checkout, and immediate post-payment subscription confirmation emails via Supabase + Brevo.
+The waitlist app (`Anaxly-waitlist-main`) handles email OTP verification, referrals/discounts, Razorpay plan and token-pack checkout, monthly token grants, and payment receipts via Supabase + Brevo. Paid plans are manual-renewal payments; there is no automatic charge.
 
 ## 1. Database Migrations
 Applied automatically by `.github/workflows/deploy-supabase.yml` (or run in Supabase SQL Editor in order):
 - `supabase/migrations/20261123000000_waitlist.sql`
 - `supabase/migrations/20261127000000_waitlist_referrals.sql`
 - `supabase/migrations/20261128000000_waitlist_payments_otp.sql`
+- `supabase/migrations/20261129000000_crash_course_plans.sql`
+- `supabase/migrations/20261129010000_pricing_wallets.sql`
+
+The wallet migration stores one-time Free trial tokens, monthly expiring plan tokens and permanent token-pack balances. Annual plans receive a new monthly grant through a daily `pg_cron` job. If the migration reports that `pg_cron` is unavailable, enable it in **Supabase Dashboard -> Database -> Extensions**, then rerun the migration. Wallet and entitlement tables are service-role only; the current waitlist does not expose wallet reads or token spending to a browser.
 
 ## 2. Brevo Senders & API Key
 1. In **Brevo -> Senders, Domains & IPs -> Domains / Senders**, verify `anaxly.in` and both sender addresses:
    - `no-reply@anaxly.in` (used by `waitlist-otp` for 6-digit email verification OTPs)
-   - `support@anaxly.in` (used by `send-access-email`, `waitlist-checkout`, and `razorpay-webhook` for waitlist, access, and subscription confirmation emails)
+   - `support@anaxly.in` (used by `send-access-email` and `razorpay-webhook` for waitlist, access, plan and token-pack payment emails)
 2. Create/copy your Brevo API key (`xkeysib-...`).
 
 ## 3. Deploy Edge Functions & Set Secrets
@@ -59,11 +63,13 @@ In **Razorpay Dashboard -> Account & Settings -> Webhooks -> Add New Webhook**:
 
 ## 6. Promo / Discount Codes ("One code, one use")
 Initial seeded codes (only inserted when `waitlist_promo_codes` is empty):
-- `EARLY10`: 10% off (1 redemption per email)
-- `ONEUSE20`: 20% off (`is_single_use = true`, `max_uses = 1` globally)
+- `EARLY10`: up to 10% off (1 redemption per email); the backend caps the discount at the plan's safe price floor.
+- `ONEUSE20`: up to 20% off (`is_single_use = true`, `max_uses = 1` globally); the backend caps the discount at the plan's safe price floor.
 
 Create additional single-use promo codes in SQL Editor:
 ```sql
 insert into public.waitlist_promo_codes (code, discount_type, discount_value, is_single_use, max_uses, active)
 values ('SCHOLAR500', 'flat_inr', 500, true, 1, true);
 ```
+
+Discount validation reports the actual safe discount before checkout. The Razorpay amount is always recomputed by the Edge Function from the selected plan or token pack. Token pack balances never expire; unused plan tokens expire at the end of each monthly allowance period. Students must manually renew a plan to receive future grants.
