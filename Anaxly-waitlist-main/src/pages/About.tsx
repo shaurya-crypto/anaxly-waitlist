@@ -30,6 +30,14 @@ export default function About() {
           <div className={card}>
             <p className="text-xs font-black uppercase tracking-wider text-[var(--accent-warm)]">{FOUNDER.jobTitle}</p>
             <h2 className="text-2xl font-bold mt-1">{FOUNDER.name}</h2>
+            <p className="mt-2 text-sm font-semibold">
+              {FOUNDER.profiles.map((p, i) => (
+                <span key={p.url}>
+                  {i > 0 && ' · '}
+                  <a className="plain-link" href={p.url} target="_blank" rel="noopener noreferrer me">{p.label}</a>
+                </span>
+              ))}
+            </p>
             <div className="mt-4 space-y-3 text-[var(--ink-secondary)] leading-relaxed">
               {FOUNDER.story.map((para) => (
                 <p key={para.slice(0, 24)}>{para}</p>
