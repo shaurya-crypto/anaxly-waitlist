@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { storedReferral, type PlanId } from '../lib/supabase'
+import { storedReferral } from '../lib/referral'
+import type { PlanId } from '../lib/supabase'
 import { PLANS as PRICE_DATA, TOKEN_COSTS, TOKEN_PACKS } from '../lib/plans'
 import { Check, ArrowRight, HelpCircle, Star, Users, Tv, Clock } from 'lucide-react'
 import {

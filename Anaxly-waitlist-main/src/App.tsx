@@ -18,7 +18,7 @@ const MarkingScheme = lazy(() => import('./pages/BoardExam').then((m) => ({ defa
 const Privacy = lazy(() => import('./pages/Legal').then((m) => ({ default: m.Privacy })))
 const Terms = lazy(() => import('./pages/Legal').then((m) => ({ default: m.Terms })))
 import NotFound from './pages/NotFound'
-import { rememberReferral } from './lib/supabase'
+import { rememberReferral } from './lib/referral'
 import { useRouteMeta } from './seo/useRouteMeta'
 
 gsap.registerPlugin(ScrollTrigger)

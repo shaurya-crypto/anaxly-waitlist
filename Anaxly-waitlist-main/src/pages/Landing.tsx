@@ -31,7 +31,8 @@ export default function Landing({ onReserve }: { onReserve: () => void }) {
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const ctx = gsap.context(() => {
-      gsap.from('.hero-in', { y: 40, opacity: 0, duration: 1, ease: 'power3.out', stagger: 0.12 })
+      // Transform only: fading the hero from opacity 0 delayed Largest Contentful Paint until after JS.
+      if (!reduce) gsap.from('.hero-in', { y: 24, duration: 0.8, ease: 'power3.out', stagger: 0.08 })
       if (reduce) return
 
       // Hero zooms out and fades as you scroll away from it.
@@ -73,7 +74,7 @@ export default function Landing({ onReserve }: { onReserve: () => void }) {
         <div className="hero-inner">
           <p className="hero-pill hero-in"><span className="live-dot" aria-hidden="true" />Waitlist now open</p>
           <h1 className="hero-title hero-in">
-            <span>A personal tutor</span>
+            <span>A personal tutor</span>{' '}
             <em>that thinks with you.</em>
           </h1>
           <p className="lede hero-in">

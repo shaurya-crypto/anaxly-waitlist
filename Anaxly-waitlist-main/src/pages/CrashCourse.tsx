@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight, Check, Star } from 'lucide-react'
-import { storedReferral } from '../lib/supabase'
+import { storedReferral } from '../lib/referral'
 import { CRASH_COURSES } from '../lib/plans'
 import Breadcrumbs from '../components/Breadcrumbs'
 import FaqList from '../components/FaqList'
