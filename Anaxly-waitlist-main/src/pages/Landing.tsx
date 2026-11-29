@@ -77,8 +77,8 @@ export default function Landing({ onReserve }: { onReserve: () => void }) {
             <em>that thinks with you.</em>
           </h1>
           <p className="lede hero-in">
-            Anaxly teaches Maths and Science one-on-one, live on a chalkboard, at a fraction of
-            the cost of a private tutor.
+            Anaxly is a personal AI tutor for CBSE Maths and Science. It teaches one-on-one, live on a
+            chalkboard, asking questions instead of lecturing, at a fraction of the cost of a private tutor.
           </p>
           <div className="hero-in"><CtaPair onReserve={onReserve} size="lg" /></div>
         </div>

@@ -81,8 +81,9 @@ export default function CrashCourse() {
             Then <span className="text-[var(--accent-warm)]">15 days</span> of revision.
           </h1>
           <p className="text-base sm:text-lg font-medium text-[var(--ink-secondary)] leading-relaxed">
-            A short, exam-focused programme taught through live 1-on-1 Socratic AI tutoring on an interactive
-            chalkboard. One course per class, one fee, every feature included.
+            The Anaxly CBSE Crash Course is a 60-day, exam-focused programme for Classes 9–12, taught through
+            live 1-on-1 Socratic AI tutoring on an interactive chalkboard. One course per class, one fee, every
+            feature included.
           </p>
         </section>
 
@@ -158,7 +159,7 @@ export default function CrashCourse() {
 
         {/* Structure */}
         <section className="mt-24">
-          <h2 className={`${h2} text-center mb-8`}>Two phases, 60 days</h2>
+          <h2 className={`${h2} text-center mb-8`}>How does the 60-day crash course work?</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {PHASES.map((p) => (
               <div key={p.title} className={card}>
@@ -211,7 +212,7 @@ export default function CrashCourse() {
 
         {/* Tests */}
         <section className="mt-24">
-          <h2 className={`${h2} text-center mb-3`}>Mock tests and answer checking</h2>
+          <h2 className={`${h2} text-center mb-3`}>How are mock tests checked?</h2>
           <p className="text-center text-sm sm:text-base text-[var(--ink-secondary)] mb-8">Tested regularly, so weak areas are found early and fixed.</p>
           <div className="overflow-x-auto rounded-3xl border border-[var(--border-subtle)] bg-white shadow-xs">
             <table className="w-full text-left border-collapse min-w-[560px]">
@@ -245,7 +246,7 @@ export default function CrashCourse() {
 
         {/* How to enrol */}
         <section className="mt-24 text-center max-w-3xl mx-auto">
-          <h2 className={`${h2} mb-6`}>How to enrol</h2>
+          <h2 className={`${h2} mb-6`}>How do I enrol?</h2>
           <ol className="grid grid-cols-1 sm:grid-cols-3 gap-5 text-left">
             {['Choose your class (9, 10, 11 or 12). The fee shown matches the class.', 'Verify your email and pay the course fee securely.', 'All crash course features unlock and you start the course.'].map((s, i) => (
               <li key={s} className={card}>
