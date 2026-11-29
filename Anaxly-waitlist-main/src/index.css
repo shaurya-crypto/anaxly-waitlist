@@ -425,3 +425,12 @@ main { position: relative; z-index: 1; }
   background: var(--surface); border: 1px solid var(--border); border-radius: 28px; padding: 40px 28px; box-shadow: 0 8px 30px rgba(0,0,0,.04); }
 .crash-promo-inner h2 { font-size: clamp(1.6rem, 4vw, 2.4rem); letter-spacing: -0.02em; }
 .crash-promo-inner p:not(.eyebrow) { color: var(--ink-2); line-height: 1.6; max-width: 640px; }
+
+/* Decorative loops stay still during page load (see src/lib/motion.ts). */
+html:not(.motion-ready) .orbit,
+html:not(.motion-ready) .badge-ring svg,
+html:not(.motion-ready) .wave i,
+html:not(.motion-ready) .live-dot,
+html:not(.motion-ready) .btn-primary.lg::before,
+html:not(.motion-ready) .btn-primary.lg > span,
+html:not(.motion-ready) .beam::after { animation-play-state: paused; }
