@@ -14,12 +14,14 @@ import CrashCourse from './pages/CrashCourse'
 import { Privacy, Terms } from './pages/Legal'
 import NotFound from './pages/NotFound'
 import { rememberReferral } from './lib/supabase'
+import { useRouteMeta } from './seo/useRouteMeta'
 
 gsap.registerPlugin(ScrollTrigger)
 
 export default function App() {
   const navigate = useNavigate()
   const { pathname, search } = useLocation()
+  useRouteMeta(pathname)
 
   // Keep a ?ref= code from any page so it is prefilled on the join step.
   useEffect(() => {
