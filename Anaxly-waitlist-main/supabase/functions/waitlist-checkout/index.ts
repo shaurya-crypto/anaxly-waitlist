@@ -312,7 +312,7 @@ Deno.serve(async (req) => {
 
   if (action === 'create_order') {
     if (!isPaidPlanId(body?.plan) || !isBillingCycle(body?.billingCycle)) {
-      return json({ ok: false, error: 'invalid_plan', message: 'Choose a paid plan (Scholar, Topper Pro, or Mastery).' }, 400)
+      return json({ ok: false, error: 'invalid_plan', message: 'Choose a paid plan (Scholar, Topper Pro, Mastery, or a Crash Course).' }, 400)
     }
 
     const { data: existingWaitlist } = await db

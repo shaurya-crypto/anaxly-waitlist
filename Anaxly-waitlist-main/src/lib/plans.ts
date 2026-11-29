@@ -1,4 +1,4 @@
-import type { PlanId } from './supabase'
+import type { CrashPlanId, PlanId } from './supabase'
 
 // Copied from the main Anaxly pricing page (AI_TUTOR src/app/pricing/page.tsx).
 export const PLANS: { id: PlanId; name: string; badge: string; popular: boolean; desc: string; monthly: number; annual: number; savings: string; cta: string; features: string[] }[] = [
@@ -11,7 +11,7 @@ export const PLANS: { id: PlanId; name: string; badge: string; popular: boolean;
       'Dynamic Science Diagrams & Math Graphs (100% Free)',
       '3 Live Socratic Classes / month (~1 hour total)',
       '3 Quick Last-Minute Summaries / month',
-      'CBSE, ICSE & IB Core Curriculum standards',
+      'CBSE (NCERT) Core Curriculum standards',
     ],
   },
   {
@@ -40,14 +40,24 @@ export const PLANS: { id: PlanId; name: string; badge: string; popular: boolean;
   },
   {
     id: 'mastery', name: 'Mastery Infinity', badge: 'Ultimate Academic Shield', popular: false,
-    desc: 'Nearly daily 1-on-1 live video tutoring, notebook camera homework diagnostics & parent WhatsApp reports.',
+    desc: 'Nearly daily 1-on-1 live video tutoring, notebook camera homework diagnostics & daily parent dashboard updates & weekly WhatsApp reports.',
     monthly: 1999, annual: 1499, savings: '₹17,988 billed annually (Save 25%)', cta: 'Join Mastery Infinity',
     features: [
       '24 Live Classes / month — ALL with Face-to-Face Video Teacher',
       '240 Live Face-to-Face Video Classes across the school academic year',
       'Notebook Camera Step-by-Step Homework Error Check',
       'Timed Board Mock Exam Simulator with Automated Grading',
-      'Parent WhatsApp Weekly Progress Card & All Boards Prep',
+      'Daily Parent Dashboard Updates & Weekly WhatsApp Progress Report',
     ],
   },
 ]
+
+// Anaxly Crash Course: a separate 60-day, exam-focused programme with one fixed fee per class.
+export const CRASH_COURSES: { id: CrashPlanId; cls: number; name: string; price: number }[] = [
+  { id: 'crash9', cls: 9, name: 'Crash Course (Class 9)', price: 4499 },
+  { id: 'crash10', cls: 10, name: 'Crash Course (Class 10)', price: 4999 },
+  { id: 'crash11', cls: 11, name: 'Crash Course (Class 11)', price: 5999 },
+  { id: 'crash12', cls: 12, name: 'Crash Course (Class 12)', price: 6999 },
+]
+
+export const isCrashPlan = (v: string | null | undefined): v is CrashPlanId => CRASH_COURSES.some((c) => c.id === v)

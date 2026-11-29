@@ -32,7 +32,9 @@ Deno.serve(async (req) => {
 
   const plan = isPlanId(row.plan) ? PLANS[row.plan] : PLANS.topper
   const price = row.billing_cycle === 'annual' ? plan.annual : plan.monthly
-  const priceLine = row.plan === 'free'
+  const priceLine = plan.oneTime !== undefined
+    ? `${plan.name} — ₹${plan.oneTime.toLocaleString('en-IN')} one-time fee for the 60-day course.`
+    : row.plan === 'free'
     ? 'Chalkboard Free — ₹0 forever (no payment needed).'
     : `${plan.name} — ₹${price.toLocaleString('en-IN')} / month, billed ${row.billing_cycle === 'annual' ? 'annually' : 'monthly'} (locked-in launch price).`
 
@@ -49,7 +51,7 @@ Deno.serve(async (req) => {
     <div style="font-family:Inter,-apple-system,Segoe UI,Roboto,sans-serif;max-width:540px;margin:0 auto;padding:32px 24px;color:#0F172A;background:#FFFFFF">
       <p style="font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#B45309;margin:0 0 8px">Anaxly Early Access Waitlist</p>
       <h1 style="font-size:26px;letter-spacing:-0.02em;margin:0 0 12px">Your waitlist seat is reserved</h1>
-      <p style="font-size:15px;line-height:1.6;color:#334155">Thanks for joining the Anaxly waitlist for Classes 9&ndash;12 (CBSE, ICSE &amp; IB). We have saved your spot and locked in your launch plan:</p>
+      <p style="font-size:15px;line-height:1.6;color:#334155">Thanks for joining the Anaxly waitlist for Classes 9&ndash;12 (CBSE). We have saved your spot and locked in your launch plan:</p>
       <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:16px 18px;margin:18px 0">
         <p style="font-size:14px;font-weight:600;color:#0F172A;margin:0">${esc(priceLine)}</p>
       </div>

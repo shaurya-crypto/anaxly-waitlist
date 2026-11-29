@@ -12,7 +12,8 @@ export const supabase = createClient(url, key, {
   auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
 })
 
-export type PlanId = 'free' | 'scholar' | 'topper' | 'mastery'
+export type CrashPlanId = 'crash9' | 'crash10' | 'crash11' | 'crash12'
+export type PlanId = 'free' | 'scholar' | 'topper' | 'mastery' | CrashPlanId
 export type Cycle = 'monthly' | 'annual'
 
 export interface CodeValidationResult {

@@ -73,7 +73,7 @@ export default function Pricing({ selectOnly = false }: { selectOnly?: boolean }
           text: '3 Quick Last-Minute Summaries / month',
         },
         {
-          text: 'CBSE, ICSE & IB Core Curriculum standards',
+          text: 'CBSE (NCERT) Core Curriculum standards',
         },
       ],
       ctaText: 'Get Started Free',
@@ -154,7 +154,7 @@ export default function Pricing({ selectOnly = false }: { selectOnly?: boolean }
       id: 'mastery',
       name: 'Mastery Infinity',
       badge: 'Ultimate Academic Shield',
-      description: 'Nearly daily 1-on-1 live video tutoring, notebook camera homework diagnostics & parent WhatsApp reports.',
+      description: 'Nearly daily 1-on-1 live video tutoring, notebook camera homework diagnostics & daily parent dashboard updates & weekly WhatsApp reports.',
       monthlyPrice: 1999,
       annualPrice: 1499,
       priceSuffix: '/ month',
@@ -179,7 +179,7 @@ export default function Pricing({ selectOnly = false }: { selectOnly?: boolean }
           highlight: true,
         },
         {
-          text: 'Parent WhatsApp Weekly Progress Card & All Boards Prep',
+          text: 'Daily Parent Dashboard Updates & Weekly WhatsApp Progress Report',
         },
       ],
       ctaText: 'Join Mastery Infinity',
@@ -295,20 +295,6 @@ export default function Pricing({ selectOnly = false }: { selectOnly?: boolean }
       mastery: true,
     },
     {
-      title: 'ICSE Selina Concise & Dual-Column Rough Work',
-      free: false,
-      scholar: 'Single Board',
-      topper: 'Single Board',
-      mastery: 'All Boards',
-    },
-    {
-      title: 'IB Curriculum Alignment & Formula Guides',
-      free: false,
-      scholar: 'Single Board',
-      topper: 'Single Board',
-      mastery: 'All Boards',
-    },
-    {
       title: 'Clean Unwatermarked Master Notes PDF Export',
       free: false,
       scholar: true,
@@ -316,7 +302,7 @@ export default function Pricing({ selectOnly = false }: { selectOnly?: boolean }
       mastery: true,
     },
     {
-      title: 'Parent WhatsApp Weekly Academic Progress Card',
+      title: 'Daily Parent Dashboard Updates + Weekly WhatsApp Progress Report',
       free: false,
       scholar: false,
       topper: false,
@@ -365,7 +351,7 @@ export default function Pricing({ selectOnly = false }: { selectOnly?: boolean }
       youtube: 'Zero visibility into child screen time.',
       pw: 'Generic portal logins rarely opened by parents.',
       tutor: 'Occasional informal parent updates.',
-      anaxly: 'Automated weekly WhatsApp report with attendance & concept mastery.',
+      anaxly: 'Daily updates on the parent dashboard plus a weekly WhatsApp report with attendance & concept mastery.',
     },
     {
       dimension: 'Monthly Cost (INR)',
@@ -395,7 +381,7 @@ export default function Pricing({ selectOnly = false }: { selectOnly?: boolean }
     },
     {
       q: 'Which boards and classes are covered?',
-      a: 'We exclusively serve school students in Classes 9 to 12 under CBSE (NCERT syllabus), ICSE (Selina Concise & Morning Star standards), and IB (MYP and DP criterion rubrics). We do not distract students with college entrance exams—every explanation matches your exact school board marking scheme.',
+      a: 'We exclusively serve school students in Classes 9 to 12 under the CBSE board (NCERT syllabus). We do not distract students with college entrance exams—every explanation matches the CBSE marking scheme.',
     },
     {
       q: 'Can I cancel or switch plans at any time?',
@@ -403,7 +389,7 @@ export default function Pricing({ selectOnly = false }: { selectOnly?: boolean }
     },
     {
       q: 'What payment methods do you accept?',
-      a: 'We support all major Indian payment methods via 1-click UPI (Google Pay, PhonePe, Paytm, BHIM), Net Banking across 50+ banks, Credit/Debit Cards (Visa, MasterCard, RuPay), and international cards for IB students.',
+      a: 'We support all major Indian payment methods via 1-click UPI (Google Pay, PhonePe, Paytm, BHIM), Net Banking across 50+ banks, Credit/Debit Cards (Visa, MasterCard, RuPay).',
     },
   ]
 
@@ -505,6 +491,17 @@ export default function Pricing({ selectOnly = false }: { selectOnly?: boolean }
             </div>
           </div>
         </section>
+
+        {!selectOnly && (
+          <section className="mt-10 mx-auto max-w-4xl rounded-3xl border-2 border-[var(--accent-warm-border)] bg-[var(--accent-warm-soft)] p-6 sm:p-7 flex flex-col sm:flex-row items-center gap-4 justify-between text-center sm:text-left">
+            <div>
+              <p className="text-xs font-black uppercase tracking-wider text-[var(--accent-warm-hover)]">Separate programme · Anaxly Crash Course</p>
+              <p className="mt-1 text-base sm:text-lg font-bold text-[var(--ink-primary)]">60 days for CBSE Classes 9–12. One-time fee from ₹4,499 (Class 9) to ₹6,999 (Class 12).</p>
+              <p className="text-sm text-[var(--ink-secondary)]">45 days of live 1-on-1 teaching plus 15 days of revision and mock tests. Not a subscription.</p>
+            </div>
+            <button type="button" onClick={() => navigate('/crash-course')} className="btn btn-primary md shrink-0"><span>View Crash Course</span></button>
+          </section>
+        )}
 
         {/* Pricing Cards Grid - Wider, Roomier Cards */}
           <section className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-7 items-stretch">
