@@ -66,6 +66,43 @@ const crashCourseJsonLd = {
   })),
 }
 
+/** BreadcrumbList JSON-LD; must match the visible <Breadcrumbs> on the page. */
+const breadcrumbs = (...items: [name: string, path: string][]) => ({
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: items.map(([name, path], i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name,
+    item: `${SITE}${path}`,
+  })),
+})
+
+const classCourseJsonLd = (c: (typeof CRASH_COURSES)[number]) => ({
+  '@context': 'https://schema.org',
+  '@type': 'Course',
+  '@id': `${SITE}/crash-course/class-${c.cls}#course`,
+  name: `Anaxly CBSE Class ${c.cls} Crash Course`,
+  description: `A 60-day CBSE Class ${c.cls} programme: the whole syllabus in 45 days of live 1-on-1 Socratic AI tutoring, then 15 days of revision with board-pattern mock tests.`,
+  url: `${SITE}/crash-course/class-${c.cls}`,
+  provider: { '@type': 'Organization', '@id': ORG_ID, name: 'Anaxly', sameAs: `${SITE}/` },
+  inLanguage: 'en-IN',
+  educationalLevel: `CBSE Class ${c.cls}`,
+  hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'Online', courseWorkload: 'P60D' },
+  offers: {
+    '@type': 'Offer',
+    name: c.name,
+    price: String(c.price),
+    priceCurrency: 'INR',
+    category: 'Paid',
+    availability: 'https://schema.org/InStock',
+    url: `${SITE}/join?plan=${c.id}`,
+  },
+})
+
+const HOME_CRUMB: [string, string] = ['Home', '/']
+const BOARD_CRUMB: [string, string] = ['CBSE board exam', '/cbse-board-exam']
+
 export const ROUTES: RouteMeta[] = [
   {
     path: '/',
@@ -80,6 +117,38 @@ export const ROUTES: RouteMeta[] = [
       Math.min(...CRASH_COURSES.map((c) => c.price)),
     )}.`,
     jsonLd: [crashCourseJsonLd],
+  },
+  ...CRASH_COURSES.map(
+    (c): RouteMeta => ({
+      path: `/crash-course/class-${c.cls}`,
+      title: `CBSE Class ${c.cls} Crash Course | 45 Days + 15-Day Revision | ${inr(c.price)} | Anaxly`,
+      description: `CBSE Class ${c.cls} crash course: the whole syllabus in 45 days of live 1-on-1 AI tutoring, then 15 days of revision with board-pattern mock tests. One fee of ${inr(c.price)}.`,
+      jsonLd: [classCourseJsonLd(c), breadcrumbs(HOME_CRUMB, ['Crash Course', '/crash-course'], [`Class ${c.cls}`, `/crash-course/class-${c.cls}`])],
+    }),
+  ),
+  {
+    path: '/how-it-works',
+    title: 'How Anaxly Works – Live AI Tutoring on a Chalkboard | Anaxly',
+    description: 'How Anaxly teaches CBSE Maths and Science: live one-on-one Socratic voice lessons, step-by-step chalkboard derivations, diagrams, notebook checks and saved notes.',
+    jsonLd: [breadcrumbs(HOME_CRUMB, ['How it works', '/how-it-works'])],
+  },
+  {
+    path: '/cbse-board-exam',
+    title: 'CBSE Board Exam Preparation for Class 10 & 12 | Anaxly',
+    description: 'CBSE Class 10 and 12 board exam preparation: a 15-day revision plan, how step marking works, and a 60-day crash course.',
+    jsonLd: [breadcrumbs(HOME_CRUMB, BOARD_CRUMB)],
+  },
+  {
+    path: '/cbse-board-exam/revision-plan',
+    title: '15-Day CBSE Board Exam Revision Plan (Class 10 & 12) | Anaxly',
+    description: 'A day-by-day 15-day revision plan for CBSE Class 10 and 12 Maths and Science: find weak chapters, fix them, practise past-year questions, then full timed papers.',
+    jsonLd: [breadcrumbs(HOME_CRUMB, BOARD_CRUMB, ['15-day revision plan', '/cbse-board-exam/revision-plan'])],
+  },
+  {
+    path: '/cbse-board-exam/marking-scheme',
+    title: 'How CBSE Step Marking Works – Where Marks Are Won and Lost | Anaxly',
+    description: 'How CBSE board answers are marked step by step: which steps earn marks, why students lose marks they deserve, and how to practise against the marking scheme.',
+    jsonLd: [breadcrumbs(HOME_CRUMB, BOARD_CRUMB, ['Step marking', '/cbse-board-exam/marking-scheme'])],
   },
   {
     path: '/pricing',

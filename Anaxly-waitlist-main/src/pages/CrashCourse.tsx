@@ -1,8 +1,11 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight, Check, Star } from 'lucide-react'
 import { storedReferral } from '../lib/supabase'
 import { CRASH_COURSES } from '../lib/plans'
+import Breadcrumbs from '../components/Breadcrumbs'
+import FaqList from '../components/FaqList'
+import { CLASS_BLURB, crashCourseFaqs } from '../seo/content'
 
 // Content from the Anaxly Crash Course brochure. CBSE (NCERT) only.
 const PHASES = [
@@ -58,9 +61,10 @@ const CHECKING = [
 const h2 = 'font-sans text-3xl sm:text-4xl font-extrabold text-[var(--ink-primary)] tracking-tight'
 const card = 'rounded-3xl border border-[var(--border-subtle)] bg-white p-6 sm:p-7 shadow-xs'
 
-export default function CrashCourse() {
+/** Hub at /crash-course, or a single-class page at /crash-course/class-N when `forClass` is set. */
+export default function CrashCourse({ forClass }: { forClass?: number }) {
   const navigate = useNavigate()
-  const [cls, setCls] = useState<number>(10)
+  const [cls, setCls] = useState<number>(forClass ?? 10)
   const chosen = CRASH_COURSES.find((c) => c.cls === cls)!
 
   const enrol = (id: string) => {
@@ -74,16 +78,26 @@ export default function CrashCourse() {
     <div className="pricing-port text-[var(--ink-primary)] antialiased font-sans">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-10 pt-28 sm:pt-32 pb-24">
         {/* Hero */}
+        {forClass && (
+          <Breadcrumbs items={[{ name: 'Home', path: '/' }, { name: 'Crash Course', path: '/crash-course' }, { name: `Class ${forClass}`, path: `/crash-course/class-${forClass}` }]} />
+        )}
         <section className="text-center max-w-3xl mx-auto space-y-4">
-          <p className="eyebrow">Anaxly Crash Course · CBSE · Classes 9–12</p>
+          <p className="eyebrow">Anaxly Crash Course · CBSE · {forClass ? `Class ${forClass}` : 'Classes 9–12'}</p>
           <h1 className="font-sans text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.12]">
-            The whole syllabus in <span className="text-[var(--accent-warm)]">45 days</span>.
+            {forClass && <>CBSE Class {forClass} Crash Course: </>}The whole syllabus in <span className="text-[var(--accent-warm)]">45 days</span>.
             Then <span className="text-[var(--accent-warm)]">15 days</span> of revision.
           </h1>
           <p className="text-base sm:text-lg font-medium text-[var(--ink-secondary)] leading-relaxed">
             The Anaxly CBSE Crash Course is a 60-day, exam-focused programme for Classes 9–12, taught through
             live 1-on-1 Socratic AI tutoring on an interactive chalkboard. One course per class, one fee, every
             feature included.
+          </p>
+          {forClass && <p className="text-base font-medium text-[var(--ink-secondary)] leading-relaxed">{CLASS_BLURB[forClass]}</p>}
+          <p className="text-sm font-semibold">
+            {CRASH_COURSES.filter((c) => c.cls !== forClass).map((c, i) => (
+              <span key={c.id}>{i > 0 && ' · '}<Link className="plain-link" to={`/crash-course/class-${c.cls}`}>Class {c.cls} crash course</Link></span>
+            ))}
+            {forClass && <> · <Link className="plain-link" to="/crash-course">All classes</Link></>}
           </p>
         </section>
 
@@ -243,6 +257,8 @@ export default function CrashCourse() {
             </ul>
           </div>
         </section>
+
+        <FaqList title={forClass ? `Class ${forClass} crash course: common questions` : 'Crash course: common questions'} items={crashCourseFaqs(forClass)} />
 
         {/* How to enrol */}
         <section className="mt-24 text-center max-w-3xl mx-auto">
