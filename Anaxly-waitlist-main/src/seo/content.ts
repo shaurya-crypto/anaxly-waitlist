@@ -46,3 +46,16 @@ export const MARKING_POINTS: Faq[] = [
   { q: 'Why do students lose marks they deserve?', a: 'Skipping steps they did in their head, missing units, unlabelled diagrams, and not boxing or clearly stating the final answer.' },
   { q: 'How should I practise for it?', a: 'Write every practice answer in full, then check it against the official marking scheme for that year’s sample paper and note exactly which step lost marks.' },
 ]
+
+/** Founder details as provided by the founder. Used by /about and the Person JSON-LD. */
+export const FOUNDER = {
+  name: 'Shaurya Prabhakar',
+  givenName: 'Shaurya',
+  jobTitle: 'Founder & CTO',
+  story: [
+    'Shaurya Prabhakar is the founder and CTO of Anaxly, and he builds it while studying in Class 9. He has always been drawn to technology, especially problems that take him to the next level of difficulty, and he spends his time exploring robotics and AI/ML.',
+    'Before Anaxly he worked as a freelancer, which let him cover his own expenses while he learned.',
+    'Anaxly started with his own problem. Between school and learning new technologies, he often could not finish his syllabus on time, and he did not enjoy sitting through long, one-sided lecture videos on YouTube and other teaching platforms. He wanted a tutor that works through problems with you instead of talking at you.',
+    'To check that he was not alone, he surveyed around 175 students. Their problems were different, but they all pointed to one solution: someone who helps you cover the syllabus, gives you exam material and tools that improve your marks, and still leaves you time for everything else. Anaxly is built to be that.',
+  ],
+}

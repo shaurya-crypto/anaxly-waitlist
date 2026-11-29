@@ -1,4 +1,5 @@
 import { CRASH_COURSES } from '../lib/plans'
+import { FOUNDER } from './content'
 
 /** Canonical origin. apex anaxly.in redirects here. */
 export const SITE = 'https://www.anaxly.in'
@@ -16,6 +17,7 @@ export interface RouteMeta {
 const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`
 
 const ORG_ID = `${SITE}/#org`
+const FOUNDER_ID = `${SITE}/about#founder`
 
 export const SITE_JSON_LD = {
   '@context': 'https://schema.org',
@@ -29,6 +31,7 @@ export const SITE_JSON_LD = {
       description:
         'Anaxly is a personal AI tutor for CBSE students in India that teaches Maths and Science one-on-one, live on an interactive chalkboard.',
       areaServed: 'IN',
+      founder: { '@id': FOUNDER_ID },
       email: 'support@anaxly.in',
       contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: 'support@anaxly.in', areaServed: 'IN', availableLanguage: 'en' },
     },
@@ -171,6 +174,29 @@ export const ROUTES: RouteMeta[] = [
     title: 'Pricing – Anaxly AI Tutor Plans | Scholar, Topper Pro, Mastery',
     description:
       'Compare Anaxly plans: Chalkboard Free, Scholar, Topper Pro and Mastery Infinity. Live AI tutoring for CBSE Maths and Science, billed monthly or yearly.',
+  },
+  {
+    path: '/about',
+    title: 'About Anaxly – Founded by Shaurya Prabhakar | Anaxly',
+    description: 'Why Anaxly exists: founder and CTO Shaurya Prabhakar, a Class 9 student, surveyed around 175 students and built an AI tutor that helps cover the CBSE syllabus.',
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'AboutPage',
+        url: `${SITE}/about`,
+        name: 'About Anaxly',
+        about: { '@id': ORG_ID },
+        mainEntity: {
+          '@type': 'Person',
+          '@id': FOUNDER_ID,
+          name: FOUNDER.name,
+          jobTitle: FOUNDER.jobTitle,
+          worksFor: { '@id': ORG_ID },
+          knowsAbout: ['Artificial intelligence', 'Machine learning', 'Robotics', 'Software development'],
+        },
+      },
+      breadcrumbs(HOME_CRUMB, ['About', '/about']),
+    ],
   },
   {
     path: '/careers',
