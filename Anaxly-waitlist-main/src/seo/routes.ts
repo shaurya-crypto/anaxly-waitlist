@@ -11,8 +11,6 @@ export interface RouteMeta {
   noindex?: boolean
   /** JSON-LD objects added to this route on top of the site-wide graph. */
   jsonLd?: object[]
-  /** Crawlable summary rendered into #root before React mounts (React replaces it). */
-  body?: string
 }
 
 const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`
@@ -74,12 +72,6 @@ export const ROUTES: RouteMeta[] = [
     title: 'Anaxly – AI Tutor for CBSE Maths & Science | Join the Waitlist',
     description:
       'Anaxly is a personal AI tutor that teaches CBSE Maths and Science one-on-one, live on a chalkboard, at a fraction of the cost of a private tutor. Reserve your seat.',
-    body: `<h1>A personal tutor that thinks with you.</h1>
-<p>Anaxly is a personal AI tutor for CBSE Maths and Science. It teaches one-on-one, live on a chalkboard, asking questions instead of lecturing, at a fraction of the cost of a private tutor.</p>
-<p>Socratic voice lessons: it asks, you think. Built around the CBSE (NCERT) curriculum.</p>
-<h2>Anaxly Crash Course</h2>
-<p>Boards close? Finish the syllabus in 45 days. <a href="/crash-course">See the CBSE Crash Course</a>.</p>
-<p><a href="/reserve">Reserve your seat</a> · <a href="/pricing">Pricing</a></p>`,
   },
   {
     path: '/crash-course',
@@ -88,41 +80,27 @@ export const ROUTES: RouteMeta[] = [
       Math.min(...CRASH_COURSES.map((c) => c.price)),
     )}.`,
     jsonLd: [crashCourseJsonLd],
-    body: `<p>Anaxly Crash Course · CBSE · Classes 9–12</p>
-<h1>The whole syllabus in 45 days. Then 15 days of revision.</h1>
-<p>The Anaxly CBSE Crash Course is a 60-day, exam-focused programme for Classes 9–12, taught through live 1-on-1 Socratic AI tutoring on an interactive chalkboard. One course per class, one fee, every feature included.</p>
-<h2>Crash course fees</h2>
-<ul>${CRASH_COURSES.map((c) => `<li>Class ${c.cls}: ${inr(c.price)}</li>`).join('')}</ul>
-<h2>How does the 60-day crash course work?</h2>
-<p>45 days to cover the full CBSE syllabus, then 15 days of revision and mock tests.</p>
-<h2>How are mock tests checked?</h2>
-<p>Weekly, monthly and final mock tests, with answers checked step by step against CBSE marking keys.</p>
-<p><a href="/join?plan=crash10">Enrol</a> · <a href="/">About Anaxly</a></p>`,
   },
   {
     path: '/pricing',
     title: 'Pricing – Anaxly AI Tutor Plans | Scholar, Topper Pro, Mastery',
     description:
       'Compare Anaxly plans: Chalkboard Free, Scholar, Topper Pro and Mastery Infinity. Live AI tutoring for CBSE Maths and Science, billed monthly or yearly.',
-    body: `<h1>Anaxly pricing</h1><p>Chalkboard Free, Scholar, Topper Pro and Mastery Infinity plans for live AI tutoring in CBSE Maths and Science.</p><p><a href="/crash-course">CBSE Crash Course</a></p>`,
   },
   {
     path: '/careers',
     title: 'Careers at Anaxly',
     description: 'Join the team building Anaxly, a personal AI tutor for students in India.',
-    body: `<h1>Careers at Anaxly</h1>`,
   },
   {
     path: '/privacy',
     title: 'Privacy Policy | Anaxly',
     description: 'How Anaxly collects, uses and protects your personal data.',
-    body: `<h1>Privacy Policy</h1>`,
   },
   {
     path: '/terms',
     title: 'Terms of Service | Anaxly',
     description: 'The terms that govern your use of Anaxly.',
-    body: `<h1>Terms of Service</h1>`,
   },
   {
     path: '/reserve',

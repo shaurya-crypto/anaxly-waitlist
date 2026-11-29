@@ -1,13 +1,20 @@
 name: IndexNow
 
-# Vercel reports each deployment to GitHub; ping IndexNow after a successful production deploy.
+# Ping IndexNow after production deploys. Vercel deploys main in ~1-2 min, so the push
+# trigger waits before pinging; deployment_status fires too if Vercel reports deployments.
 on:
+  push:
+    branches: [main]
   deployment_status:
   workflow_dispatch:
 
+concurrency:
+  group: indexnow
+  cancel-in-progress: true
+
 jobs:
   ping:
-    if: github.event_name == 'workflow_dispatch' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    if: github.event_name != 'deployment_status' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -17,4 +24,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - if: github.event_name == 'push'
+        run: sleep 180
       - run: node scripts/indexnow.mjs

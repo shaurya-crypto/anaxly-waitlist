@@ -32,14 +32,14 @@ function render(template: string, r: RouteMeta): string {
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(r.title)}</title>`)
     .replace(/<meta name="description"[^>]*>/, `<meta name="description" content="${esc(r.description)}" />`)
     .replace('</head>', `    ${head}\n  </head>`)
-    .replace('<div id="root"></div>', `<div id="root">${r.body ?? ''}</div>`)
+    .replace('<div id="root"></div>', `<div id="root"><!--app--><!--/app--></div>`)
 }
 
 const fileFor = (path: string) => (path === '/' ? 'index.html' : `${path.slice(1)}.html`)
 
 /**
  * Build-time SEO pages. Emits one HTML file per public route (own title, description,
- * canonical, Open Graph, JSON-LD and a crawlable text summary), a noindex 404.html,
+ * canonical, Open Graph, JSON-LD), a noindex 404.html (scripts/prerender.mjs then fills #root with the rendered app),
  * plus robots.txt, sitemap.xml and llms.txt generated from the same route list.
  */
 export default function seoPages(): Plugin {
@@ -49,7 +49,8 @@ export default function seoPages(): Plugin {
     enforce: 'post',
     generateBundle(_opts, bundle) {
       const index = bundle['index.html']
-      if (!index || index.type !== 'asset') throw new Error('seo-pages: index.html not found in bundle')
+      if (!index) return // SSR build: nothing to emit
+      if (index.type !== 'asset') throw new Error('seo-pages: index.html is not an asset')
       const template = String(index.source)
 
       for (const r of ROUTES) {
