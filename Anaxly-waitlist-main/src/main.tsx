@@ -1,16 +1,22 @@
 import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import App from './App'
 import { ErrorBoundary } from './pages/NotFound'
 import './index.css'
 
-createRoot(document.getElementById('root')!).render(
+const container = document.getElementById('root')!
+const app = (
   <StrictMode>
     <BrowserRouter>
       <ErrorBoundary>
         <App />
       </ErrorBoundary>
     </BrowserRouter>
-  </StrictMode>,
+  </StrictMode>
 )
+
+// Public routes are prerendered at build time (scripts/prerender.mjs): hydrate them so the
+// server HTML stays on screen. Funnel pages and the 404 ship an empty #root: render normally.
+if (container.firstElementChild) hydrateRoot(container, app)
+else createRoot(container).render(app)
