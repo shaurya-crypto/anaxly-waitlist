@@ -10,6 +10,7 @@ import Landing from './pages/Landing'
 const Pricing = lazy(() => import('./pages/Pricing'))
 const Join = lazy(() => import('./pages/Join'))
 const Careers = lazy(() => import('./pages/Careers'))
+const About = lazy(() => import('./pages/About'))
 import CrashCourse from './pages/CrashCourse'
 const HowItWorks = lazy(() => import('./pages/HowItWorks'))
 const BoardExamHub = lazy(() => import('./pages/BoardExam').then((m) => ({ default: m.BoardExamHub })))
@@ -74,6 +75,7 @@ export default function App() {
           <Route path="/cbse-board-exam/revision-plan" element={<RevisionPlan />} />
           <Route path="/cbse-board-exam/marking-scheme" element={<MarkingScheme />} />
           <Route path="/join" element={<Join />} />
+          <Route path="/about" element={<About />} />
           <Route path="/careers" element={<Careers />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />
