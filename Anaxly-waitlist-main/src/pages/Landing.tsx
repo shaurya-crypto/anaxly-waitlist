@@ -27,12 +27,29 @@ function spot(e: React.PointerEvent<HTMLElement>) {
 
 export default function Landing({ onReserve }: { onReserve: () => void }) {
   const root = useRef<HTMLDivElement>(null)
+  const video = useRef<HTMLVideoElement>(null)
+
+  // The 5.6 MB demo competes with page resources on mobile: attach it only when it nears the viewport.
+  useEffect(() => {
+    const el = video.current
+    if (!el) return
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        io.disconnect()
+        el.src = '/demo.mp4'
+        el.play().catch(() => { /* autoplay blocked: poster stays */ })
+      },
+      { rootMargin: '200px' },
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
 
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const ctx = gsap.context(() => {
-      // Transform only: fading the hero from opacity 0 delayed Largest Contentful Paint until after JS.
-      if (!reduce) gsap.from('.hero-in', { y: 24, duration: 0.8, ease: 'power3.out', stagger: 0.08 })
+      // No load-time intro animation: the hero paints in its final state (LCP and Speed Index).
       if (reduce) return
 
       // Hero zooms out and fades as you scroll away from it.
@@ -132,7 +149,7 @@ export default function Landing({ onReserve }: { onReserve: () => void }) {
       <section className="video-sec" aria-label="Anaxly demo">
         <div className="video-frame">
           <video
-            src="/demo.mp4"
+            ref={video}
             poster="/demo-poster.jpg"
             autoPlay
             muted
@@ -140,7 +157,7 @@ export default function Landing({ onReserve }: { onReserve: () => void }) {
             playsInline
             disablePictureInPicture
             controlsList="nodownload nofullscreen noremoteplayback"
-            preload="metadata"
+            preload="none"
             width={1280}
             height={720}
             aria-label="Anaxly explainer for parents"

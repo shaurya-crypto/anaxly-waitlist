@@ -51,7 +51,11 @@ export default function seoPages(): Plugin {
       const index = bundle['index.html']
       if (!index) return // SSR build: nothing to emit
       if (index.type !== 'asset') throw new Error('seo-pages: index.html is not an asset')
-      const template = String(index.source)
+      // Preload the latin Inter subset so text paints in its final font without a late swap.
+      const font = Object.keys(bundle).find((f) => /inter-latin-wght-normal-[^/]*\.woff2$/.test(f))
+      const template = font
+        ? String(index.source).replace('</head>', `  <link rel="preload" href="/${font}" as="font" type="font/woff2" crossorigin />\n  </head>`)
+        : String(index.source)
 
       for (const r of ROUTES) {
         const html = render(template, r)
