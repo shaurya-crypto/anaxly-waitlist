@@ -191,6 +191,7 @@ export const ROUTES: RouteMeta[] = [
           '@id': FOUNDER_ID,
           name: FOUNDER.name,
           jobTitle: FOUNDER.jobTitle,
+          sameAs: FOUNDER.profiles.map((p) => p.url),
           worksFor: { '@id': ORG_ID },
           knowsAbout: ['Artificial intelligence', 'Machine learning', 'Robotics', 'Software development'],
         },

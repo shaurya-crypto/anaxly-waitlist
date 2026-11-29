@@ -52,6 +52,11 @@ export const FOUNDER = {
   name: 'Shaurya Prabhakar',
   givenName: 'Shaurya',
   jobTitle: 'Founder & CTO',
+  profiles: [
+    { label: 'LinkedIn', url: 'https://www.linkedin.com/in/shaurya-prabhakar' },
+    { label: 'GitHub', url: 'https://github.com/shaurya-crypto' },
+    { label: 'Instagram', url: 'https://www.instagram.com/shaurya_shinner/' },
+  ],
   story: [
     'Shaurya Prabhakar is the founder and CTO of Anaxly, and he builds it while studying in Class 9. He has always been drawn to technology, especially problems that take him to the next level of difficulty, and he spends his time exploring robotics and AI/ML.',
     'Before Anaxly he worked as a freelancer, which let him cover his own expenses while he learned.',
