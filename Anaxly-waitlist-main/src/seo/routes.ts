@@ -100,6 +100,21 @@ const classCourseJsonLd = (c: (typeof CRASH_COURSES)[number]) => ({
   },
 })
 
+/** The landing demo. The <video> src is attached lazily, so contentUrl tells crawlers where the file is. */
+const demoVideoJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'VideoObject',
+  name: 'Anaxly explainer for parents',
+  description: 'A one-minute explainer of how Anaxly, a personal AI tutor for CBSE Maths and Science, teaches students one-on-one on a live chalkboard.',
+  thumbnailUrl: [`${SITE}/demo-poster.jpg`],
+  uploadDate: '2026-11-27T19:09:04+05:30',
+  duration: 'PT59S',
+  contentUrl: `${SITE}/demo.mp4`,
+  embedUrl: `${SITE}/`,
+  inLanguage: 'en-IN',
+  publisher: { '@id': ORG_ID },
+}
+
 const HOME_CRUMB: [string, string] = ['Home', '/']
 const BOARD_CRUMB: [string, string] = ['CBSE board exam', '/cbse-board-exam']
 
@@ -109,6 +124,7 @@ export const ROUTES: RouteMeta[] = [
     title: 'Anaxly – AI Tutor for CBSE Maths & Science | Join the Waitlist',
     description:
       'Anaxly is a personal AI tutor that teaches CBSE Maths and Science one-on-one, live on a chalkboard, at a fraction of the cost of a private tutor. Reserve your seat.',
+    jsonLd: [demoVideoJsonLd],
   },
   {
     path: '/crash-course',
