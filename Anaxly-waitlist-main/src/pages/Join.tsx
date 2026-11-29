@@ -447,6 +447,8 @@ export default function Join() {
                   <input
                     type="email"
                     required
+                    aria-label="Email address"
+                    autoComplete="email"
                     autoFocus
                     placeholder="you@email.com"
                     value={email}
@@ -486,6 +488,7 @@ export default function Join() {
                       type="text"
                       inputMode="numeric"
                       autoComplete="one-time-code"
+                      aria-label="6-digit verification code"
                       maxLength={6}
                       placeholder="6-digit code"
                       value={otp}
@@ -516,6 +519,7 @@ export default function Join() {
                 <div className="inline-row">
                   <input
                     type="text"
+                    aria-label="Discount or referral code"
                     placeholder={isPaidPlan ? 'e.g. EARLY10 or 7F3A9C21' : 'e.g. 7F3A9C21'}
                     value={codeInput}
                     maxLength={32}

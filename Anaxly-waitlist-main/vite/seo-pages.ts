@@ -1,0 +1,99 @@
+import type { Plugin } from 'vite'
+import { NOT_FOUND, ROUTES, SITE, SITE_JSON_LD, canonicalFor, type RouteMeta } from '../src/seo/routes'
+
+const esc = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
+const ldScript = (o: object) =>
+  `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`
+
+const OG_IMAGE = `${SITE}/demo-poster.jpg`
+
+function render(template: string, r: RouteMeta): string {
+  const url = canonicalFor(r)
+  const head = [
+    r.noindex ? '<meta name="robots" content="noindex, follow" />' : `<link rel="canonical" href="${url}" />`,
+    '<meta property="og:site_name" content="Anaxly" />',
+    '<meta property="og:type" content="website" />',
+    '<meta property="og:locale" content="en_IN" />',
+    `<meta property="og:title" content="${esc(r.title)}" />`,
+    `<meta property="og:description" content="${esc(r.description)}" />`,
+    `<meta property="og:url" content="${url}" />`,
+    `<meta property="og:image" content="${OG_IMAGE}" />`,
+    '<meta name="twitter:card" content="summary_large_image" />',
+    `<meta name="twitter:title" content="${esc(r.title)}" />`,
+    `<meta name="twitter:description" content="${esc(r.description)}" />`,
+    `<meta name="twitter:image" content="${OG_IMAGE}" />`,
+    ldScript(SITE_JSON_LD),
+    ...(r.jsonLd ?? []).map(ldScript),
+  ].join('\n    ')
+
+  return template
+    .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(r.title)}</title>`)
+    .replace(/<meta name="description"[^>]*>/, `<meta name="description" content="${esc(r.description)}" />`)
+    .replace('</head>', `    ${head}\n  </head>`)
+    .replace('<div id="root"></div>', `<div id="root">${r.body ?? ''}</div>`)
+}
+
+const fileFor = (path: string) => (path === '/' ? 'index.html' : `${path.slice(1)}.html`)
+
+/**
+ * Build-time SEO pages. Emits one HTML file per public route (own title, description,
+ * canonical, Open Graph, JSON-LD and a crawlable text summary), a noindex 404.html,
+ * plus robots.txt, sitemap.xml and llms.txt generated from the same route list.
+ */
+export default function seoPages(): Plugin {
+  return {
+    name: 'anaxly-seo-pages',
+    apply: 'build',
+    enforce: 'post',
+    generateBundle(_opts, bundle) {
+      const index = bundle['index.html']
+      if (!index || index.type !== 'asset') throw new Error('seo-pages: index.html not found in bundle')
+      const template = String(index.source)
+
+      for (const r of ROUTES) {
+        const html = render(template, r)
+        if (r.path === '/') index.source = html
+        else this.emitFile({ type: 'asset', fileName: fileFor(r.path), source: html })
+      }
+      this.emitFile({ type: 'asset', fileName: '404.html', source: render(template, NOT_FOUND) })
+
+      const indexable = ROUTES.filter((r) => !r.noindex)
+      const today = new Date().toISOString().slice(0, 10)
+
+      this.emitFile({
+        type: 'asset',
+        fileName: 'sitemap.xml',
+        source: `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${indexable.map((r) => `  <url><loc>${canonicalFor(r)}</loc><lastmod>${today}</lastmod></url>`).join('\n')}
+</urlset>
+`,
+      })
+
+      this.emitFile({
+        type: 'asset',
+        fileName: 'robots.txt',
+        source: `User-agent: *
+Allow: /
+
+Sitemap: ${SITE}/sitemap.xml
+`,
+      })
+
+      this.emitFile({
+        type: 'asset',
+        fileName: 'llms.txt',
+        source: `# Anaxly
+
+> Anaxly is a personal AI tutor for CBSE students in India. It teaches Maths and Science one-on-one through live Socratic dialogue on an interactive chalkboard.
+
+## Pages
+
+${indexable.map((r) => `- [${r.title}](${canonicalFor(r)}): ${r.description}`).join('\n')}
+`,
+      })
+    },
+  }
+}

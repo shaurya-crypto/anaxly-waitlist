@@ -139,7 +139,9 @@ export default function Landing({ onReserve }: { onReserve: () => void }) {
             playsInline
             disablePictureInPicture
             controlsList="nodownload nofullscreen noremoteplayback"
-            preload="auto"
+            preload="metadata"
+            width={1280}
+            height={720}
             aria-label="Anaxly explainer for parents"
           />
         </div>
