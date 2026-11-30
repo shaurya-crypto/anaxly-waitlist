@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import Breadcrumbs from '../components/Breadcrumbs'
-import { FOUNDER } from '../seo/content'
+import { FOUNDER, SOCIAL_PROFILES } from '../seo/content'
 
 const h2 = 'font-sans text-3xl sm:text-4xl font-extrabold text-[var(--ink-primary)] tracking-tight'
 const card = 'rounded-3xl border border-[var(--border-subtle)] bg-white p-6 sm:p-8 shadow-xs'
@@ -68,6 +68,16 @@ export default function About() {
             Read <Link className="plain-link" to="/how-it-works">how a lesson works</Link>, look at the{' '}
             <Link className="plain-link" to="/crash-course">60-day CBSE crash course</Link>, or write to{' '}
             <a className="plain-link" href="mailto:support@anaxly.in">support@anaxly.in</a>.
+          </p>
+          <p className="text-[var(--ink-secondary)]">
+            Follow Anaxly on{' '}
+            {SOCIAL_PROFILES.map((p, i) => (
+              <span key={p.label}>
+                {i > 0 && (i === SOCIAL_PROFILES.length - 1 ? ' and ' : ', ')}
+                <a className="plain-link" href={p.url} target="_blank" rel="me noopener noreferrer">{p.label}</a>
+              </span>
+            ))}
+            .
           </p>
         </section>
       </div>

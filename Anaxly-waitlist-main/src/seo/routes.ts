@@ -1,5 +1,5 @@
 import { CRASH_COURSES } from '../lib/plans'
-import { FOUNDER } from './content'
+import { FOUNDER, SOCIAL_PROFILES } from './content'
 
 /** Canonical origin. apex anaxly.in redirects here. */
 export const SITE = 'https://www.anaxly.in'
@@ -33,6 +33,7 @@ export const SITE_JSON_LD = {
       areaServed: 'IN',
       founder: { '@id': FOUNDER_ID },
       email: 'support@anaxly.in',
+      sameAs: SOCIAL_PROFILES.map((p) => p.url),
       contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: 'support@anaxly.in', areaServed: 'IN', availableLanguage: 'en' },
     },
     {
@@ -54,7 +55,7 @@ const crashCourseJsonLd = {
   description:
     'A 60-day, exam-focused CBSE programme: the whole syllabus in 45 days, then 15 days of revision, taught through live 1-on-1 Socratic AI tutoring on an interactive chalkboard.',
   url: `${SITE}/crash-course`,
-  provider: { '@type': 'Organization', '@id': ORG_ID, name: 'Anaxly', sameAs: `${SITE}/` },
+  provider: { '@type': 'Organization', '@id': ORG_ID, name: 'Anaxly', url: `${SITE}/` },
   inLanguage: 'en-IN',
   educationalLevel: 'CBSE Classes 9–12',
   hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'Online', courseWorkload: 'P60D' },
@@ -88,7 +89,7 @@ const classCourseJsonLd = (c: (typeof CRASH_COURSES)[number]) => ({
   name: `Anaxly CBSE Class ${c.cls} Crash Course`,
   description: `A 60-day CBSE Class ${c.cls} programme: the whole syllabus in 45 days of live 1-on-1 Socratic AI tutoring, then 15 days of revision with board-pattern mock tests.`,
   url: `${SITE}/crash-course/class-${c.cls}`,
-  provider: { '@type': 'Organization', '@id': ORG_ID, name: 'Anaxly', sameAs: `${SITE}/` },
+  provider: { '@type': 'Organization', '@id': ORG_ID, name: 'Anaxly', url: `${SITE}/` },
   inLanguage: 'en-IN',
   educationalLevel: `CBSE Class ${c.cls}`,
   hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'Online', courseWorkload: 'P60D' },
