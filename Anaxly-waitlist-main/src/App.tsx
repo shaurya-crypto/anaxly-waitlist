@@ -53,8 +53,8 @@ export default function App() {
     return () => clearTimeout(id)
   }, [pathname])
 
-  // "Reserve my seat" opens the plan-selection view first; choosing a plan continues to /join.
-  const reserve = () => navigate('/reserve')
+  // "Reserve my seat" goes straight to the Join the waitlist page (free seat, no plan choice needed).
+  const reserve = () => navigate('/join?plan=free')
 
   return (
     <>

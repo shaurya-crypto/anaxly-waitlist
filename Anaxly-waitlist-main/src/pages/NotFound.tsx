@@ -10,7 +10,7 @@ function ErrorCard({ code, title, text }: { code: string; title: string; text: s
         <p className="auth-sub">{text}</p>
         <div className="cta-pair" style={{ justifyContent: 'flex-start' }}>
           <Link to="/" className="btn btn-primary md" reloadDocument><span>Back to home</span></Link>
-          <Link to="/join" className="btn btn-ghost md" reloadDocument><span>Reserve my seat</span></Link>
+          <Link to="/join?plan=free" className="btn btn-ghost md" reloadDocument><span>Reserve my seat</span></Link>
         </div>
       </div>
     </div>

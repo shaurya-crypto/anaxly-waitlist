@@ -417,7 +417,8 @@ main { position: relative; z-index: 1; }
 .nav-right { display: flex; align-items: center; gap: 18px; }
 .nav-link { font-size: 14px; font-weight: 600; color: var(--ink-2); text-decoration: none; }
 .nav-link:hover { color: var(--accent); }
-@media (max-width: 640px) { .nav-link { display: none; } }
+@media (max-width: 640px) { .nav-right { gap: 10px; } .nav-link { font-size: 13px; } }
+@media (max-width: 420px) { .nav .btn-ghost { display: none; } }
 
 /* Landing crash course promo */
 .crash-promo { padding: 40px 20px 20px; }
@@ -434,3 +435,17 @@ html:not(.motion-ready) .live-dot,
 html:not(.motion-ready) .btn-primary.lg::before,
 html:not(.motion-ready) .btn-primary.lg > span,
 html:not(.motion-ready) .beam::after { animation-play-state: paused; }
+
+/* Hero crash course pill + promo details */
+.hero-pill-link { text-decoration: none; color: var(--ink); font-weight: 600; transition: border-color .2s, transform .2s; }
+.hero-pill-link:hover { border-color: var(--accent); transform: translateY(-1px); }
+.pill-tag { background: var(--accent); color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; }
+.hero-sub { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); }
+.crash-stats { list-style: none; padding: 0; margin: 4px 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; width: 100%; max-width: 640px; }
+.crash-stats li { display: grid; gap: 2px; padding: 12px 8px; border: 1px solid var(--border); border-radius: 16px; background: var(--canvas); }
+.crash-stats b { font-size: clamp(1.15rem, 3vw, 1.5rem); color: var(--accent); letter-spacing: -0.02em; }
+.crash-stats span { font-size: 12px; color: var(--ink-2); }
+@media (max-width: 560px) { .crash-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.crash-classes { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.crash-class { padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border); font-size: 13px; font-weight: 600; color: var(--ink); text-decoration: none; }
+.crash-class:hover { border-color: var(--accent); color: var(--accent); }
