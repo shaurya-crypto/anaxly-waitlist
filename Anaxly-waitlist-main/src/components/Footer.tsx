@@ -30,7 +30,11 @@ export default function Footer({ onReserve }: { onReserve: () => void }) {
           <div className="footer-legal">
             <Link className="lhl" to="/privacy">Privacy Policy</Link>
             <span aria-hidden="true">•</span>
-            <Link className="lhl" to="/terms">Terms of Service</Link>
+            <Link className="lhl" to="/terms">Terms &amp; Conditions</Link>
+            <span aria-hidden="true">•</span>
+            <Link className="lhl" to="/refund">Refund Policy</Link>
+            <span aria-hidden="true">•</span>
+            <Link className="lhl" to="/cookies">Cookie Policy</Link>
             <span aria-hidden="true">•</span>
             <span>© {CURRENT_YEAR} Anaxly Inc.</span>
           </div>

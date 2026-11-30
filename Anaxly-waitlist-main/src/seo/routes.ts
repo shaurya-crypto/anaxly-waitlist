@@ -212,8 +212,18 @@ export const ROUTES: RouteMeta[] = [
   },
   {
     path: '/terms',
-    title: 'Terms of Service | Anaxly',
+    title: 'Terms & Conditions | Anaxly',
     description: 'The terms that govern your use of Anaxly.',
+  },
+  {
+    path: '/refund',
+    title: 'Refund & Cancellation Policy | Anaxly',
+    description: 'Anaxly 7-day refund eligibility, duplicate payment reversal, and cancellation policy.',
+  },
+  {
+    path: '/cookies',
+    title: 'Cookie & Storage Policy | Anaxly',
+    description: 'How Anaxly uses essential browser storage, Razorpay security cookies, and diagnostics.',
   },
   {
     path: '/reserve',

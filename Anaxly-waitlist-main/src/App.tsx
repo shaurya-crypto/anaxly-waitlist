@@ -18,6 +18,8 @@ const RevisionPlan = lazy(() => import('./pages/BoardExam').then((m) => ({ defau
 const MarkingScheme = lazy(() => import('./pages/BoardExam').then((m) => ({ default: m.MarkingScheme })))
 const Privacy = lazy(() => import('./pages/Legal').then((m) => ({ default: m.Privacy })))
 const Terms = lazy(() => import('./pages/Legal').then((m) => ({ default: m.Terms })))
+const Refund = lazy(() => import('./pages/Legal').then((m) => ({ default: m.Refund })))
+const Cookies = lazy(() => import('./pages/Legal').then((m) => ({ default: m.Cookies })))
 import NotFound from './pages/NotFound'
 import { rememberReferral } from './lib/referral'
 import { useRouteMeta } from './seo/useRouteMeta'
@@ -79,6 +81,8 @@ export default function App() {
           <Route path="/careers" element={<Careers />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />
+          <Route path="/refund" element={<Refund />} />
+          <Route path="/cookies" element={<Cookies />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
         </Suspense>
