@@ -89,7 +89,11 @@ export default function Landing({ onReserve }: { onReserve: () => void }) {
     <div ref={root}>
       <section className="hero">
         <div className="hero-inner">
-          <p className="hero-pill hero-in"><span className="live-dot" aria-hidden="true" />Waitlist now open</p>
+          <Link to="/crash-course" className="hero-pill hero-pill-link hero-in">
+            <span className="pill-tag">New</span>
+            CBSE Crash Course · full syllabus in 45 days
+            <span aria-hidden="true">→</span>
+          </Link>
           <h1 className="hero-title hero-in">
             <span>A personal tutor</span>{' '}
             <em>that thinks with you.</em>
@@ -99,6 +103,7 @@ export default function Landing({ onReserve }: { onReserve: () => void }) {
             chalkboard, asking questions instead of lecturing, at a fraction of the cost of a private tutor.
           </p>
           <div className="hero-in"><CtaPair onReserve={onReserve} size="lg" /></div>
+          <p className="hero-sub hero-in"><span className="live-dot" aria-hidden="true" />Waitlist now open · seats go in batches</p>
         </div>
 
         {/* Thin curves joining the side cards to the orbit */}
@@ -146,6 +151,29 @@ export default function Landing({ onReserve }: { onReserve: () => void }) {
         <p className="corner corner-right"><span>✦</span>Less memorising.<br />More understanding.</p>
       </section>
 
+      <section className="crash-promo" aria-label="Anaxly Crash Course">
+        <div className="crash-promo-inner" data-spot onPointerMove={spot}>
+          <p className="eyebrow">New · Anaxly Crash Course · Classes 9–12</p>
+          <h2>Boards close? Finish the syllabus in 45 days.</h2>
+          <p>
+            A 60-day CBSE programme: live 1-on-1 classes on an AI chalkboard, then 15 days of focused revision with
+            weekly and full board-pattern mock tests.
+          </p>
+          <ul className="crash-stats">
+            <li><b>45</b><span>days of live classes</span></li>
+            <li><b>15</b><span>days of revision</span></li>
+            <li><b>1-on-1</b><span>Socratic teaching</span></li>
+            <li><b>₹4,499</b><span>from, one fee per class</span></li>
+          </ul>
+          <div className="crash-classes" aria-label="Crash course by class">
+            {[9, 10, 11, 12].map((n) => (
+              <Link key={n} to={`/crash-course/class-${n}`} className="crash-class">Class {n}</Link>
+            ))}
+          </div>
+          <Link to="/crash-course" className="btn btn-primary lg"><span>Explore the Crash Course</span></Link>
+        </div>
+      </section>
+
       <section className="video-sec" aria-label="Anaxly demo">
         <div className="video-frame">
           <video
@@ -172,18 +200,6 @@ export default function Landing({ onReserve }: { onReserve: () => void }) {
             <p>{x.p}</p>
           </article>
         ))}
-      </section>
-
-      <section className="crash-promo" aria-label="Anaxly Crash Course">
-        <div className="crash-promo-inner" data-spot onPointerMove={spot}>
-          <p className="eyebrow">New · Anaxly Crash Course</p>
-          <h2>Boards close? Finish the syllabus in 45 days.</h2>
-          <p>
-            A separate 60-day CBSE programme for Classes 9–12: 45 days of live 1-on-1 classes, then 15 days of
-            revision with weekly, monthly and final mock tests. One fee per class, from ₹4,499.
-          </p>
-          <Link to="/crash-course" className="btn btn-primary lg"><span>See the Crash Course</span></Link>
-        </div>
       </section>
 
       <section className="closing">
