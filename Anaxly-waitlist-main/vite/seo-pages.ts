@@ -1,4 +1,5 @@
 import type { Plugin } from 'vite'
+import { SOCIAL_PROFILES, X_HANDLE } from '../src/seo/content'
 import { NOT_FOUND, ROUTES, SITE, SITE_JSON_LD, canonicalFor, type RouteMeta } from '../src/seo/routes'
 
 const esc = (s: string) =>
@@ -21,6 +22,7 @@ function render(template: string, r: RouteMeta): string {
     `<meta property="og:url" content="${url}" />`,
     `<meta property="og:image" content="${OG_IMAGE}" />`,
     '<meta name="twitter:card" content="summary_large_image" />',
+    `<meta name="twitter:site" content="${X_HANDLE}" />`,
     `<meta name="twitter:title" content="${esc(r.title)}" />`,
     `<meta name="twitter:description" content="${esc(r.description)}" />`,
     `<meta name="twitter:image" content="${OG_IMAGE}" />`,
@@ -93,6 +95,10 @@ Sitemap: ${SITE}/sitemap.xml
         source: `# Anaxly
 
 > Anaxly is a personal AI tutor for CBSE students in India. It teaches Maths and Science one-on-one through live Socratic dialogue on an interactive chalkboard.
+
+## Official profiles
+
+${SOCIAL_PROFILES.map((p) => `- ${p.label}: ${p.url}`).join('\n')}
 
 ## Pages
 

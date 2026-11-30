@@ -47,6 +47,16 @@ export const MARKING_POINTS: Faq[] = [
   { q: 'How should I practise for it?', a: 'Write every practice answer in full, then check it against the official marking scheme for that year’s sample paper and note exactly which step lost marks.' },
 ]
 
+/** Anaxly's official social profiles. Used by the footer, /about, Organization sameAs and llms.txt. */
+export const SOCIAL_PROFILES = [
+  { label: 'Instagram', handle: '@anaxly.in', url: 'https://www.instagram.com/anaxly.in' },
+  { label: 'X', handle: '@Anaxlyofficial', url: 'https://x.com/Anaxlyofficial' },
+  { label: 'Threads', handle: '@anaxly.in', url: 'https://www.threads.com/@anaxly.in' },
+  { label: 'Facebook', handle: 'Anaxly', url: 'https://www.facebook.com/profile.php?id=61596762914082' },
+] as const
+
+export const X_HANDLE = '@Anaxlyofficial'
+
 /** Founder details as provided by the founder. Used by /about and the Person JSON-LD. */
 export const FOUNDER = {
   name: 'Shaurya Prabhakar',
