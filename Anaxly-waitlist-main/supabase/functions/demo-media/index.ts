@@ -96,13 +96,22 @@ async function searchBingImages(query: string): Promise<Array<{ url: string; tit
     if (!res.ok) return []
     const html = await res.text()
     const results: Array<{ url: string; title: string; source: string }> = []
-    const itemRegex = /murl&quot;:&quot;(https?:\/\/[^&]+?)&quot;[^}]*?(?:t&quot;:&quot;([^&]*?)&quot;)?/g
+    const iuscRegex = /\bm="(\{[^"]*?&quot;murl&quot;[^"]*?\})"/g
     let match: RegExpExecArray | null
-    while ((match = itemRegex.exec(html)) !== null && results.length < 10) {
-      const url = match[1].replace(/\\u002f/g, '/')
-      const itemTitle = (match[2] || '').replace(/\\u002f/g, '/')
-      if (isSafeImageUrl(url, itemTitle)) {
-        results.push({ url, title: itemTitle, source: 'bing' })
+    while ((match = iuscRegex.exec(html)) !== null && results.length < 12) {
+      const decoded = match[1]
+        .replace(/&quot;/g, '"')
+        .replace(/&amp;/g, '&')
+        .replace(/&#39;/g, "'")
+      try {
+        const parsed = JSON.parse(decoded) as { murl?: string; t?: string }
+        const url = parsed.murl || ''
+        const itemTitle = parsed.t || ''
+        if (isSafeImageUrl(url, itemTitle)) {
+          results.push({ url, title: itemTitle, source: 'bing' })
+        }
+      } catch {
+        // Ignore malformed item JSON
       }
     }
     return results
@@ -113,9 +122,9 @@ async function searchBingImages(query: string): Promise<Array<{ url: string; tit
 
 async function searchWikipediaImages(query: string): Promise<Array<{ url: string; title: string; source: string }>> {
   try {
-    const url = `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(query)}&gsrlimit=5&prop=pageimages&piprop=original|thumbnail&pithumbsize=1000&format=json&origin=*`
+    const url = `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(query)}&gsrlimit=5&prop=pageimages&piprop=thumbnail|original&pithumbsize=1000&format=json`
     const res = await fetch(url, {
-      headers: { 'User-Agent': 'AnaxlyLiveDemo/1.0 (https://www.anaxly.in)' },
+      headers: { 'User-Agent': 'AnaxlyBot/1.0 (https://www.anaxly.in; mailto:support@anaxly.in)' },
       signal: AbortSignal.timeout(7000),
     })
     if (!res.ok) return []
@@ -125,7 +134,7 @@ async function searchWikipediaImages(query: string): Promise<Array<{ url: string
     for (const p of pages) {
       const thumb = (p.thumbnail as { source?: string } | undefined)?.source
       const orig = (p.original as { source?: string } | undefined)?.source
-      const imgUrl = orig || thumb
+      const imgUrl = thumb || orig
       const title = String(p.title || query)
       if (imgUrl && isSafeImageUrl(imgUrl, title) && !imgUrl.toLowerCase().endsWith('.tif')) {
         results.push({ url: imgUrl, title, source: 'wikipedia' })
@@ -139,9 +148,9 @@ async function searchWikipediaImages(query: string): Promise<Array<{ url: string
 
 async function searchWikimediaImages(query: string): Promise<Array<{ url: string; title: string; source: string }>> {
   try {
-    const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(query + ' diagram')}&gsrlimit=6&prop=imageinfo&iiprop=url|mime&iiurlwidth=1000&format=json&origin=*`
+    const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(query)}&gsrlimit=6&prop=imageinfo&iiprop=url|mime&iiurlwidth=1000&format=json`
     const res = await fetch(url, {
-      headers: { 'User-Agent': 'AnaxlyLiveDemo/1.0 (https://www.anaxly.in)' },
+      headers: { 'User-Agent': 'AnaxlyBot/1.0 (https://www.anaxly.in; mailto:support@anaxly.in)' },
       signal: AbortSignal.timeout(7000),
     })
     if (!res.ok) return []
