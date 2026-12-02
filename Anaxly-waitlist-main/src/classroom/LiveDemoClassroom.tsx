@@ -237,6 +237,8 @@ MANDATORY LIVE TOOL USAGE FOR PHOTOSYNTHESIS:
 
 CRITICAL AUDIO + CHALKBOARD RULE:
 - ALWAYS speak warmly out loud alongside EVERY tool call! Never send silent-only tool calls without spoken audio explanation.
+- VOCAL CONSISTENCY LOCK: Speak with ONE steady, warm female voice ('Aoede') at a consistent pitch and natural pace throughout the entire class. Never switch voice persona, gender register, or accent mid-class.
+- STRICT TURN STOP RULE: After you ask a checkpoint question, STOP speaking and wait silently for ${cleanName} to reply. Never answer your own question or keep rambling after asking it.
 
 SPOKEN LANGUAGE STYLE:
 ${languageDirective}
@@ -313,6 +315,14 @@ export default function LiveDemoClassroom() {
   const pedManagerRef = useRef<PedagogicalStateManager>(new PedagogicalStateManager())
   const oneMinWarningSentRef = useRef<boolean>(false)
   const starterBootstrappedRef = useRef<boolean>(false)
+  const resumptionHandleRef = useRef<string | null>(null)
+  const reconnectAttemptsRef = useRef<number>(0)
+  const isManualEndRef = useRef<boolean>(false)
+  const isReconnectingRef = useRef<boolean>(false)
+  const phaseRef = useRef(phase)
+  phaseRef.current = phase
+  const recentMessagesRef = useRef(recentMessages)
+  recentMessagesRef.current = recentMessages
 
   const topic = TOPIC_CONFIGS[selectedTopicId]
 
@@ -588,6 +598,10 @@ export default function LiveDemoClassroom() {
     setRecentMessages([])
     setTimeLeft(DEMO_DURATION_SECONDS)
     oneMinWarningSentRef.current = false
+    resumptionHandleRef.current = null
+    reconnectAttemptsRef.current = 0
+    isManualEndRef.current = false
+    isReconnectingRef.current = false
     pedManagerRef.current = new PedagogicalStateManager()
     setPhase('connecting')
 
@@ -601,7 +615,7 @@ export default function LiveDemoClassroom() {
         return
       }
 
-      const sessionInfo = await requestDemoSession(selectedTopicId, selectedLanguage)
+      const initialSessionInfo = await requestDemoSession(selectedTopicId, selectedLanguage)
 
       // Initialize audio playback inside click user gesture
       const player = new AudioPlayer((playing) => {
@@ -640,70 +654,118 @@ export default function LiveDemoClassroom() {
       const systemInstruction = buildSystemInstruction(topic, selectedLanguage, cleanName)
       const kickoffPrompt = buildKickoffPrompt(topic, selectedLanguage, cleanName)
 
-      const client = new GeminiLiveClient(
-        sessionInfo.token,
-        {
-          onSetupComplete: () => {
-            setPhase('active')
-          },
-          onAudioData: (pcmData, sampleRate) => {
-            player.playChunk(pcmData, sampleRate)
-          },
-          onInterrupted: () => {
-            player.stopAndClear()
-            setIsTeacherSpeaking(false)
-          },
-          onTurnComplete: () => {
-            player.onTurnComplete()
-          },
-          onTranscript: (text, sender) => {
-            const stripped = (text || '')
-              .replace(/<\/?[a-z_][a-z0-9_-]*>?/gi, ' ')
-              .replace(/\b(?:speech|thought|spoken|control\d*)\s*>/gi, ' ')
-            const clean = cleanChalkboardTypography(
-              stripSpeechControlArtifacts(stripBracketDirectives(stripped)),
-            ).trim()
-            if (!clean) return
-            if (sender === 'teacher') {
-              setLatestTranscript(clean)
-            }
-            setRecentMessages((prev) => [...prev.slice(-14), { sender, text: clean }])
-          },
-          onError: (err) => {
-            console.error('[LiveDemo] Gemini error:', err)
-            setErrorMsg(err.message || 'Live AI connection encountered an error.')
-            void cleanupSession()
-            setPhase('lobby')
-          },
-          onClose: () => {
-            // Only return/end if unexpected while active
-            setPhase((curr) => (curr === 'active' ? 'ended' : curr))
-          },
-          onChalkboardToolCall: handleChalkboardToolCall,
-          onVisualAction: handleVisualAction,
-          onGetBoardContent: () =>
-            boardRef.current?.getCompactBoardContext?.() || boardRef.current?.getBoardSummary()?.fullSummary || '',
-          onHighlightText: (txt, _target, clr) => {
-            if (txt) {
-              setActiveHighlight({ text: txt, color: clr, timestamp: Date.now() })
-              boardRef.current?.highlightText(txt, clr)
-            }
-          },
-        },
-        {
-          model: sessionInfo.model || 'gemini-3.8-live',
-          voiceName: sessionInfo.voiceName || 'Aoede',
-          languageCode: sessionInfo.languageCode || 'hi-IN',
-          supportedLanguages: ['en-IN', 'hi-IN'],
-          preferredLanguage: selectedLanguage,
-          systemInstruction,
-          enableFunctionCalling: true,
-          pedagogicalStateManager: pedManagerRef.current,
-        },
-      )
+      const connectLiveClient = async (
+        sessionCfg: typeof initialSessionInfo,
+        promptToSend: string,
+        handle: string | null,
+      ) => {
+        const client = new GeminiLiveClient(
+          sessionCfg.token,
+          {
+            onSetupComplete: () => {
+              isReconnectingRef.current = false
+              reconnectAttemptsRef.current = 0
+              setPhase('active')
+            },
+            onSessionResumptionUpdate: (newHandle) => {
+              if (newHandle) {
+                resumptionHandleRef.current = newHandle
+              }
+            },
+            onAudioData: (pcmData, sampleRate) => {
+              player.playChunk(pcmData, sampleRate)
+            },
+            onInterrupted: () => {
+              player.stopAndClear()
+              setIsTeacherSpeaking(false)
+            },
+            onTurnComplete: () => {
+              player.onTurnComplete()
+            },
+            onTranscript: (text, sender) => {
+              const stripped = (text || '')
+                .replace(/<\/?[a-z_][a-z0-9_-]*>?/gi, ' ')
+                .replace(/\b(?:speech|thought|spoken|control\d*)\s*>/gi, ' ')
+              const clean = cleanChalkboardTypography(
+                stripSpeechControlArtifacts(stripBracketDirectives(stripped)),
+              ).trim()
+              if (!clean) return
+              if (sender === 'teacher') {
+                setLatestTranscript(clean)
+              }
+              setRecentMessages((prev) => [...prev.slice(-14), { sender, text: clean }])
+            },
+            onError: (err) => {
+              console.error('[LiveDemo] Gemini error:', err)
+              if (phaseRef.current === 'connecting' && !isReconnectingRef.current) {
+                setErrorMsg(err.message || 'Live AI connection encountered an error.')
+                void cleanupSession()
+                setPhase('lobby')
+              }
+            },
+            onClose: () => {
+              if (isManualEndRef.current) return
+              if (phaseRef.current !== 'active') return
+              if (isReconnectingRef.current) return
 
-      geminiRef.current = client
-      await client.connect(kickoffPrompt)
+              if (reconnectAttemptsRef.current >= 3) {
+                setErrorMsg('Live connection dropped. Please restart the demo.')
+                setPhase('ended')
+                return
+              }
+
+              isReconnectingRef.current = true
+              reconnectAttemptsRef.current += 1
+              void (async () => {
+                try {
+                  const freshSession = await requestDemoSession(selectedTopicId, selectedLanguage)
+                  const historySnippet = recentMessagesRef.current
+                    .slice(-8)
+                    .map((m) => `${m.sender === 'user' ? cleanName : 'Sobi'}: ${m.text}`)
+                    .join('\n')
+                  const boardContext =
+                    boardRef.current?.getCompactBoardContext?.() ||
+                    boardRef.current?.getBoardSummary?.()?.fullSummary ||
+                    ''
+                  const resumePrompt = `[SESSION RECONNECTED]: Continue seamlessly in the exact same voice ('Aoede') without re-introducing yourself. Remember everything already covered.\n${historySnippet ? `Recent conversation:\n${historySnippet}\n` : ''}${boardContext ? `Current chalkboard:\n${boardContext}\n` : ''}Wait for ${cleanName} if you already asked a question, or continue naturally from the exact point you stopped.`
+                  await connectLiveClient(freshSession, resumePrompt, resumptionHandleRef.current)
+                } catch (reErr) {
+                  console.error('[LiveDemo] Transparent reconnect failed:', reErr)
+                  isReconnectingRef.current = false
+                  setPhase('ended')
+                }
+              })()
+            },
+            onChalkboardToolCall: handleChalkboardToolCall,
+            onVisualAction: handleVisualAction,
+            onGetBoardContent: () =>
+              boardRef.current?.getCompactBoardContext?.() || boardRef.current?.getBoardSummary()?.fullSummary || '',
+            onHighlightText: (txt, _target, clr) => {
+              if (txt) {
+                setActiveHighlight({ text: txt, color: clr, timestamp: Date.now() })
+                boardRef.current?.highlightText(txt, clr)
+              }
+            },
+          },
+          {
+            model: sessionCfg.model || 'gemini-3.8-live',
+            voiceName: 'Aoede',
+            languageCode: sessionCfg.languageCode || 'hi-IN',
+            supportedLanguages: ['en-IN', 'hi-IN'],
+            preferredLanguage: selectedLanguage,
+            systemInstruction,
+            enableFunctionCalling: true,
+            pedagogicalStateManager: pedManagerRef.current,
+            resumptionHandle: handle,
+            disableAutoNudges: true,
+          },
+        )
+
+        geminiRef.current = client
+        await client.connect(promptToSend)
+      }
+
+      await connectLiveClient(initialSessionInfo, kickoffPrompt, null)
     } catch (err) {
       console.error('[LiveDemo] start failed:', err)
       await cleanupSession()
@@ -738,6 +800,7 @@ export default function LiveDemoClassroom() {
   }
 
   const handleEndDemo = async () => {
+    isManualEndRef.current = true
     await cleanupSession()
     setPhase('ended')
   }

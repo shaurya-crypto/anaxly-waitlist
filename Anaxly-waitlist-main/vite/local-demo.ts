@@ -74,10 +74,10 @@ export default function localDemoPlugin(): Plugin {
             httpOptions: { apiVersion: 'v1alpha' },
           })
           const expireTime = new Date(Date.now() + 10 * 60 * 1000).toISOString()
-          const newSessionExpireTime = new Date(Date.now() + 2 * 60 * 1000).toISOString()
+          const newSessionExpireTime = new Date(Date.now() + 10 * 60 * 1000).toISOString()
           const token = await ai.authTokens.create({
             config: {
-              uses: 1,
+              uses: 5,
               expireTime,
               newSessionExpireTime,
             },

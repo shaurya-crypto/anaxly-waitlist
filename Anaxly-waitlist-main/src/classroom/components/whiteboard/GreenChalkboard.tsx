@@ -2000,7 +2000,8 @@ export const GreenChalkboard = forwardRef<GreenChalkboardRef, GreenChalkboardPro
 
     // Draw Note with botanical indicator
     const drawNote = async (noteText: any, color?: string): Promise<{ status: string }> => {
-      if (!excalidrawAPI) return { status: 'ignored_empty' }
+      const api = excalidrawAPIRef.current || excalidrawAPI
+      if (!api) return { status: 'ignored_empty' }
       const raw = typeof noteText === 'string' ? noteText : (noteText?.content || noteText?.text || noteText?.note || (noteText ? JSON.stringify(noteText) : ''))
       if (!raw?.trim()) return { status: 'ignored_empty' }
       const clean = cleanChalkboardTypography(raw.trim())
@@ -2065,7 +2066,8 @@ export const GreenChalkboard = forwardRef<GreenChalkboardRef, GreenChalkboardPro
 
     // Draw Step / Derivation Line
     const drawStep = async (stepText: any, color?: string): Promise<{ status: string }> => {
-      if (!excalidrawAPI) return { status: 'ignored_empty' }
+      const api = excalidrawAPIRef.current || excalidrawAPI
+      if (!api) return { status: 'ignored_empty' }
       const raw = typeof stepText === 'string' ? stepText : (stepText?.content || stepText?.text || stepText?.step || (stepText ? JSON.stringify(stepText) : ''))
       if (!raw?.trim()) return { status: 'ignored_empty' }
       const clean = cleanChalkboardTypography(raw.trim())
@@ -2225,7 +2227,8 @@ export const GreenChalkboard = forwardRef<GreenChalkboardRef, GreenChalkboardPro
 
     // Draw Exam / Checkpoint Question Callout (Full Width, Crisp Layout)
     const drawQuestion = async (questionText: any, color?: string): Promise<{ status: string }> => {
-      if (!excalidrawAPI) return { status: 'ignored_empty' }
+      const api = excalidrawAPIRef.current || excalidrawAPI
+      if (!api) return { status: 'ignored_empty' }
       const raw = typeof questionText === 'string' ? questionText : (questionText?.content || questionText?.text || questionText?.question || (questionText ? JSON.stringify(questionText) : ''))
       if (!raw?.trim()) return { status: 'ignored_empty' }
       const clean = cleanChalkboardTypography(raw.trim())

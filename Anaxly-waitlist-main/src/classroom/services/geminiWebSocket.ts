@@ -184,6 +184,7 @@ export class GeminiLiveClient {
   private questionAskedAt: number = 0;
   private solvedProblemsInTurn: string[] = [];
   private recentTranscriptHistory: Array<{ sender: "user" | "teacher"; text: string }> = [];
+  private disableAutoNudges: boolean = false;
 
   constructor(
     authTokenOrApiKey: string,
@@ -200,12 +201,14 @@ export class GeminiLiveClient {
       thinkingLevel?: string;
       pedagogicalStateManager?: PedagogicalStateManager;
       resumptionHandle?: string | null;
+      disableAutoNudges?: boolean;
     }
   ) {
     this.apiKey = authTokenOrApiKey;
     this.callbacks = callbacks;
     this.pedagogicalStateManager = options?.pedagogicalStateManager || new PedagogicalStateManager();
     this.resumptionHandle = options?.resumptionHandle ?? null;
+    this.disableAutoNudges = options?.disableAutoNudges ?? false;
     let model = options?.model || "gemini-3.8-live";
     if (model.startsWith("models/")) {
       model = model.replace("models/", "");
@@ -705,7 +708,7 @@ export class GeminiLiveClient {
       }
       const normalized = (res && typeof res === 'object') ? res : { result: "ok" };
       const st = String(normalized.status || '').toLowerCase();
-      const okWrite = !st.startsWith('blocked') && st !== 'denied' && st !== 'rejected' && !st.startsWith('skipped') && !st.startsWith('aborted') && !st.startsWith('incomplete') && !st.startsWith('failed') && st !== 'error';
+      const okWrite = !st.startsWith('blocked') && st !== 'denied' && st !== 'rejected' && !st.startsWith('skipped') && !st.startsWith('aborted') && !st.startsWith('incomplete') && !st.startsWith('failed') && st !== 'error' && st !== 'ignored_empty';
       if (okWrite) {
         const actLow = actionName.toLowerCase();
         const written = typeof payload === 'string' ? payload : JSON.stringify(payload ?? '');
@@ -1736,6 +1739,7 @@ export class GeminiLiveClient {
                "open_quiz",
              ].includes(this.lastExecutedToolAction || "");
              const suppressSilenceNudge =
+               this.disableAutoNudges ||
                this.lastTurnHadBlockedToolCall ||
                isSilentStateTransition ||
                Date.now() - this.suppressedSilenceNudgeTurnAt < 2500;

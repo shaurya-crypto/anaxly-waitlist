@@ -48,13 +48,13 @@ Deno.serve(async (req) => {
       httpOptions: { apiVersion: 'v1alpha' },
     })
 
-    // 10-minute max window covers a full 5-minute demo + setup buffer; single-use only.
+    // 10-minute max window covers a full 5-minute demo + reconnect buffer.
     const expireTime = new Date(Date.now() + 10 * 60 * 1000).toISOString()
-    const newSessionExpireTime = new Date(Date.now() + 2 * 60 * 1000).toISOString()
+    const newSessionExpireTime = new Date(Date.now() + 10 * 60 * 1000).toISOString()
 
     const token = await ai.authTokens.create({
       config: {
-        uses: 1,
+        uses: 5,
         expireTime,
         newSessionExpireTime,
       },
