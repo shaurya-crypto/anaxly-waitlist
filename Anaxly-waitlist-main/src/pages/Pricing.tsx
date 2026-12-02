@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { storedReferral } from '../lib/referral'
 import type { PlanId } from '../lib/supabase'
-import { PLANS as PRICE_DATA, TOKEN_COSTS, TOKEN_PACKS } from '../lib/plans'
+import { CRASH_COURSES, PLANS as PRICE_DATA, TOKEN_COSTS, TOKEN_PACKS } from '../lib/plans'
 import { Check, ArrowRight, HelpCircle, Star, Users, Tv, Clock } from 'lucide-react'
 import {
   HairlineHeroIllustration,
@@ -472,16 +472,37 @@ export default function Pricing({ selectOnly = false }: { selectOnly?: boolean }
           </div>
         </section>
 
-        {!selectOnly && (
-          <section className="mt-10 mx-auto max-w-4xl rounded-3xl border-2 border-[var(--accent-warm-border)] bg-[var(--accent-warm-soft)] p-6 sm:p-7 flex flex-col sm:flex-row items-center gap-4 justify-between text-center sm:text-left">
-            <div>
-              <p className="text-xs font-black uppercase tracking-wider text-[var(--accent-warm-hover)]">Separate programme · Anaxly Crash Course</p>
-              <p className="mt-1 text-base sm:text-lg font-bold text-[var(--ink-primary)]">60 days for CBSE Classes 9–12. One-time fee from ₹4,499 (Class 9) to ₹6,999 (Class 12).</p>
-              <p className="text-sm text-[var(--ink-secondary)]">45 days of live 1-on-1 teaching plus 15 days of revision and mock tests. Not a subscription.</p>
-            </div>
-            <button type="button" onClick={() => navigate('/crash-course')} className="btn btn-primary md shrink-0"><span>View Crash Course</span></button>
-          </section>
-        )}
+        {/* Crash Course: the only programme on sale right now */}
+        <section aria-labelledby="crash-pricing" className="mt-10 rounded-3xl border-2 border-[var(--accent-warm-border)] bg-[var(--accent-warm-soft)] p-6 sm:p-8">
+          <div className="text-center space-y-1">
+            <p className="text-xs font-black uppercase tracking-wider text-[var(--accent-warm-hover)]">Now enrolling · Anaxly Crash Course</p>
+            <h2 id="crash-pricing" className="text-2xl sm:text-3xl font-extrabold text-[var(--ink-primary)]">60 days to exam-ready, one-time fee</h2>
+            <p className="text-sm text-[var(--ink-secondary)]">45 days of live 1-on-1 teaching plus 15 days of revision and mock tests. Not a subscription.</p>
+          </div>
+          <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {CRASH_COURSES.map((c) => (
+              <div key={c.id} className="flex flex-col rounded-2xl border border-[var(--border-subtle)] bg-white p-5 shadow-xs">
+                <p className="text-xs font-black uppercase tracking-wider text-[var(--ink-muted)]">CBSE Class {c.cls}</p>
+                <p className="mt-2 text-3xl font-black text-[var(--ink-primary)]">₹{c.price.toLocaleString('en-IN')}</p>
+                <p className="text-xs font-semibold text-[var(--ink-muted)]">one-time · 60 days</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const ref = storedReferral()
+                    navigate(`/join?plan=${c.id}${ref ? `&ref=${encodeURIComponent(ref)}` : ''}`)
+                  }}
+                  className="mt-4 w-full inline-flex items-center justify-center gap-2 rounded-full py-3 px-4 text-sm font-semibold bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white shadow-xs cursor-pointer"
+                >
+                  <span>Enrol now</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
+            ))}
+          </div>
+          <p className="mt-4 text-center text-sm">
+            <button type="button" onClick={() => navigate('/crash-course')} className="plain-link font-bold">See what the Crash Course covers →</button>
+          </p>
+        </section>
 
         {/* Pricing Cards Grid - Wider, Roomier Cards */}
           <section className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-7 items-stretch">
@@ -585,20 +606,25 @@ export default function Pricing({ selectOnly = false }: { selectOnly?: boolean }
                 <div className="pt-4 border-t border-[var(--border-subtle)]">
                   <button
                     type="button"
+                    disabled={plan.id !== 'free'}
                     onClick={() => {
                       const ref = storedReferral()
-                      navigate(`/join?plan=${plan.id}&cycle=${billingCycle}${ref ? `&ref=${encodeURIComponent(ref)}` : ''}`)
+                      navigate(`/join?plan=${plan.id}${ref ? `&ref=${encodeURIComponent(ref)}` : ''}`)
                     }}
-                    className={`w-full inline-flex items-center justify-center gap-2 rounded-full py-3.5 px-4 text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
-                      plan.ctaVariant === 'primary'
+                    className={`w-full inline-flex items-center justify-center gap-2 rounded-full py-3.5 px-4 text-xs sm:text-sm font-semibold transition-all ${
+                      plan.id !== 'free'
+                        ? 'border border-[var(--border-subtle)] bg-[var(--canvas-soft)] text-[var(--ink-muted)] cursor-not-allowed'
+                        : 'cursor-pointer '
+                    }${
+                      plan.id !== 'free' ? '' : plan.ctaVariant === 'primary'
                         ? 'bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white shadow-xs'
                         : plan.ctaVariant === 'secondary'
                         ? 'border border-[var(--accent-primary)] bg-white text-[var(--accent-primary)] hover:bg-[var(--accent-primary-soft)]'
                         : 'border border-[var(--border-strong)] bg-white text-[var(--ink-primary)] hover:border-[var(--ink-primary)] hover:bg-[var(--canvas-soft)]'
                     }`}
                   >
-                    <span>{plan.ctaText}</span>
-                    <ArrowRight className="w-4 h-4" />
+                    <span>{plan.id === 'free' ? 'Reserve Free Seat' : 'Coming soon'}</span>
+                    {plan.id === 'free' && <ArrowRight className="w-4 h-4" />}
                   </button>
                 </div>
               </div>

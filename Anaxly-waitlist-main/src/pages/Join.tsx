@@ -32,7 +32,8 @@ export default function Join() {
   const rawPlan = params.get('plan')
   const rawPack = params.get('pack')
   const tokenPack = TOKEN_PACKS.find((item) => item.id === rawPack) ?? null
-  const plan: PlanId = isPlan(rawPlan) ? rawPlan : 'topper'
+  // Regular subscriptions are not on sale yet: only the free seat or a Crash Course can be taken.
+  const plan: PlanId = isPlan(rawPlan) && (rawPlan === 'free' || isCrashPlan(rawPlan)) ? rawPlan : 'free'
   const [cycle, setCycle] = useState<Cycle>(params.get('cycle') === 'monthly' ? 'monthly' : 'annual')
 
   const [email, setEmail] = useState('')
