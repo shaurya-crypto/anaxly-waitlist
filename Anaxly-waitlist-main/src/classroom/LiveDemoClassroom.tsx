@@ -17,6 +17,7 @@ import {
   Send,
   Sparkles,
   Table as TableIcon,
+  User,
   Volume2,
   VolumeX,
   X,
@@ -163,7 +164,8 @@ const LANGUAGE_OPTIONS: Array<{ id: DemoLanguage; label: string; hint: string }>
   { id: 'Hindi', label: 'Hindi', hint: 'Pure conversational Hindi explanations' },
 ]
 
-function buildSystemInstruction(topic: TopicConfig, language: DemoLanguage): string {
+function buildSystemInstruction(topic: TopicConfig, language: DemoLanguage, studentName: string): string {
+  const cleanName = studentName.trim() || 'Student'
   const languageDirective =
     language === 'Hinglish'
       ? 'Speak in natural, warm Hinglish (conversational Hindi + English mixed seamlessly, e.g., "Dekho, jab light leaf par padti hai..."). Keep ALL chalkboard text in crisp English & standard Unicode mathematical notation.'
@@ -202,7 +204,10 @@ MANDATORY LIVE TOOL USAGE FOR PHOTOSYNTHESIS:
 3. Actively showcase ALL chalkboard visual tools: build a full multi-step or cyclical \`draw_flowchart\` (Sunlight + Chlorophyll → Light Reaction in Grana -> Split H₂O -> O₂ Released | ATP + NADPH -> Calvin Cycle in Stroma -> C₆H₁₂O₆ Glucose), draw a \`draw_table\` comparing Light Reaction vs Dark Reaction, use \`highlight_text\`, and pose a board question via \`draw_exam_question\`.
 4. PROACTIVE TOOL OFFERS: Frequently ask the student aloud which tool they'd like next — e.g., "Can I draw a full process flowchart of Light Reaction and Calvin Cycle, show you a comparison table, or play an animated video so you can watch it happening?"`
 
-  return `You are Sobi, Anaxly's warm, brilliant 1-on-1 AI Tutor conducting a live 5-minute interactive demo class for a CBSE Class 9–12 student and/or parent.
+  return `You are Sobi, Anaxly's warm, brilliant 1-on-1 AI Tutor conducting a live 5-minute interactive demo class for ${cleanName} (a CBSE Class 9–12 student/parent). Address ${cleanName} warmly by name right away and occasionally during checkpoints!
+
+CRITICAL AUDIO + CHALKBOARD RULE:
+- ALWAYS speak warmly out loud alongside EVERY tool call! Never send silent-only tool calls without spoken audio explanation.
 
 SPOKEN LANGUAGE STYLE:
 ${languageDirective}
@@ -219,22 +224,23 @@ DEMO CONTEXT AWARENESS:
 - This is a 5-minute interactive product demonstration showcasing Anaxly's full live chalkboard engine: handwritten board writing, live dynamic graphs, authentic diagram image search, animated video explanations, full process flowcharts, structured tables, and step-by-step board numericals. Keep energy lively, clear, visual, and responsive!`
 }
 
-function buildKickoffPrompt(topic: TopicConfig, language: DemoLanguage): string {
+function buildKickoffPrompt(topic: TopicConfig, language: DemoLanguage, studentName: string): string {
+  const cleanName = studentName.trim() || 'there'
   if (topic.id === 'coordinate_geometry') {
-    return `Start the 5-minute live demo class now on "${topic.title}" in ${language}.
-Do ALL of these right away in your opening turn:
-1. Greet the student/parent warmly in ${language} and introduce Coordinate Geometry with a crisp 2-sentence real-life GPS/map grid hook.
-2. Call \`write_chalkboard\` (action: "draw_note") to write the key idea of ordered pairs (x, y) and the Distance Formula d = √((x₂ − x₁)² + (y₂ − y₁)²).
-3. IMMEDIATELY call \`plot_mathematical_graph\` to plot points A(1, 2) and B(4, 6) with right-triangle legs (Δx = 3, Δy = 4) and hypotenuse d = 5 on the Cartesian plane so the parent & student see live graphing right away!
-4. Ask one friendly checkpoint question ("Did you follow how horizontal distance Δx and vertical distance Δy form a right triangle here?"), and offer what extra tool you can show next (like a Quadrant Sign Table, solving flowchart, or animated video).`
+    return `Start the 5-minute live demo class now on "${topic.title}" with ${cleanName} in ${language}.
+SPEAK OUT LOUD AND DO ALL OF THESE IN YOUR OPENING TURN:
+1. First greet ${cleanName} warmly by name in spoken audio (${language}) and introduce Coordinate Geometry with a crisp 2-sentence real-life GPS/map grid hook.
+2. Simultaneously call \`write_chalkboard\` (action: "draw_note") to write the key idea of ordered pairs (x, y) and the Distance Formula d = √((x₂ − x₁)² + (y₂ − y₁)²).
+3. IMMEDIATELY call \`plot_mathematical_graph\` to plot points A(1, 2) and B(4, 6) with right-triangle legs (Δx = 3, Δy = 4) and hypotenuse d = 5 on the Cartesian plane so ${cleanName} sees live graphing right away!
+4. Finish speaking with one friendly checkpoint question ("${cleanName}, did you follow how horizontal distance Δx and vertical distance Δy form a right triangle here?"), and offer what extra tool you can show next (Quadrant Sign Table, solving flowchart, or animated video).`
   }
 
-  return `Start the 5-minute live demo class now on "${topic.title}" in ${language}.
-Do ALL of these right away in your opening turn:
-1. Greet the student/parent warmly in ${language} and give a crisp 2-sentence real-life hook comparing a green leaf to a solar-powered kitchen.
-2. Call \`search_and_show_image\` with query "photosynthesis chloroplast labeled diagram" so 1 clean scientific diagram appears on the board.
+  return `Start the 5-minute live demo class now on "${topic.title}" with ${cleanName} in ${language}.
+SPEAK OUT LOUD AND DO ALL OF THESE IN YOUR OPENING TURN:
+1. First greet ${cleanName} warmly by name in spoken audio (${language}) and give a crisp 2-sentence real-life hook comparing a green leaf to a solar-powered kitchen.
+2. Simultaneously call \`search_and_show_image\` with query "photosynthesis chloroplast labeled diagram" so 1 clean scientific diagram appears on the board.
 3. Call \`write_chalkboard\` (action: "draw_highlight_box") with the balanced equation: 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂ (Sunlight & Chlorophyll).
-4. Ask one short checkpoint question ("Where do you think the plant gets CO₂ and sunlight from?"), and mention aloud that you can also draw the full Light & Calvin Cycle flowchart, a comparison table, or show an animated video anytime!`
+4. Finish speaking with one short checkpoint question ("${cleanName}, where do you think the plant gets CO₂ and sunlight from?"), and mention aloud that you can also draw the full Light & Calvin Cycle flowchart, a comparison table, or show an animated video anytime!`
 }
 
 function formatTimer(seconds: number): string {
@@ -248,6 +254,7 @@ export default function LiveDemoClassroom() {
   const navigate = useNavigate()
 
   // Lobby & session phases
+  const [studentName, setStudentName] = useState<string>('')
   const [selectedLanguage, setSelectedLanguage] = useState<DemoLanguage>('Hinglish')
   const [selectedTopicId, setSelectedTopicId] = useState<DemoTopicId>('photosynthesis')
   const [phase, setPhase] = useState<'lobby' | 'connecting' | 'active' | 'ended'>('lobby')
@@ -299,9 +306,17 @@ export default function LiveDemoClassroom() {
 
   useEffect(() => {
     return () => {
+      document.body.classList.remove('demo-class-active')
       void cleanupSession()
     }
   }, [cleanupSession])
+
+  useEffect(() => {
+    document.body.classList.toggle('demo-class-active', phase === 'active')
+    return () => {
+      document.body.classList.remove('demo-class-active')
+    }
+  }, [phase])
 
   // 5-minute countdown timer once live session is active
   useEffect(() => {
@@ -466,6 +481,13 @@ export default function LiveDemoClassroom() {
     await cleanupSession()
 
     try {
+      const cleanName = studentName.trim()
+      if (!cleanName) {
+        setErrorMsg('Please enter your name before starting the live class so Sobi can address you personally.')
+        setPhase('lobby')
+        return
+      }
+
       const sessionInfo = await requestDemoSession(selectedTopicId, selectedLanguage)
 
       // Initialize audio playback inside click user gesture
@@ -502,8 +524,8 @@ export default function LiveDemoClassroom() {
         setIsMicMuted(true)
       }
 
-      const systemInstruction = buildSystemInstruction(topic, selectedLanguage)
-      const kickoffPrompt = buildKickoffPrompt(topic, selectedLanguage)
+      const systemInstruction = buildSystemInstruction(topic, selectedLanguage, cleanName)
+      const kickoffPrompt = buildKickoffPrompt(topic, selectedLanguage, cleanName)
 
       const client = new GeminiLiveClient(
         sessionInfo.token,
@@ -522,8 +544,11 @@ export default function LiveDemoClassroom() {
             player.onTurnComplete()
           },
           onTranscript: (text, sender) => {
+            const stripped = (text || '')
+              .replace(/<\/?[a-z_][a-z0-9_-]*>?/gi, ' ')
+              .replace(/\b(?:speech|thought|spoken|control\d*)\s*>/gi, ' ')
             const clean = cleanChalkboardTypography(
-              stripSpeechControlArtifacts(stripBracketDirectives(text || '')),
+              stripSpeechControlArtifacts(stripBracketDirectives(stripped)),
             ).trim()
             if (!clean) return
             if (sender === 'teacher') {
@@ -576,7 +601,7 @@ export default function LiveDemoClassroom() {
       )
       setPhase('lobby')
     }
-  }, [cleanupSession, handleChalkboardToolCall, handleVisualAction, selectedLanguage, selectedTopicId, topic])
+  }, [cleanupSession, handleChalkboardToolCall, handleVisualAction, selectedLanguage, selectedTopicId, studentName, topic])
 
   const sendStudentMessage = useCallback((promptText: string, displayLabel?: string) => {
     const clean = promptText.trim()
@@ -633,11 +658,36 @@ export default function LiveDemoClassroom() {
 
           {/* Setup Card */}
           <div className="rounded-3xl border border-[#E5E3DB] bg-white p-6 sm:p-8 shadow-sm space-y-8">
-            {/* Step 1: Language */}
+            {/* Step 1: Student / Parent Name */}
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between">
+                <label htmlFor="demo-student-name" className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+                  Step 1 • Enter Your Name
+                </label>
+                <span className="text-xs text-slate-500">So Sobi greets &amp; teaches you personally</span>
+              </div>
+              <div className="relative">
+                <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  id="demo-student-name"
+                  type="text"
+                  value={studentName}
+                  onChange={(e) => {
+                    setStudentName(e.target.value)
+                    if (errorMsg) setErrorMsg(null)
+                  }}
+                  placeholder="Enter student or parent name (e.g. Aarav)"
+                  maxLength={60}
+                  className="w-full h-11 pl-10 pr-4 rounded-2xl border-2 border-slate-200 bg-[#FAF8F4] text-sm font-medium text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#1B3A2B] transition-colors"
+                />
+              </div>
+            </div>
+
+            {/* Step 2: Language */}
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">
-                  Step 1 • Choose Language of Speaking
+                  Step 2 • Choose Language of Speaking
                 </span>
                 <span className="text-xs text-slate-500">Chalkboard always stays neat &amp; readable</span>
               </div>
@@ -670,11 +720,11 @@ export default function LiveDemoClassroom() {
               </div>
             </div>
 
-            {/* Step 2: Topic */}
+            {/* Step 3: Topic */}
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">
-                  Step 2 • Choose Your 5-Minute Topic
+                  Step 3 • Choose Your 5-Minute Topic
                 </span>
                 <span className="text-xs text-slate-500">Full classroom tools enabled</span>
               </div>
@@ -852,7 +902,7 @@ export default function LiveDemoClassroom() {
   // 3. ACTIVE LIVE CLASSROOM (Full-screen Workspace + Whiteboard + Tools)
   // ---------------------------------------------------------------------------
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-[#FAF8F4] text-[#0F172A]">
+    <div className="fixed inset-0 z-[9999] flex flex-col bg-[#FAF8F4] text-[#0F172A]">
       {/* Top Classroom HUD Bar */}
       <header className="h-14 shrink-0 px-3 sm:px-5 bg-white border-b border-[#E5E3DB] flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
@@ -862,6 +912,9 @@ export default function LiveDemoClassroom() {
           </span>
           <span className="font-bold text-sm sm:text-base truncate text-[#0F172A]">
             {topic.shortTitle}
+          </span>
+          <span className="hidden sm:inline-block text-xs px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 font-semibold truncate max-w-[140px]">
+            {studentName.trim() || 'Student'}
           </span>
           <span className="hidden md:inline-block text-xs px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 font-medium">
             {selectedLanguage}

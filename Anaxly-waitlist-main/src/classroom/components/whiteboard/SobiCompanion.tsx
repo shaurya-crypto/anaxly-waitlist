@@ -82,11 +82,6 @@ export function SobiCompanion({
     (anim: string) => {
       if (prefersReducedMotion) return
       setAvatarState(anim)
-      try {
-        avatarRef.current?.poke(anim as any)
-      } catch {
-        // Fallback state-only transition if gesture name is custom
-      }
     },
     [prefersReducedMotion]
   )
@@ -324,10 +319,10 @@ export function SobiCompanion({
 
           <SobiAvatar
             ref={avatarRef}
-            size="100%"
+            size={72}
             paused={prefersReducedMotion}
             state={avatarState}
-            face={avatarFace}
+            face={avatarFace !== 'neutral' ? avatarFace : undefined}
             ariaLabel="Sobi Companion"
           />
 

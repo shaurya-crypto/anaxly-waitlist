@@ -459,3 +459,9 @@ html:not(.motion-ready) .beam::after { animation-play-state: paused; }
 .btn-dull { width: 100%; padding: 9px 14px; border-radius: 999px; border: 1px dashed rgba(15, 23, 42, 0.14); background: rgba(15, 23, 42, 0.025); color: rgba(71, 85, 105, 0.72); font-size: 12.5px; font-weight: 500; cursor: pointer; transition: opacity .15s ease; opacity: .78; }
 .btn-dull:hover:not(:disabled) { opacity: .92; }
 .btn-dull:disabled { opacity: .45; cursor: not-allowed; }
+
+/* Hide site chrome while the full-screen 5-min Live Demo classroom is active */
+body.demo-class-active .nav,
+body.demo-class-active .footer-wrap,
+body.demo-class-active .linefield { display: none !important; }
+body.demo-class-active main { z-index: auto; }

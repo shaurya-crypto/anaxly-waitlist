@@ -1380,9 +1380,12 @@ export const GreenChalkboard = forwardRef<GreenChalkboardRef, GreenChalkboardPro
     // Push the responsive zoom into the canvas when the board width crosses the phone breakpoint
     useEffect(() => {
       if (!excalidrawAPI) return
-      try {
-        excalidrawAPI.updateScene({ appState: { zoom: { value: boardZoom }, gridModeEnabled: true } })
-      } catch { }
+      const timer = setTimeout(() => {
+        try {
+          excalidrawAPI.updateScene({ appState: { zoom: { value: boardZoom }, gridModeEnabled: true } })
+        } catch { }
+      }, 60)
+      return () => clearTimeout(timer)
     }, [boardZoom, excalidrawAPI])
 
     // Helper to lock zoom to exactly 70% (0.7) and prevent zooming out/in
