@@ -23,7 +23,7 @@ const UNSAFE_PATTERNS = [
 const STOCK_WATERMARK_DOMAINS = [
   'shutterstock.com', 'gettyimages.com', 'istockphoto.com', 'alamy.com',
   'depositphotos.com', '123rf.com', 'dreamstime.com', 'vecteezy.com', 'freepik.com',
-  'pixnio.com', 'pixabay.com', 'unsplash.com', 'pexels.com',
+  'pixnio.com', 'pixabay.com', 'unsplash.com', 'pexels.com', 'pxhere.com',
 ]
 
 const BLOCKED_POLITICAL_WORDS = [
@@ -172,23 +172,52 @@ async function searchWikimediaImages(query: string): Promise<Array<{ url: string
   }
 }
 
+async function searchOpenverseImages(query: string): Promise<Array<{ url: string; title: string; source: string }>> {
+  try {
+    const url = `https://api.openverse.org/v1/images/?q=${encodeURIComponent(query)}&page_size=6&mature=false`
+    const res = await fetch(url, {
+      headers: {
+        'User-Agent': 'AnaxlyLiveDemo/1.0',
+        Accept: 'application/json',
+      },
+      signal: AbortSignal.timeout(7000),
+    })
+    if (!res.ok) return []
+    const data = await res.json()
+    const items = (data?.results || []) as Array<{ url?: string; thumbnail?: string; title?: string; filetype?: string }>
+    const results: Array<{ url: string; title: string; source: string }> = []
+    for (const item of items) {
+      const imgUrl = (item.filetype === 'svg' && item.thumbnail) ? item.thumbnail : (item.url || item.thumbnail)
+      const title = item.title || query
+      if (imgUrl && isSafeImageUrl(imgUrl, title)) {
+        results.push({ url: imgUrl, title, source: 'wikimedia' })
+      }
+    }
+    return results
+  } catch {
+    return []
+  }
+}
+
 async function handleSearchImage(rawQuery: string, subject?: string) {
   const concise = extractConciseKeywords(rawQuery, subject)
   const queryWords = concise.toLowerCase().split(/\s+/).filter((w) => w.length > 2)
 
-  const [bing, wiki, commons] = await Promise.all([
+  const [bing, wiki, commons, openverse] = await Promise.all([
     searchBingImages(concise),
     searchWikipediaImages(concise),
     searchWikimediaImages(concise),
+    searchOpenverseImages(`${concise} diagram`),
   ])
 
-  let pool = [...bing, ...wiki, ...commons]
-  if (pool.filter((c) => c.source !== 'bing' || queryWords.some((w) => `${c.url} ${c.title}`.toLowerCase().includes(w))).length === 0 && queryWords.length > 1) {
-    const [wikiFallback, commonsFallback] = await Promise.all([
+  let pool = [...bing, ...wiki, ...commons, ...openverse]
+  if (pool.filter((c) => queryWords.some((w) => `${c.url} ${c.title}`.toLowerCase().includes(w))).length === 0 && queryWords.length > 1) {
+    const [wikiFallback, commonsFallback, ovFallback] = await Promise.all([
       searchWikipediaImages(queryWords[0]),
       searchWikimediaImages(queryWords[0]),
+      searchOpenverseImages(`${queryWords[0]} diagram`),
     ])
-    pool = [...pool, ...wikiFallback, ...commonsFallback]
+    pool = [...pool, ...wikiFallback, ...commonsFallback, ...ovFallback]
   }
 
   const seen = new Set<string>()
@@ -196,6 +225,9 @@ async function handleSearchImage(rawQuery: string, subject?: string) {
     .filter((c) => {
       if (seen.has(c.url)) return false
       seen.add(c.url)
+      if (queryWords.length > 0 && !queryWords.some((w) => `${c.url} ${c.title}`.toLowerCase().includes(w))) {
+        return false
+      }
       return true
     })
     .map((c) => ({ ...c, score: scoreImageCandidate(c.url, c.title, queryWords, c.source) }))
