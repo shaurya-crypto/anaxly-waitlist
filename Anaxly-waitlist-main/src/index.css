@@ -364,12 +364,15 @@ main { position: relative; z-index: 1; }
 .careers ul { padding-left: 22px; }
 .careers a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 
-/* Minimal preflight for the Tailwind-ported pricing page (base layer, so utilities still win) */
+/* Minimal preflight for Tailwind-ported pages (base layer, so utilities still win) */
 @layer base {
-  .pricing-port ul { padding: 0; list-style: none; }
-  .pricing-port button { border: 0; background: none; font: inherit; color: inherit; }
-  .pricing-port table { border-spacing: 0; }
-  .pricing-port h1, .pricing-port h2, .pricing-port h3 { font-size: inherit; font-weight: inherit; letter-spacing: inherit; line-height: inherit; }
+  .pricing-port ul, .demo-port ul { padding: 0; list-style: none; }
+  .pricing-port button, .demo-port button { border: 0 solid var(--border, #E2E6EA); background: none; font: inherit; color: inherit; }
+  .pricing-port table, .demo-port table { border-spacing: 0; }
+  .pricing-port *, .pricing-port *::before, .pricing-port *::after,
+  .demo-port *, .demo-port *::before, .demo-port *::after { border-width: 0; border-style: solid; border-color: var(--border, #E2E6EA); }
+  .pricing-port h1, .pricing-port h2, .pricing-port h3,
+  .demo-port h1, .demo-port h2, .demo-port h3 { font-size: inherit; font-weight: inherit; letter-spacing: inherit; line-height: inherit; }
 }
 /* Legal pages */
 .legal { max-width: 760px; margin: 0 auto; padding: 150px 20px 80px; color: var(--ink-2); line-height: 1.65; }

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import './classroom.css'
 import {
   Activity,
   ArrowRight,
@@ -634,7 +635,7 @@ export default function LiveDemoClassroom() {
   // ---------------------------------------------------------------------------
   if (phase === 'lobby' || phase === 'connecting') {
     return (
-      <div className="min-h-screen bg-[#FAF8F4] text-[#0F172A] pt-24 pb-20 px-4 sm:px-6">
+      <div className="demo-port min-h-screen bg-[#FAF8F4] text-[#0F172A] pt-24 pb-20 px-4 sm:px-6 font-sans antialiased">
         <div className="max-w-5xl mx-auto space-y-8">
           {/* Header */}
           <div className="text-center space-y-3 max-w-2xl mx-auto">
@@ -841,7 +842,7 @@ export default function LiveDemoClassroom() {
     const otherTopic: DemoTopicId =
       selectedTopicId === 'photosynthesis' ? 'coordinate_geometry' : 'photosynthesis'
     return (
-      <div className="min-h-screen bg-[#FAF8F4] text-[#0F172A] pt-28 pb-20 px-4 sm:px-6 flex items-center justify-center">
+      <div className="demo-port min-h-screen bg-[#FAF8F4] text-[#0F172A] pt-28 pb-20 px-4 sm:px-6 flex items-center justify-center font-sans antialiased">
         <div className="max-w-2xl w-full rounded-3xl border border-[#E5E3DB] bg-white p-8 sm:p-10 shadow-sm text-center space-y-6">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold uppercase tracking-wider">
             <Clock className="w-3.5 h-3.5" />
@@ -902,7 +903,7 @@ export default function LiveDemoClassroom() {
   // 3. ACTIVE LIVE CLASSROOM (Full-screen Workspace + Whiteboard + Tools)
   // ---------------------------------------------------------------------------
   return (
-    <div className="fixed inset-0 z-[9999] flex flex-col bg-[#FAF8F4] text-[#0F172A]">
+    <div className="demo-port fixed inset-0 z-[9999] flex flex-col bg-[#FAF8F4] text-[#0F172A] font-sans antialiased">
       {/* Top Classroom HUD Bar */}
       <header className="h-14 shrink-0 px-3 sm:px-5 bg-white border-b border-[#E5E3DB] flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">

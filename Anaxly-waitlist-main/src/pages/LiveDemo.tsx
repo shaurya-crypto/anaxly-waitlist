@@ -22,7 +22,7 @@ export default function LiveDemo() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF8F4] text-[#0F172A] pt-28 pb-16 px-4 sm:px-6 flex flex-col items-center justify-center">
+    <div className="demo-port min-h-screen bg-[#FAF8F4] text-[#0F172A] pt-28 pb-16 px-4 sm:px-6 flex flex-col items-center justify-center font-sans antialiased">
       <div className="max-w-3xl w-full rounded-3xl border border-[#E5E3DB] bg-white p-8 sm:p-10 shadow-sm text-center space-y-6">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold uppercase tracking-wider">
           <Sparkles className="w-3.5 h-3.5" />
