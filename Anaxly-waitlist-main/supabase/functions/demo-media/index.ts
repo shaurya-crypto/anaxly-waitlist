@@ -96,22 +96,15 @@ async function searchBingImages(query: string): Promise<Array<{ url: string; tit
     if (!res.ok) return []
     const html = await res.text()
     const results: Array<{ url: string; title: string; source: string }> = []
-    const iuscRegex = /\bm="(\{[^"]*?&quot;murl&quot;[^"]*?\})"/g
+    const murlRegex = /murl&quot;:&quot;(https?:\/\/[^&]+?)&quot;/g
     let match: RegExpExecArray | null
-    while ((match = iuscRegex.exec(html)) !== null && results.length < 12) {
-      const decoded = match[1]
-        .replace(/&quot;/g, '"')
-        .replace(/&amp;/g, '&')
-        .replace(/&#39;/g, "'")
-      try {
-        const parsed = JSON.parse(decoded) as { murl?: string; t?: string }
-        const url = parsed.murl || ''
-        const itemTitle = parsed.t || ''
-        if (isSafeImageUrl(url, itemTitle)) {
-          results.push({ url, title: itemTitle, source: 'bing' })
-        }
-      } catch {
-        // Ignore malformed item JSON
+    while ((match = murlRegex.exec(html)) !== null && results.length < 12) {
+      const url = match[1].replace(/\\u002f/g, '/')
+      const windowSlice = html.slice(Math.max(0, match.index - 600), Math.min(html.length, match.index + 600))
+      const tMatch = windowSlice.match(/t&quot;:&quot;([^&]*?)&quot;/)
+      const itemTitle = (tMatch?.[1] || '').replace(/\\u002f/g, '/')
+      if (isSafeImageUrl(url, itemTitle)) {
+        results.push({ url, title: itemTitle, source: 'bing' })
       }
     }
     return results
@@ -122,9 +115,13 @@ async function searchBingImages(query: string): Promise<Array<{ url: string; tit
 
 async function searchWikipediaImages(query: string): Promise<Array<{ url: string; title: string; source: string }>> {
   try {
-    const url = `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(query)}&gsrlimit=5&prop=pageimages&piprop=thumbnail|original&pithumbsize=1000&format=json`
+    const url = `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(query)}&gsrlimit=5&prop=pageimages&piprop=thumbnail|original&pithumbsize=1000&format=json&origin=*`
     const res = await fetch(url, {
-      headers: { 'User-Agent': 'AnaxlyBot/1.0 (https://www.anaxly.in; mailto:support@anaxly.in)' },
+      headers: {
+        'User-Agent': 'AnaxlyBot/1.0 (https://www.anaxly.in; mailto:support@anaxly.in)',
+        'Api-User-Agent': 'AnaxlyBot/1.0 (https://www.anaxly.in; mailto:support@anaxly.in)',
+        Accept: 'application/json',
+      },
       signal: AbortSignal.timeout(7000),
     })
     if (!res.ok) return []
@@ -148,9 +145,13 @@ async function searchWikipediaImages(query: string): Promise<Array<{ url: string
 
 async function searchWikimediaImages(query: string): Promise<Array<{ url: string; title: string; source: string }>> {
   try {
-    const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(query)}&gsrlimit=6&prop=imageinfo&iiprop=url|mime&iiurlwidth=1000&format=json`
+    const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(query)}&gsrlimit=6&prop=imageinfo&iiprop=url|mime&iiurlwidth=1000&format=json&origin=*`
     const res = await fetch(url, {
-      headers: { 'User-Agent': 'AnaxlyBot/1.0 (https://www.anaxly.in; mailto:support@anaxly.in)' },
+      headers: {
+        'User-Agent': 'AnaxlyBot/1.0 (https://www.anaxly.in; mailto:support@anaxly.in)',
+        'Api-User-Agent': 'AnaxlyBot/1.0 (https://www.anaxly.in; mailto:support@anaxly.in)',
+        Accept: 'application/json',
+      },
       signal: AbortSignal.timeout(7000),
     })
     if (!res.ok) return []
@@ -195,10 +196,6 @@ async function handleSearchImage(rawQuery: string, subject?: string) {
     .filter((c) => {
       if (seen.has(c.url)) return false
       seen.add(c.url)
-      if (c.source === 'bing' && queryWords.length > 0) {
-        const hay = `${c.url} ${c.title}`.toLowerCase()
-        if (!queryWords.some((w) => hay.includes(w))) return false
-      }
       return true
     })
     .map((c) => ({ ...c, score: scoreImageCandidate(c.url, c.title, queryWords, c.source) }))
