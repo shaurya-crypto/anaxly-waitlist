@@ -257,9 +257,6 @@ Deno.serve(async (req) => {
     if (!isPlanId(body?.plan) || !isBillingCycle(body?.billingCycle)) {
       return json({ ok: false, error: 'invalid_plan', message: 'Invalid plan selection.' }, 400)
     }
-    if (isCrashPlanId(body.plan)) {
-      return json({ ok: false, error: 'payment_required', message: 'Crash Course enrollment requires payment checkout.' }, 400)
-    }
 
     const { data: existing } = await db
       .from('waitlist')

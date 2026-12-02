@@ -177,6 +177,12 @@ export const ROUTES: RouteMeta[] = [
       'Compare Anaxly plans: Chalkboard Free, Scholar, Topper Pro and Mastery Infinity. Live AI tutoring for CBSE Maths and Science, billed monthly or yearly.',
   },
   {
+    path: '/demo',
+    title: '5-Minute Live AI Classroom Demo | Anaxly',
+    description:
+      'Test a live 5-minute 1-on-1 AI tutoring session on Photosynthesis or Coordinate Geometry in Hinglish, English, or Hindi — with real-time chalkboard notes, graphs, flowcharts, tables, and video demos.',
+  },
+  {
     path: '/about',
     title: 'About Anaxly – Founded by Shaurya Prabhakar | Anaxly',
     description: 'Why Anaxly exists: founder and CTO Shaurya Prabhakar, a Class 9 student, surveyed around 175 students and built an AI tutor that helps cover the CBSE syllabus.',

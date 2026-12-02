@@ -12,6 +12,7 @@ export default function Footer({ onReserve }: { onReserve: () => void }) {
         <div className="footer-inner">
           <CtaPair onReserve={onReserve} size="lg" />
           <nav aria-label="Footer Navigation" className="footer-nav">
+            <Link className="lhl" to="/demo">Live Demo</Link>
             <Link className="lhl" to="/pricing">Pricing</Link>
             <Link className="lhl" to="/crash-course">Crash Course</Link>
             <Link className="lhl" to="/how-it-works">How it works</Link>

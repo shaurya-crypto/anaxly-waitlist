@@ -4,11 +4,13 @@ const DEFAULT_SUPABASE_URL = 'https://fdhxtsleoejoincdacyq.supabase.co'
 const DEFAULT_SUPABASE_ANON_KEY =
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZkaHh0c2xlb2Vqb2luY2RhY3lxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTEyOTQ4NzUsImV4cCI6MjEwNjg3MDg3NX0.s8SARLbWj065H9_5ww3cr2kfUNlP9uySYzovRPTlguc'
 
-const url = ((import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim()) || DEFAULT_SUPABASE_URL
-const key = ((import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim()) || DEFAULT_SUPABASE_ANON_KEY
+export const SUPABASE_URL = ((import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim()) || DEFAULT_SUPABASE_URL
+export const SUPABASE_ANON_KEY = ((import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim()) || DEFAULT_SUPABASE_ANON_KEY
+const url = SUPABASE_URL
+const key = SUPABASE_ANON_KEY
 
 // Anon client only: no auth sessions, no redirects.
-export const supabase = createClient(url, key, {
+export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
 })
 

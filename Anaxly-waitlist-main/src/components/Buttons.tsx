@@ -9,10 +9,10 @@ export function ReserveButton({ onReserve, size = 'md' }: { onReserve: () => voi
   )
 }
 
-export function PricingButton({ size = 'md' }: { size?: 'md' | 'lg' }) {
+export function LiveDemoButton({ size = 'md' }: { size?: 'md' | 'lg' }) {
   return (
-    <Link to="/pricing" className={`btn btn-ghost ${size}`}>
-      <span>Pricing</span>
+    <Link to="/demo" className={`btn btn-ghost ${size}`}>
+      <span>Live demo</span>
     </Link>
   )
 }
@@ -21,7 +21,7 @@ export function CtaPair({ onReserve, size = 'md' }: { onReserve: () => void; siz
   return (
     <div className="cta-pair">
       <ReserveButton onReserve={onReserve} size={size} />
-      <PricingButton size={size} />
+      <LiveDemoButton size={size} />
     </div>
   )
 }

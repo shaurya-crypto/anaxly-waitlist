@@ -603,15 +603,20 @@ export default function Join() {
                 </span>
               </button>
 
-              {isPaidPlan && !crash && !isTokenPack && (
-                <button
-                  type="button"
-                  className="btn btn-ghost md"
-                  disabled={otpStep !== 'verified' || busyMode !== 'idle'}
-                  onClick={handleReserveOnly}
-                >
-                  <span>Or join waitlist without paying now</span>
-                </button>
+              {isPaidPlan && !isTokenPack && (
+                <>
+                  <div className="or-divider" aria-hidden="true">
+                    <span>OR</span>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn-dull"
+                    disabled={otpStep !== 'verified' || busyMode !== 'idle'}
+                    onClick={handleReserveOnly}
+                  >
+                    <span>Waitlist for FREE</span>
+                  </button>
+                </>
               )}
             </form>
           </>

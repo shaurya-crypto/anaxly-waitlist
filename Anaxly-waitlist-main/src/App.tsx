@@ -11,6 +11,7 @@ const Pricing = lazy(() => import('./pages/Pricing'))
 const Join = lazy(() => import('./pages/Join'))
 const Careers = lazy(() => import('./pages/Careers'))
 const About = lazy(() => import('./pages/About'))
+const LiveDemo = lazy(() => import('./pages/LiveDemo'))
 import CrashCourse from './pages/CrashCourse'
 const HowItWorks = lazy(() => import('./pages/HowItWorks'))
 const BoardExamHub = lazy(() => import('./pages/BoardExam').then((m) => ({ default: m.BoardExamHub })))
@@ -55,8 +56,8 @@ export default function App() {
     return () => clearTimeout(id)
   }, [pathname])
 
-  // "Reserve my seat" goes straight to the Join the waitlist page (free seat, no plan choice needed).
-  const reserve = () => navigate('/join?plan=free')
+  // "Reserve my seat" opens the Crash Course pricing page.
+  const reserve = () => navigate('/crash-course')
 
   return (
     <>
@@ -78,6 +79,7 @@ export default function App() {
           <Route path="/cbse-board-exam/marking-scheme" element={<MarkingScheme />} />
           <Route path="/join" element={<Join />} />
           <Route path="/about" element={<About />} />
+          <Route path="/demo" element={<LiveDemo />} />
           <Route path="/careers" element={<Careers />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />

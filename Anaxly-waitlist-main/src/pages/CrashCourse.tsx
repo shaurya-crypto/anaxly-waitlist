@@ -65,7 +65,6 @@ const card = 'rounded-3xl border border-[var(--border-subtle)] bg-white p-6 sm:p
 export default function CrashCourse({ forClass }: { forClass?: number }) {
   const navigate = useNavigate()
   const [cls, setCls] = useState<number>(forClass ?? 10)
-  const chosen = CRASH_COURSES.find((c) => c.cls === cls)!
 
   const enrol = (id: string) => {
     const params = new URLSearchParams({ plan: id })
@@ -163,11 +162,11 @@ export default function CrashCourse({ forClass }: { forClass?: number }) {
           </div>
 
           <div className="mt-8 text-center">
-            <button type="button" className="btn btn-primary lg" onClick={() => enrol(chosen.id)}>
-              <span>Enrol in Class {chosen.cls} — ₹{chosen.price.toLocaleString('en-IN')}</span>
+            <button type="button" className="btn btn-primary lg" onClick={() => enrol('free')}>
+              <span>Waitlist for FREE now</span>
               <ArrowRight className="w-4 h-4" />
             </button>
-            <p className="mt-3 text-xs text-[var(--ink-muted)]">Secure payment via Razorpay (UPI, cards, net banking). All features stay active for the full 60 days.</p>
+            <p className="mt-3 text-xs text-[var(--ink-muted)]">Or pick a Class card above to lock your 60-day Crash Course seat right away via Razorpay (UPI, cards, net banking).</p>
           </div>
         </section>
 
@@ -276,8 +275,8 @@ export default function CrashCourse({ forClass }: { forClass?: number }) {
             <a className="plain-link" href="mailto:support@anaxly.in">support@anaxly.in</a>.
           </p>
           <div className="mt-6">
-            <button type="button" className="btn btn-primary lg" onClick={() => enrol(chosen.id)}>
-              <span>Enrol in Class {chosen.cls} — ₹{chosen.price.toLocaleString('en-IN')}</span>
+            <button type="button" className="btn btn-primary lg" onClick={() => enrol('free')}>
+              <span>Waitlist for FREE now</span>
             </button>
           </div>
         </section>

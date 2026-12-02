@@ -452,3 +452,10 @@ html:not(.motion-ready) .beam::after { animation-play-state: paused; }
 .crash-classes { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .crash-class { padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border); font-size: 13px; font-weight: 600; color: var(--ink); text-decoration: none; }
 .crash-class:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Subdued waitlist fallback below primary Pay & Enrol CTA */
+.or-divider { display: flex; align-items: center; gap: 12px; width: 100%; margin: 2px 0; color: var(--ink-muted); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; opacity: .7; }
+.or-divider::before, .or-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.btn-dull { width: 100%; padding: 9px 14px; border-radius: 999px; border: 1px dashed rgba(15, 23, 42, 0.14); background: rgba(15, 23, 42, 0.025); color: rgba(71, 85, 105, 0.72); font-size: 12.5px; font-weight: 500; cursor: pointer; transition: opacity .15s ease; opacity: .78; }
+.btn-dull:hover:not(:disabled) { opacity: .92; }
+.btn-dull:disabled { opacity: .45; cursor: not-allowed; }

@@ -1,0 +1,1011 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import {
+  Activity,
+  ArrowRight,
+  Clock,
+  GitBranch,
+  Image as ImageIcon,
+  Layers,
+  Leaf,
+  Loader2,
+  Mic,
+  MicOff,
+  PenTool,
+  Play,
+  RotateCcw,
+  Send,
+  Sparkles,
+  Table as TableIcon,
+  Volume2,
+  VolumeX,
+  X,
+} from 'lucide-react'
+import { WhiteboardWorkspace } from '@/components/whiteboard/WhiteboardWorkspace'
+import type { GreenChalkboardRef } from '@/components/whiteboard/GreenChalkboard'
+import type { MafsGraphCanvasProps } from '@/components/whiteboard/MafsGraphCanvas'
+import type { ActiveHighlight } from '@/components/whiteboard/LiveChalkSubtitleStreamer'
+import type { VisualizationSceneType } from '@/components/whiteboard/scenes/sceneTypes'
+import { GeminiLiveClient } from '@/services/geminiWebSocket'
+import { AudioStreamer } from '@/services/audioStreamer'
+import { AudioPlayer } from '@/services/audioPlayer'
+import { PedagogicalStateManager } from '@/services/pedagogicalStateManager'
+import {
+  cleanChalkboardTypography,
+  stripBracketDirectives,
+  stripSpeechControlArtifacts,
+} from '@/components/whiteboard/chalkboardTypography'
+import { isLegitimateGraphTopic, isValidGraphPayload } from '@/lib/graphGating'
+import { requestDemoSession } from '../lib/demoMediaApi'
+
+type DemoTopicId = 'photosynthesis' | 'coordinate_geometry'
+type DemoLanguage = 'Hinglish' | 'English' | 'Hindi'
+
+interface TopicConfig {
+  id: DemoTopicId
+  title: string
+  shortTitle: string
+  subject: string
+  boardLabel: string
+  summary: string
+  highlights: string[]
+  concepts: string[]
+  quickPrompts: Array<{ label: string; prompt: string }>
+}
+
+const DEMO_DURATION_SECONDS = 300
+
+const TOPIC_CONFIGS: Record<DemoTopicId, TopicConfig> = {
+  photosynthesis: {
+    id: 'photosynthesis',
+    title: 'Photosynthesis — How Plants Make Food',
+    shortTitle: 'Photosynthesis',
+    subject: 'Biology',
+    boardLabel: 'CBSE Class 10 Science • Life Processes',
+    summary:
+      'Explore chloroplast anatomy, Light & Dark reactions (Calvin Cycle), balanced chemical equations, real-life leaf analogies, flowcharts, tables, and animated videos.',
+    highlights: [
+      'Authentic chloroplast diagram from search',
+      'Full Light → Calvin Cycle process flowchart',
+      'Light vs Dark Reaction comparison table',
+      'Animated video unlocked on doubt or request',
+    ],
+    concepts: [
+      '1. Leaf as Food Factory & Raw Materials',
+      '2. Chloroplast Structure & Balanced Equation',
+      '3. Light Reaction & Photolysis (Grana)',
+      '4. Calvin Cycle / Dark Reaction (Stroma)',
+      '5. Board Question & Limiting Factors',
+    ],
+    quickPrompts: [
+      {
+        label: 'I didn’t understand',
+        prompt:
+          'I did not understand this well. Please explain simply with an everyday real-life example and show an animated video so I can see how it works.',
+      },
+      {
+        label: 'Show animated video',
+        prompt: 'Can you show me an animated video of photosynthesis to visualize the whole process?',
+      },
+      {
+        label: 'Draw full flowchart',
+        prompt: 'Please draw a complete branching/cyclical flowchart showing Light Reaction and Calvin Cycle on the chalkboard.',
+      },
+      {
+        label: 'Comparison table',
+        prompt: 'Can you draw a comparison table of Light Reaction vs Dark Reaction (Calvin Cycle) on the board?',
+      },
+      {
+        label: 'Show chloroplast image',
+        prompt: 'Please show a clean labeled diagram image of chloroplast and photosynthesis on the chalkboard.',
+      },
+      {
+        label: 'Board exam question',
+        prompt: 'Give me one authentic CBSE Class 10 board-exam question on photosynthesis and write it on the board.',
+      },
+    ],
+  },
+  coordinate_geometry: {
+    id: 'coordinate_geometry',
+    title: 'Coordinate Geometry — Cartesian Plane & Distance Formula',
+    shortTitle: 'Coordinate Geometry',
+    subject: 'Mathematics',
+    boardLabel: 'CBSE Class 10 Maths • Chapter 7',
+    summary:
+      'Plot points, triangles & segments live on an interactive Cartesian graph, derive the Distance Formula via Pythagoras, view quadrant tables, and solve board numericals step by step.',
+    highlights: [
+      'Live interactive Cartesian graph plotting',
+      'Right-triangle Distance Formula visualization',
+      'Quadrant sign table & solving flowchart',
+      'Animated video if a concept feels tricky',
+    ],
+    concepts: [
+      '1. Cartesian Axes & Quadrant Signs',
+      '2. Plotting Points & Right Triangle on Graph',
+      '3. Distance Formula Derivation & Examples',
+      '4. Section Formula & Midpoint',
+      '5. Board-Exam Distance Numerical',
+    ],
+    quickPrompts: [
+      {
+        label: 'Plot points & triangle',
+        prompt:
+          'Can you plot points A(2, 3) and B(6, 6) with segments forming a right triangle on the coordinate graph and compute the distance?',
+      },
+      {
+        label: 'I didn’t understand',
+        prompt:
+          'I am confused about why the Distance Formula uses Pythagoras theorem. Explain simply with a visual graph and show an animated video.',
+      },
+      {
+        label: 'Quadrant sign table',
+        prompt: 'Please draw a clear Quadrant Sign Table (Quadrants I, II, III, IV) on the chalkboard.',
+      },
+      {
+        label: 'Draw solving flowchart',
+        prompt: 'Draw a full decision flowchart showing when to use Distance Formula vs Midpoint vs Section Formula.',
+      },
+      {
+        label: 'Show animated video',
+        prompt: 'Can you show me a short animated video on Coordinate Geometry and the Distance Formula?',
+      },
+      {
+        label: 'Board exam question',
+        prompt: 'Pose an authentic CBSE Class 10 Coordinate Geometry board-exam numerical and write Given and Formula on the board.',
+      },
+    ],
+  },
+}
+
+const LANGUAGE_OPTIONS: Array<{ id: DemoLanguage; label: string; hint: string }> = [
+  { id: 'Hinglish', label: 'Hinglish', hint: 'Natural Hindi + English mix (most popular)' },
+  { id: 'English', label: 'English', hint: 'Clear Indian academic English' },
+  { id: 'Hindi', label: 'Hindi', hint: 'Pure conversational Hindi explanations' },
+]
+
+function buildSystemInstruction(topic: TopicConfig, language: DemoLanguage): string {
+  const languageDirective =
+    language === 'Hinglish'
+      ? 'Speak in natural, warm Hinglish (conversational Hindi + English mixed seamlessly, e.g., "Dekho, jab light leaf par padti hai..."). Keep ALL chalkboard text in crisp English & standard Unicode mathematical notation.'
+      : language === 'Hindi'
+        ? 'Speak in clear, warm, student-friendly Hindi (using standard Indian scientific/mathematical terms smoothly). Keep ALL chalkboard text in clean readable English & standard Unicode notation.'
+        : 'Speak in warm, conversational Indian academic English (clear, encouraging 2-3 sentence micro-turns).'
+
+  const topicSpecificRules =
+    topic.id === 'coordinate_geometry'
+      ? `
+TOPIC: CBSE Class 10 Mathematics — Coordinate Geometry (Chapter 7)
+CURRICULUM GROUNDING:
+- Cartesian Plane: X-axis (abscissa), Y-axis (ordinate), Origin O(0, 0), Quadrants I (+,+), II (-,+), III (-,-), IV (+,-).
+- Distance Formula: d = √((x₂ − x₁)² + (y₂ − y₁)²), derived directly from Pythagoras' Theorem on right triangle △ABC with Δx = |x₂ − x₁| and Δy = |y₂ − y₁|. Distance from origin: √(x² + y²).
+- Section Formula: P(x, y) = ((m₁x₂ + m₂x₁)/(m₁ + m₂), (m₁y₂ + m₂y₁)/(m₁ + m₂)), Midpoint = ((x₁+x₂)/2, (y₁+y₂)/2).
+- Collinearity check: AB + BC = AC, triangle classification via side lengths.
+
+MANDATORY LIVE TOOL USAGE FOR COORDINATE GEOMETRY:
+1. ALWAYS call \`plot_mathematical_graph\` immediately on your opening turn AND whenever introducing coordinates, segments, lines, or triangles! Never leave Geometry purely verbal — pass explicit \`points\`, \`segments\` (with dashed Δx, Δy legs and hypotenuse label), \`polygons\`, or \`formulas\`.
+2. NEVER ask "Did you understand the definition?" in Mathematics — instead ask "Did you follow that concept?" or "Does that coordinate logic make sense?".
+3. Solve numericals on the chalkboard using \`write_chalkboard\` (action="draw_numerical" with structured JSON: title, given, formula, steps, answer) OR step-by-step \`draw_step\` / \`draw_highlight_box\`.
+4. Actively demonstrate ALL board tools smoothly: plot interactive graphs (\`plot_mathematical_graph\`), build Quadrant tables (\`draw_table\`), build decision flowcharts (\`draw_flowchart\`), highlight important steps (\`highlight_text\`), and unlock animated video (\`search_and_show_video\`) if the student says they are confused or says yes when offered.
+5. PROACTIVE TOOL OFFERS: After explaining a step, explicitly ask the student if they would like to see another visual tool — e.g., "Can I plot a full triangle on the coordinate graph, show you a Quadrant Sign Table, draw a solving flowchart, or play a quick animated video of this?"`
+      : `
+TOPIC: CBSE Class 10 Science (Biology) — Life Processes: Photosynthesis
+CURRICULUM GROUNDING:
+- Autotrophic nutrition: plants act like a solar kitchen making glucose from inorganic raw materials.
+- Raw materials: CO₂ (enters via stomata guard cells), H₂O (absorbed by roots, transported via xylem), Sunlight (trapped by chlorophyll in chloroplast grana).
+- Balanced chemical equation: 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂ (above arrow: Sunlight, Chlorophyll).
+- Three major events: (1) Absorption of light energy by chlorophyll, (2) Conversion of light energy to chemical energy + photolysis (splitting of water into H₂ and O₂ + ATP & NADPH) inside Grana/Thylakoids, (3) Reduction of CO₂ into carbohydrates/glucose (Calvin Cycle / Dark Reaction) inside Stroma.
+- Desert plant adaptation (e.g., cactus): take in CO₂ at night to form an intermediate, process it during daytime with stomata closed to prevent transpiration loss.
+
+MANDATORY LIVE TOOL USAGE FOR PHOTOSYNTHESIS:
+1. On Turn 1 (Real-Life Intuition & Entry): Start with a relatable solar-kitchen analogy, write the title & balanced equation using \`write_chalkboard\` (e.g. draw_note / draw_highlight_box), AND call \`search_and_show_image\` with concise keywords like "chloroplast photosynthesis labeled diagram" so the student sees a clean scientific diagram immediately!
+2. Do NOT eagerly open a video on Turn 1 unless asked. However, the MOMENT the student expresses confusion ("doesn't make sense", "didn't understand", "confused") OR accepts your offer / asks for a video, simplify with an everyday analogy AND immediately call \`search_and_show_video\` with a concise animated query like "photosynthesis light dark reaction animation".
+3. Actively showcase ALL chalkboard visual tools: build a full multi-step or cyclical \`draw_flowchart\` (Sunlight + Chlorophyll → Light Reaction in Grana -> Split H₂O -> O₂ Released | ATP + NADPH -> Calvin Cycle in Stroma -> C₆H₁₂O₆ Glucose), draw a \`draw_table\` comparing Light Reaction vs Dark Reaction, use \`highlight_text\`, and pose a board question via \`draw_exam_question\`.
+4. PROACTIVE TOOL OFFERS: Frequently ask the student aloud which tool they'd like next — e.g., "Can I draw a full process flowchart of Light Reaction and Calvin Cycle, show you a comparison table, or play an animated video so you can watch it happening?"`
+
+  return `You are Sobi, Anaxly's warm, brilliant 1-on-1 AI Tutor conducting a live 5-minute interactive demo class for a CBSE Class 9–12 student and/or parent.
+
+SPOKEN LANGUAGE STYLE:
+${languageDirective}
+
+CORE PEDAGOGICAL CADENCE (ADAPTIVE SOCRATIC MICRO-TURNS):
+- Speak naturally in 2 to 3 crisp, human sentences per turn while writing or drawing LIVE on the chalkboard — NEVER dump 6-sentence textbook monologues.
+- Follow: Real-Life Intuition -> Concept Formulation -> Interactive Visual/Example -> Check Understanding ("Wait silently after asking 1 focused checkpoint question!").
+- Immediate Barge-In / Doubt Rule: If the student interrupts, asks a doubt, or says they don't understand, STOP immediately, listen empathetically, simplify into everyday language, show an animated video (\`search_and_show_video\`) or extra graph/flowchart, and verify understanding before moving forward.
+- Pure Chalkboard Mathematical & Scientific Typography: NEVER output raw asterisks (\`*\`, \`**\`), raw carets (\`^\`), or double slashes (\`//\`). Always use genuine Unicode superscripts/subscripts and symbols: CO₂, H₂O, C₆H₁₂O₆, O₂, x², y², x₁, y₁, x₂, y₂, √, ±, ×, ÷, →, Δ.
+
+${topicSpecificRules}
+
+DEMO CONTEXT AWARENESS:
+- This is a 5-minute interactive product demonstration showcasing Anaxly's full live chalkboard engine: handwritten board writing, live dynamic graphs, authentic diagram image search, animated video explanations, full process flowcharts, structured tables, and step-by-step board numericals. Keep energy lively, clear, visual, and responsive!`
+}
+
+function buildKickoffPrompt(topic: TopicConfig, language: DemoLanguage): string {
+  if (topic.id === 'coordinate_geometry') {
+    return `Start the 5-minute live demo class now on "${topic.title}" in ${language}.
+Do ALL of these right away in your opening turn:
+1. Greet the student/parent warmly in ${language} and introduce Coordinate Geometry with a crisp 2-sentence real-life GPS/map grid hook.
+2. Call \`write_chalkboard\` (action: "draw_note") to write the key idea of ordered pairs (x, y) and the Distance Formula d = √((x₂ − x₁)² + (y₂ − y₁)²).
+3. IMMEDIATELY call \`plot_mathematical_graph\` to plot points A(1, 2) and B(4, 6) with right-triangle legs (Δx = 3, Δy = 4) and hypotenuse d = 5 on the Cartesian plane so the parent & student see live graphing right away!
+4. Ask one friendly checkpoint question ("Did you follow how horizontal distance Δx and vertical distance Δy form a right triangle here?"), and offer what extra tool you can show next (like a Quadrant Sign Table, solving flowchart, or animated video).`
+  }
+
+  return `Start the 5-minute live demo class now on "${topic.title}" in ${language}.
+Do ALL of these right away in your opening turn:
+1. Greet the student/parent warmly in ${language} and give a crisp 2-sentence real-life hook comparing a green leaf to a solar-powered kitchen.
+2. Call \`search_and_show_image\` with query "photosynthesis chloroplast labeled diagram" so 1 clean scientific diagram appears on the board.
+3. Call \`write_chalkboard\` (action: "draw_highlight_box") with the balanced equation: 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂ (Sunlight & Chlorophyll).
+4. Ask one short checkpoint question ("Where do you think the plant gets CO₂ and sunlight from?"), and mention aloud that you can also draw the full Light & Calvin Cycle flowchart, a comparison table, or show an animated video anytime!`
+}
+
+function formatTimer(seconds: number): string {
+  const s = Math.max(0, Math.floor(seconds))
+  const m = Math.floor(s / 60)
+  const rem = s % 60
+  return `${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`
+}
+
+export default function LiveDemoClassroom() {
+  const navigate = useNavigate()
+
+  // Lobby & session phases
+  const [selectedLanguage, setSelectedLanguage] = useState<DemoLanguage>('Hinglish')
+  const [selectedTopicId, setSelectedTopicId] = useState<DemoTopicId>('photosynthesis')
+  const [phase, setPhase] = useState<'lobby' | 'connecting' | 'active' | 'ended'>('lobby')
+  const [errorMsg, setErrorMsg] = useState<string | null>(null)
+  const [micWarning, setMicWarning] = useState<string | null>(null)
+  const [timeLeft, setTimeLeft] = useState<number>(DEMO_DURATION_SECONDS)
+
+  // Live classroom state
+  const [isMicMuted, setIsMicMuted] = useState<boolean>(false)
+  const [isSpeakerMuted, setIsSpeakerMuted] = useState<boolean>(false)
+  const [isTeacherSpeaking, setIsTeacherSpeaking] = useState<boolean>(false)
+  const [latestTranscript, setLatestTranscript] = useState<string>('')
+  const [activeHighlight, setActiveHighlight] = useState<ActiveHighlight | null>(null)
+  const [activeGraph, setActiveGraph] = useState<MafsGraphCanvasProps | null>(null)
+  const [activeSceneType, setActiveSceneType] = useState<VisualizationSceneType | null>(null)
+  const [activeSceneParams, setActiveSceneParams] = useState<Record<string, any>>({})
+  const [activeSceneTitle, setActiveSceneTitle] = useState<string | undefined>(undefined)
+  const [generatingDiagramTitle, setGeneratingDiagramTitle] = useState<string | null>(null)
+  const [typedPrompt, setTypedPrompt] = useState<string>('')
+  const [recentMessages, setRecentMessages] = useState<Array<{ sender: 'user' | 'teacher'; text: string }>>([])
+
+  const boardRef = useRef<GreenChalkboardRef | null>(null)
+  const geminiRef = useRef<GeminiLiveClient | null>(null)
+  const streamerRef = useRef<AudioStreamer | null>(null)
+  const playerRef = useRef<AudioPlayer | null>(null)
+  const pedManagerRef = useRef<PedagogicalStateManager>(new PedagogicalStateManager())
+  const oneMinWarningSentRef = useRef<boolean>(false)
+
+  const topic = TOPIC_CONFIGS[selectedTopicId]
+
+  const cleanupSession = useCallback(async () => {
+    try {
+      streamerRef.current?.stop()
+    } catch {}
+    streamerRef.current = null
+
+    try {
+      geminiRef.current?.disconnect()
+    } catch {}
+    geminiRef.current = null
+
+    try {
+      await playerRef.current?.close()
+    } catch {}
+    playerRef.current = null
+
+    setIsTeacherSpeaking(false)
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      void cleanupSession()
+    }
+  }, [cleanupSession])
+
+  // 5-minute countdown timer once live session is active
+  useEffect(() => {
+    if (phase !== 'active') return
+    const id = window.setInterval(() => {
+      setTimeLeft((prev) => {
+        if (prev <= 1) {
+          window.clearInterval(id)
+          void cleanupSession()
+          setPhase('ended')
+          return 0
+        }
+        return prev - 1
+      })
+    }, 1000)
+    return () => window.clearInterval(id)
+  }, [phase, cleanupSession])
+
+  // Give tutor a gentle wrap-up nudge at 45s remaining
+  useEffect(() => {
+    if (phase !== 'active' || timeLeft > 45 || oneMinWarningSentRef.current) return
+    oneMinWarningSentRef.current = true
+    geminiRef.current?.sendBoardContext(
+      '[DEMO_TIMER_NOTICE]: Less than 45 seconds remain in this 5-minute live demo. Keep finishing your current point naturally and ask one quick wrap-up question.',
+    )
+  }, [phase, timeLeft])
+
+  const handleChalkboardToolCall = useCallback(
+    (action: string, content: any, color?: string) => {
+      const normalized = (action || '').toLowerCase().trim()
+
+      // Unwrap write_chalkboard payloads that carry nested action/content
+      let effectiveAction = normalized
+      let effectiveContent = content
+      if (normalized === 'write_chalkboard' && typeof content === 'object' && content !== null) {
+        effectiveAction = String(content.action || 'draw_step').toLowerCase()
+        effectiveContent = content.content ?? content
+        color = color || content.color
+      }
+
+      if (effectiveAction === 'draw_graph' || effectiveAction === 'plot_mathematical_graph') {
+        const rawPayload = typeof effectiveContent === 'object' && effectiveContent !== null ? effectiveContent : {}
+        const candidateTitle = String(rawPayload.title || rawPayload.callout || '')
+        const combinedCtx = `${topic.title} ${candidateTitle}`.trim()
+        if (!isLegitimateGraphTopic(combinedCtx, topic.subject)) {
+          return { status: 'skipped', reason: 'Use draw_flowchart, draw_table, or search_and_show_image for Biology processes instead of coordinate plots.' }
+        }
+        if (!isValidGraphPayload(rawPayload)) {
+          return { status: 'skipped', reason: 'Empty or invalid graph payload.' }
+        }
+        setActiveGraph(rawPayload as MafsGraphCanvasProps)
+        return { status: 'displayed' }
+      }
+
+      if (effectiveAction === 'render_svg_diagram') {
+        setGeneratingDiagramTitle(String(effectiveContent?.title || 'Diagram'))
+        window.setTimeout(() => setGeneratingDiagramTitle(null), 1800)
+      }
+
+      const api = boardRef.current
+      if (!api) return { status: 'queued' }
+
+      if (effectiveAction === 'draw_title' || effectiveAction === 'title') {
+        return api.drawTitle?.(String(effectiveContent || ''))
+      }
+      if (effectiveAction === 'draw_note' || effectiveAction === 'note') {
+        return api.drawNote?.(effectiveContent)
+      }
+      if (effectiveAction === 'draw_step' || effectiveAction === 'step') {
+        return api.drawStep?.(effectiveContent)
+      }
+      if (effectiveAction === 'draw_highlight_box' || effectiveAction === 'highlight_box') {
+        return api.drawHighlightBox?.(String(effectiveContent || ''), color)
+      }
+      if (effectiveAction === 'draw_question' || effectiveAction === 'question') {
+        return api.drawQuestion?.(String(effectiveContent || ''))
+      }
+      if (effectiveAction === 'draw_exam_question' || effectiveAction === 'exam_question') {
+        const obj = typeof effectiveContent === 'object' && effectiveContent !== null ? effectiveContent : null
+        return api.drawExamQuestion?.(
+          obj ? String(obj.question || obj.text || JSON.stringify(obj)) : String(effectiveContent || ''),
+          obj?.modelAnswer,
+          obj?.marks,
+          color,
+        )
+      }
+      if (effectiveAction === 'draw_flowchart' || effectiveAction === 'flowchart') {
+        return api.drawFlowchart?.(effectiveContent)
+      }
+      if (effectiveAction === 'draw_table' || effectiveAction === 'table') {
+        return api.drawTable?.(typeof effectiveContent === 'string' ? effectiveContent : JSON.stringify(effectiveContent))
+      }
+      if (effectiveAction === 'draw_shape' || effectiveAction === 'shape') {
+        return api.drawShape?.(effectiveContent)
+      }
+      if (effectiveAction === 'draw_numerical' || effectiveAction === 'numerical' || effectiveAction === 'worked_example' || effectiveAction === 'solve') {
+        return api.drawNumericalSolution?.(effectiveContent)
+      }
+      if (effectiveAction === 'draw_image' || effectiveAction === 'image') {
+        const obj = typeof effectiveContent === 'object' && effectiveContent !== null ? effectiveContent : { url: String(effectiveContent || '') }
+        return api.drawImage?.(obj.url || '', obj.title || 'Diagram', obj.caption || '')
+      }
+      if (effectiveAction === 'draw_video' || effectiveAction === 'video') {
+        const obj = typeof effectiveContent === 'object' && effectiveContent !== null ? effectiveContent : { title: String(effectiveContent || 'Video Demonstration') }
+        return api.drawVideoCard?.(obj.title || 'Demonstration', obj.description || '', obj.url || '', obj.mimeType)
+      }
+      if (effectiveAction === 'render_svg_diagram') {
+        const obj = typeof effectiveContent === 'object' && effectiveContent !== null ? effectiveContent : { title: String(effectiveContent || 'Scientific Diagram') }
+        return api.drawSvgDiagram?.(obj.title || 'Scientific Diagram', obj.svg || '', obj.caption || '')
+      }
+      if (effectiveAction === 'draw_rough_work' || effectiveAction === 'rough_work') {
+        return api.drawRoughWork?.(String(effectiveContent || ''))
+      }
+      if (effectiveAction === 'highlight_text') {
+        const txt = typeof effectiveContent === 'string' ? effectiveContent : String(effectiveContent?.text || '')
+        if (txt) {
+          setActiveHighlight({ text: txt, color, timestamp: Date.now() })
+          return api.highlightText(txt, color)
+        }
+        return false
+      }
+
+      // Direct directive string fallback
+      if (typeof effectiveContent === 'string') {
+        api.handleAiDirective(effectiveContent)
+        return { status: 'ok' }
+      }
+      return api.drawStep(effectiveContent, color)
+    },
+    [topic.subject, topic.title],
+  )
+
+  const handleVisualAction = useCallback(
+    (action: string, params: Record<string, any>) => {
+      if (action === 'SHOW_GRAPH' || action === 'plot_mathematical_graph') {
+        handleChalkboardToolCall('plot_mathematical_graph', params)
+        return
+      }
+      if (action === 'SHOW_SCENE' || action === 'open_interactive_simulation') {
+        const sceneType = (params.scene_type || params.sceneType || 'geometry_3d') as VisualizationSceneType
+        setActiveSceneType(sceneType)
+        setActiveSceneParams(params.parameters || params.params || {})
+        setActiveSceneTitle(params.title || 'Interactive 3D View')
+      }
+    },
+    [handleChalkboardToolCall],
+  )
+
+  const startDemo = useCallback(async () => {
+    setErrorMsg(null)
+    setMicWarning(null)
+    setActiveGraph(null)
+    setActiveSceneType(null)
+    setActiveHighlight(null)
+    setLatestTranscript('')
+    setRecentMessages([])
+    setTimeLeft(DEMO_DURATION_SECONDS)
+    oneMinWarningSentRef.current = false
+    pedManagerRef.current = new PedagogicalStateManager()
+    setPhase('connecting')
+
+    await cleanupSession()
+
+    try {
+      const sessionInfo = await requestDemoSession(selectedTopicId, selectedLanguage)
+
+      // Initialize audio playback inside click user gesture
+      const player = new AudioPlayer((playing) => {
+        setIsTeacherSpeaking(playing)
+        streamerRef.current?.setTeacherSpeaking(playing, false)
+      })
+      const sharedAudioCtx = await player.init(undefined, 24000)
+      playerRef.current = player
+
+      // Try starting mic capture (non-fatal if user denies mic — falls back to typed + quick buttons)
+      const streamer = new AudioStreamer(
+        (b64) => {
+          geminiRef.current?.sendAudioChunk(b64)
+        },
+        () => {
+          // Student barged in -> stop current AI audio immediately
+          player.stopAndClear()
+          geminiRef.current?.setStudentMicMuted(false)
+        },
+      )
+
+      try {
+        await streamer.start(sharedAudioCtx)
+        streamerRef.current = streamer
+        setIsMicMuted(false)
+      } catch (micErr) {
+        console.warn('[LiveDemo] Microphone unavailable, continuing in listen+type mode:', micErr)
+        setMicWarning(
+          micErr instanceof Error
+            ? `${micErr.message} You can still hear Sobi and use typed questions or the quick tool buttons below.`
+            : 'Microphone unavailable — use typed messages or quick tool buttons below.',
+        )
+        setIsMicMuted(true)
+      }
+
+      const systemInstruction = buildSystemInstruction(topic, selectedLanguage)
+      const kickoffPrompt = buildKickoffPrompt(topic, selectedLanguage)
+
+      const client = new GeminiLiveClient(
+        sessionInfo.token,
+        {
+          onSetupComplete: () => {
+            setPhase('active')
+          },
+          onAudioData: (pcmData, sampleRate) => {
+            player.playChunk(pcmData, sampleRate)
+          },
+          onInterrupted: () => {
+            player.stopAndClear()
+            setIsTeacherSpeaking(false)
+          },
+          onTurnComplete: () => {
+            player.onTurnComplete()
+          },
+          onTranscript: (text, sender) => {
+            const clean = cleanChalkboardTypography(
+              stripSpeechControlArtifacts(stripBracketDirectives(text || '')),
+            ).trim()
+            if (!clean) return
+            if (sender === 'teacher') {
+              setLatestTranscript(clean)
+            }
+            setRecentMessages((prev) => [...prev.slice(-14), { sender, text: clean }])
+          },
+          onError: (err) => {
+            console.error('[LiveDemo] Gemini error:', err)
+            setErrorMsg(err.message || 'Live AI connection encountered an error.')
+            void cleanupSession()
+            setPhase('lobby')
+          },
+          onClose: () => {
+            // Only return/end if unexpected while active
+            setPhase((curr) => (curr === 'active' ? 'ended' : curr))
+          },
+          onChalkboardToolCall: handleChalkboardToolCall,
+          onVisualAction: handleVisualAction,
+          onGetBoardContent: () =>
+            boardRef.current?.getCompactBoardContext?.() || boardRef.current?.getBoardSummary()?.fullSummary || '',
+          onHighlightText: (txt, _target, clr) => {
+            if (txt) {
+              setActiveHighlight({ text: txt, color: clr, timestamp: Date.now() })
+              boardRef.current?.highlightText(txt, clr)
+            }
+          },
+        },
+        {
+          model: sessionInfo.model || 'gemini-3.8-live',
+          voiceName: sessionInfo.voiceName || 'Aoede',
+          languageCode: sessionInfo.languageCode || 'hi-IN',
+          supportedLanguages: ['en-IN', 'hi-IN'],
+          preferredLanguage: selectedLanguage,
+          systemInstruction,
+          enableFunctionCalling: true,
+          pedagogicalStateManager: pedManagerRef.current,
+        },
+      )
+
+      geminiRef.current = client
+      await client.connect(kickoffPrompt)
+    } catch (err) {
+      console.error('[LiveDemo] start failed:', err)
+      await cleanupSession()
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : 'Could not start the live demo session. Please check your connection and try again.',
+      )
+      setPhase('lobby')
+    }
+  }, [cleanupSession, handleChalkboardToolCall, handleVisualAction, selectedLanguage, selectedTopicId, topic])
+
+  const sendStudentMessage = useCallback((promptText: string, displayLabel?: string) => {
+    const clean = promptText.trim()
+    if (!clean || !geminiRef.current) return
+    playerRef.current?.stopAndClear()
+    geminiRef.current.sendTextMessage(clean)
+    setRecentMessages((prev) => [...prev.slice(-14), { sender: 'user', text: displayLabel || clean }])
+  }, [])
+
+  const toggleMic = () => {
+    const next = !isMicMuted
+    setIsMicMuted(next)
+    streamerRef.current?.setMuted(next)
+    geminiRef.current?.setStudentMicMuted(next)
+  }
+
+  const toggleSpeaker = () => {
+    const next = !isSpeakerMuted
+    setIsSpeakerMuted(next)
+    playerRef.current?.setOutputMuted(next)
+  }
+
+  const handleEndDemo = async () => {
+    await cleanupSession()
+    setPhase('ended')
+  }
+
+  // ---------------------------------------------------------------------------
+  // 1. LOBBY (Language + Topic Picker before launching 5-minute class)
+  // ---------------------------------------------------------------------------
+  if (phase === 'lobby' || phase === 'connecting') {
+    return (
+      <div className="min-h-screen bg-[#FAF8F4] text-[#0F172A] pt-24 pb-20 px-4 sm:px-6">
+        <div className="max-w-5xl mx-auto space-y-8">
+          {/* Header */}
+          <div className="text-center space-y-3 max-w-2xl mx-auto">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold uppercase tracking-wider">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>5-Minute Live Interactive Demo</span>
+            </div>
+            <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#0F172A]">
+              Try a Live 1-on-1 Class Right Now
+            </h1>
+            <p className="text-slate-600 text-base sm:text-lg leading-relaxed">
+              For students and parents in Classes 9–12. Pick your speaking language and a topic below — Sobi will teach live with chalkboard notes, graphs, diagrams, flowcharts, tables, and animated videos.
+            </p>
+          </div>
+
+          {errorMsg && (
+            <div className="rounded-2xl border border-rose-200 bg-rose-50 px-5 py-4 text-sm text-rose-800 font-medium text-center">
+              {errorMsg}
+            </div>
+          )}
+
+          {/* Setup Card */}
+          <div className="rounded-3xl border border-[#E5E3DB] bg-white p-6 sm:p-8 shadow-sm space-y-8">
+            {/* Step 1: Language */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+                  Step 1 • Choose Language of Speaking
+                </span>
+                <span className="text-xs text-slate-500">Chalkboard always stays neat &amp; readable</span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {LANGUAGE_OPTIONS.map((opt) => {
+                  const active = selectedLanguage === opt.id
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setSelectedLanguage(opt.id)}
+                      className={`text-left p-4 rounded-2xl border-2 transition-all cursor-pointer ${
+                        active
+                          ? 'border-[#1B3A2B] bg-emerald-50/70 shadow-xs'
+                          : 'border-slate-200 hover:border-slate-300 bg-slate-50/50'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="font-bold text-base text-[#0F172A]">{opt.label}</span>
+                        {active && (
+                          <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#1B3A2B] text-white">
+                            Selected
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-slate-600 mt-1">{opt.hint}</p>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+
+            {/* Step 2: Topic */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+                  Step 2 • Choose Your 5-Minute Topic
+                </span>
+                <span className="text-xs text-slate-500">Full classroom tools enabled</span>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {(['photosynthesis', 'coordinate_geometry'] as DemoTopicId[]).map((tid) => {
+                  const t = TOPIC_CONFIGS[tid]
+                  const active = selectedTopicId === tid
+                  const Icon = tid === 'photosynthesis' ? Leaf : Activity
+                  return (
+                    <button
+                      key={tid}
+                      type="button"
+                      onClick={() => setSelectedTopicId(tid)}
+                      className={`text-left p-5 rounded-2xl border-2 transition-all cursor-pointer flex flex-col justify-between gap-4 ${
+                        active
+                          ? 'border-[#1B3A2B] bg-emerald-50/60 shadow-sm'
+                          : 'border-slate-200 hover:border-slate-300 bg-white'
+                      }`}
+                    >
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">
+                            <Icon className="w-3.5 h-3.5 text-emerald-700" />
+                            <span>{t.boardLabel}</span>
+                          </span>
+                          {active && (
+                            <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#1B3A2B] text-white">
+                              Active Topic
+                            </span>
+                          )}
+                        </div>
+                        <h2 className="text-xl font-extrabold text-[#0F172A]">{t.shortTitle}</h2>
+                        <p className="text-sm text-slate-600 leading-relaxed">{t.summary}</p>
+                      </div>
+                      <ul className="space-y-1.5 text-xs text-slate-700 pt-2 border-t border-slate-200/70">
+                        {t.highlights.map((h) => (
+                          <li key={h} className="flex items-center gap-2">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0" />
+                            <span>{h}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+
+            {/* Active Tool Suite Preview */}
+            <div className="rounded-2xl bg-[#FAF8F4] border border-[#E5E3DB] p-4 sm:p-5">
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">
+                Live Tools You Can Test Inside the Classroom
+              </p>
+              <div className="flex flex-wrap gap-2 text-xs font-semibold text-slate-700">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200">
+                  <PenTool className="w-3.5 h-3.5 text-emerald-700" /> Handwriting Chalkboard
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200">
+                  <Activity className="w-3.5 h-3.5 text-blue-600" /> Interactive Graphs
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200">
+                  <ImageIcon className="w-3.5 h-3.5 text-emerald-600" /> Diagram Search
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200">
+                  <Play className="w-3.5 h-3.5 text-rose-600" /> Animated Video Modal
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200">
+                  <GitBranch className="w-3.5 h-3.5 text-amber-600" /> Branching Flowcharts
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200">
+                  <TableIcon className="w-3.5 h-3.5 text-purple-600" /> Structured Tables
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200">
+                  <Layers className="w-3.5 h-3.5 text-indigo-600" /> Topper Step Numericals
+                </span>
+              </div>
+            </div>
+
+            {/* Start CTA */}
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
+              <div className="text-xs text-slate-500">
+                Ready for <strong className="text-slate-800">{topic.shortTitle}</strong> in{' '}
+                <strong className="text-slate-800">{selectedLanguage}</strong> • Mic recommended (typing also supported).
+              </div>
+              <button
+                type="button"
+                disabled={phase === 'connecting'}
+                onClick={startDemo}
+                className="btn btn-primary lg w-full sm:w-auto justify-center"
+              >
+                {phase === 'connecting' ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Connecting Live Tutor…</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Start 5-Min Live Class</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  // ---------------------------------------------------------------------------
+  // 2. ENDED (After 5 minutes or manual end)
+  // ---------------------------------------------------------------------------
+  if (phase === 'ended') {
+    const otherTopic: DemoTopicId =
+      selectedTopicId === 'photosynthesis' ? 'coordinate_geometry' : 'photosynthesis'
+    return (
+      <div className="min-h-screen bg-[#FAF8F4] text-[#0F172A] pt-28 pb-20 px-4 sm:px-6 flex items-center justify-center">
+        <div className="max-w-2xl w-full rounded-3xl border border-[#E5E3DB] bg-white p-8 sm:p-10 shadow-sm text-center space-y-6">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold uppercase tracking-wider">
+            <Clock className="w-3.5 h-3.5" />
+            <span>5-Minute Live Demo Complete</span>
+          </div>
+          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0F172A]">
+            Loved the Live AI Chalkboard Class?
+          </h1>
+          <p className="text-slate-600 text-base leading-relaxed">
+            In the full Anaxly platform, your child gets unlimited 1-on-1 Socratic lessons across Maths &amp; Science (Classes 9–12), chapter-by-chapter NCERT/ICSE/IB coverage, saved board notes, and daily parent analytics.
+          </p>
+
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+            <button
+              type="button"
+              onClick={() => navigate('/crash-course')}
+              className="btn btn-primary lg w-full sm:w-auto justify-center"
+            >
+              <span>Explore 60-Day Crash Course</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('/join?plan=free')}
+              className="btn btn-ghost lg w-full sm:w-auto justify-center"
+            >
+              <span>Join Free Waitlist</span>
+            </button>
+          </div>
+
+          <div className="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-center gap-4 text-sm">
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedTopicId(otherTopic)
+                setPhase('lobby')
+              }}
+              className="inline-flex items-center gap-1.5 font-semibold text-emerald-700 hover:underline cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Try {TOPIC_CONFIGS[otherTopic].shortTitle} instead</span>
+            </button>
+            <span className="text-slate-300">|</span>
+            <button
+              type="button"
+              onClick={() => setPhase('lobby')}
+              className="font-medium text-slate-600 hover:text-slate-900 cursor-pointer"
+            >
+              Restart demo setup
+            </button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  // ---------------------------------------------------------------------------
+  // 3. ACTIVE LIVE CLASSROOM (Full-screen Workspace + Whiteboard + Tools)
+  // ---------------------------------------------------------------------------
+  return (
+    <div className="fixed inset-0 z-50 flex flex-col bg-[#FAF8F4] text-[#0F172A]">
+      {/* Top Classroom HUD Bar */}
+      <header className="h-14 shrink-0 px-3 sm:px-5 bg-white border-b border-[#E5E3DB] flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold uppercase tracking-wider shrink-0">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            Live Demo
+          </span>
+          <span className="font-bold text-sm sm:text-base truncate text-[#0F172A]">
+            {topic.shortTitle}
+          </span>
+          <span className="hidden md:inline-block text-xs px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 font-medium">
+            {selectedLanguage}
+          </span>
+        </div>
+
+        {/* Center / Right Controls */}
+        <div className="flex items-center gap-2 shrink-0">
+          <div
+            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold border ${
+              timeLeft <= 60
+                ? 'bg-amber-50 text-amber-800 border-amber-300'
+                : 'bg-slate-50 text-slate-800 border-slate-200'
+            }`}
+            title="5-Minute Demo Countdown"
+          >
+            <Clock className="w-3.5 h-3.5" />
+            <span>{formatTimer(timeLeft)}</span>
+          </div>
+
+          <button
+            type="button"
+            onClick={toggleMic}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer transition-colors ${
+              isMicMuted
+                ? 'bg-rose-50 border-rose-200 text-rose-700'
+                : 'bg-emerald-50 border-emerald-200 text-emerald-800'
+            }`}
+            title={isMicMuted ? 'Unmute microphone' : 'Mute microphone'}
+          >
+            {isMicMuted ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
+            <span className="hidden sm:inline">{isMicMuted ? 'Mic Muted' : 'Mic On'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleSpeaker}
+            className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+            title={isSpeakerMuted ? 'Unmute AI voice' : 'Mute AI voice'}
+          >
+            {isSpeakerMuted ? <VolumeX className="w-3.5 h-3.5 text-rose-600" /> : <Volume2 className="w-3.5 h-3.5 text-emerald-700" />}
+            <span className="hidden sm:inline">{isSpeakerMuted ? 'Muted' : 'Sound'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleEndDemo}
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer"
+          >
+            <X className="w-3.5 h-3.5" />
+            <span>End Demo</span>
+          </button>
+        </div>
+      </header>
+
+      {micWarning && (
+        <div className="px-4 py-1.5 bg-amber-50 border-b border-amber-200 text-[11px] text-amber-900 text-center">
+          {micWarning}
+        </div>
+      )}
+
+      {/* Main Whiteboard Workspace */}
+      <div className="flex-1 min-h-0 relative p-2 sm:p-3">
+        <WhiteboardWorkspace
+          ref={boardRef}
+          moduleTitle={topic.title}
+          classLevel="Class 10"
+          subject={topic.subject}
+          keyConcepts={topic.concepts}
+          activeConceptIndex={0}
+          latestTranscript={latestTranscript}
+          isTeacherSpeaking={isTeacherSpeaking}
+          isListening={!isMicMuted}
+          onSubmitStudentAnswer={(ans) => sendStudentMessage(ans)}
+          onVoiceStudentAnswer={(ans) => sendStudentMessage(ans)}
+          activeGraph={activeGraph}
+          onCloseGraph={() => setActiveGraph(null)}
+          onOpenGraphRequest={(payload) => setActiveGraph(payload)}
+          activeSceneType={activeSceneType}
+          activeSceneParams={activeSceneParams}
+          activeSceneTitle={activeSceneTitle}
+          onCloseScene={() => setActiveSceneType(null)}
+          generatingDiagramTitle={generatingDiagramTitle}
+          activeHighlight={activeHighlight}
+          captionsOn={true}
+        />
+      </div>
+
+      {/* Bottom Interactive Prompt & Quick-Tool Bar */}
+      <footer className="shrink-0 bg-white border-t border-[#E5E3DB] px-3 py-2.5 space-y-2">
+        {/* Live transcript snippet if available */}
+        {recentMessages.length > 0 && (
+          <div className="max-w-5xl mx-auto flex items-center gap-2 text-xs text-slate-600 truncate">
+            <span className="font-bold uppercase tracking-wider text-[10px] text-emerald-700 shrink-0">
+              {recentMessages[recentMessages.length - 1].sender === 'teacher' ? 'Sobi:' : 'You:'}
+            </span>
+            <span className="truncate">{recentMessages[recentMessages.length - 1].text}</span>
+          </div>
+        )}
+
+        {/* Quick Tool-Trigger Chips */}
+        <div className="max-w-6xl mx-auto flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
+          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider shrink-0 mr-1">
+            Ask Sobi:
+          </span>
+          {topic.quickPrompts.map((qp) => (
+            <button
+              key={qp.label}
+              type="button"
+              onClick={() => sendStudentMessage(qp.prompt, qp.label)}
+              className="shrink-0 px-3 py-1 rounded-full border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-300 text-xs font-semibold text-slate-700 transition-colors cursor-pointer"
+            >
+              {qp.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Typed Message Input */}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (!typedPrompt.trim()) return
+            sendStudentMessage(typedPrompt)
+            setTypedPrompt('')
+          }}
+          className="max-w-4xl mx-auto flex items-center gap-2"
+        >
+          <input
+            type="text"
+            value={typedPrompt}
+            onChange={(e) => setTypedPrompt(e.target.value)}
+            placeholder={`Ask Sobi a doubt, say "I didn't understand", or request a graph / flowchart / video (${selectedLanguage})…`}
+            className="flex-1 h-9 px-3.5 rounded-xl border border-slate-300 bg-[#FAF8F4] text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#1B3A2B]"
+          />
+          <button
+            type="submit"
+            disabled={!typedPrompt.trim()}
+            className="h-9 px-4 rounded-xl bg-[#1B3A2B] hover:bg-[#142c20] disabled:opacity-40 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <Send className="w-3.5 h-3.5" />
+            <span>Send</span>
+          </button>
+        </form>
+      </footer>
+    </div>
+  )
+}
