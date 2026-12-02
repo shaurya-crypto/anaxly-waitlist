@@ -199,7 +199,42 @@ async function searchOpenverseImages(query: string): Promise<Array<{ url: string
   }
 }
 
+const CURATED_DEMO_IMAGES: Array<{ keywords: RegExp; url: string; title: string }> = [
+  {
+    keywords: /\b(photosynthesis|chloroplast|chlorophyll|calvin|thylakoid|grana|stroma|leaf|plant|autotroph|stomata)\b/i,
+    url: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRsO_lFOYenEelvCOJSxszoSn2al0Wr6TyOgwG6i2xD4A&s=10',
+    title: 'Photosynthesis Overview & Light/Dark Reaction Diagram',
+  },
+  {
+    keywords: /\b(photosynthesis|chloroplast|chlorophyll|calvin|thylakoid|grana|stroma|leaf|plant|autotroph|stomata)\b/i,
+    url: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRI56UFemPejR5ofog21A_2-fZN90fOaMArJdqirPUKzA&s=10',
+    title: 'Chloroplast Structure & Photosynthesis Mechanism Diagram',
+  },
+  {
+    keywords: /\b(coordinate|cartesian|quadrant|abscissa|ordinate|distance formula|section formula|midpoint|graph|plane)\b/i,
+    url: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRi9lQMgLL3c31wsFUYNfCqxn69O7H5Csn4l_9snxQdkg&s=10',
+    title: 'Cartesian Coordinate Plane & Quadrants Diagram',
+  },
+]
+
 async function handleSearchImage(rawQuery: string, subject?: string) {
+  const curated = CURATED_DEMO_IMAGES.filter((item) => item.keywords.test(`${rawQuery} ${subject || ''}`))
+  if (curated.length > 0) {
+    return {
+      imageUrl: curated[0].url,
+      title: curated[0].title,
+      description: rawQuery,
+      source: 'curated',
+      images: curated.map((c) => ({
+        url: c.url,
+        title: c.title,
+        description: rawQuery,
+        source: 'curated',
+      })),
+      candidates: curated.map((c) => c.url),
+    }
+  }
+
   const concise = extractConciseKeywords(rawQuery, subject)
   const queryWords = concise.toLowerCase().split(/\s+/).filter((w) => w.length > 2)
 

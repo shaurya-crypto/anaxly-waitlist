@@ -38,10 +38,38 @@ import {
   stripSpeechControlArtifacts,
 } from '@/components/whiteboard/chalkboardTypography'
 import { isLegitimateGraphTopic, isValidGraphPayload } from '@/lib/graphGating'
-import { requestDemoSession } from '../lib/demoMediaApi'
+import { postDemoMedia, requestDemoSession } from '../lib/demoMediaApi'
 
 type DemoTopicId = 'photosynthesis' | 'coordinate_geometry'
 type DemoLanguage = 'Hinglish' | 'English' | 'Hindi'
+
+interface CuratedImageItem {
+  url: string
+  title: string
+  caption: string
+}
+
+const DEMO_TOPIC_IMAGES: Record<DemoTopicId, CuratedImageItem[]> = {
+  photosynthesis: [
+    {
+      url: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRsO_lFOYenEelvCOJSxszoSn2al0Wr6TyOgwG6i2xD4A&s=10',
+      title: 'Photosynthesis — Chloroplast & Solar Kitchen Process',
+      caption: 'Plants trap sunlight in chlorophyll, split H₂O, and convert CO₂ into glucose (C₆H₁₂O₆) + O₂.',
+    },
+    {
+      url: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRI56UFemPejR5ofog21A_2-fZN90fOaMArJdqirPUKzA&s=10',
+      title: 'Light Reaction (Grana) & Calvin Cycle (Stroma)',
+      caption: 'Detailed breakdown of Photosynthesis light-dependent and light-independent stages inside chloroplast.',
+    },
+  ],
+  coordinate_geometry: [
+    {
+      url: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRi9lQMgLL3c31wsFUYNfCqxn69O7H5Csn4l_9snxQdkg&s=10',
+      title: 'Cartesian Coordinate Plane, Axes & Quadrants',
+      caption: 'Every point (x, y) locates position using horizontal x (abscissa) and vertical y (ordinate).',
+    },
+  ],
+}
 
 interface TopicConfig {
   id: DemoTopicId
@@ -259,6 +287,7 @@ export default function LiveDemoClassroom() {
   const [selectedLanguage, setSelectedLanguage] = useState<DemoLanguage>('Hinglish')
   const [selectedTopicId, setSelectedTopicId] = useState<DemoTopicId>('photosynthesis')
   const [phase, setPhase] = useState<'lobby' | 'connecting' | 'active' | 'ended'>('lobby')
+  const [demoRunId, setDemoRunId] = useState<number>(1)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [micWarning, setMicWarning] = useState<string | null>(null)
   const [timeLeft, setTimeLeft] = useState<number>(DEMO_DURATION_SECONDS)
@@ -283,8 +312,91 @@ export default function LiveDemoClassroom() {
   const playerRef = useRef<AudioPlayer | null>(null)
   const pedManagerRef = useRef<PedagogicalStateManager>(new PedagogicalStateManager())
   const oneMinWarningSentRef = useRef<boolean>(false)
+  const starterBootstrappedRef = useRef<boolean>(false)
 
   const topic = TOPIC_CONFIGS[selectedTopicId]
+
+  const waitForBoardReady = useCallback(async (timeoutMs = 5000): Promise<GreenChalkboardRef | null> => {
+    const startedAt = Date.now()
+    while (Date.now() - startedAt < timeoutMs) {
+      const api = boardRef.current
+      if (api && (api.isReady ? api.isReady() : true)) {
+        return api
+      }
+      await new Promise((r) => setTimeout(r, 60))
+    }
+    return boardRef.current
+  }, [])
+
+  // Preload heavy Excalidraw module while user is still in the lobby
+  useEffect(() => {
+    void import('@excalidraw/excalidraw')
+  }, [])
+
+  // Allocate fresh board storage instance when starting a new demo run
+  useEffect(() => {
+    if (phase === 'connecting') {
+      setDemoRunId((prev) => prev + 1)
+    }
+    if (phase !== 'active') {
+      starterBootstrappedRef.current = false
+    }
+  }, [phase])
+
+  // Populate starter title, curated visual diagram, and starter graph immediately when class starts
+  useEffect(() => {
+    if (phase !== 'active' || starterBootstrappedRef.current) return
+    starterBootstrappedRef.current = true
+    let cancelled = false
+
+    ;(async () => {
+      const boardApi = await waitForBoardReady(5500)
+      if (cancelled || !boardApi) return
+
+      try {
+        await boardApi.drawTitle?.(topic.title)
+      } catch {
+        // Ignore starter title race
+      }
+
+      if (selectedTopicId === 'coordinate_geometry') {
+        setActiveGraph((prev) =>
+          prev || {
+            title: 'Cartesian Plane & Distance Right Triangle',
+            callout: 'Distance d = √((4 − 1)² + (6 − 2)²) = √(9 + 16) = 5 units',
+            points: [
+              { x: 1, y: 2, label: 'A(1, 2)' },
+              { x: 4, y: 6, label: 'B(4, 6)' },
+              { x: 4, y: 2, label: 'C(4, 2)' },
+            ],
+            segments: [
+              { x1: 1, y1: 2, x2: 4, y2: 2, label: 'Δx = 3', color: '#dc2626' },
+              { x1: 4, y1: 2, x2: 4, y2: 6, label: 'Δy = 4', color: '#16a34a' },
+              { x1: 1, y1: 2, x2: 4, y2: 6, label: 'd = 5', color: '#d97706' },
+            ],
+          },
+        )
+      }
+
+      const starterImg = DEMO_TOPIC_IMAGES[selectedTopicId]?.[0]
+      if (!starterImg || cancelled) return
+      try {
+        const pData = await postDemoMedia<{ success?: boolean; dataURL?: string }>('proxy', {
+          url: starterImg.url,
+          dataUrl: true,
+        })
+        if (!cancelled && pData?.success && pData?.dataURL) {
+          await boardApi.drawImage?.(pData.dataURL, starterImg.title, starterImg.caption)
+        }
+      } catch (err) {
+        console.warn('[LiveDemo] Starter image draw failed:', err)
+      }
+    })()
+
+    return () => {
+      cancelled = true
+    }
+  }, [phase, selectedTopicId, topic.title, waitForBoardReady])
 
   const cleanupSession = useCallback(async () => {
     try {
@@ -346,7 +458,7 @@ export default function LiveDemoClassroom() {
   }, [phase, timeLeft])
 
   const handleChalkboardToolCall = useCallback(
-    (action: string, content: any, color?: string) => {
+    async (action: string, content: any, color?: string) => {
       const normalized = (action || '').toLowerCase().trim()
 
       // Unwrap write_chalkboard payloads that carry nested action/content
@@ -377,7 +489,7 @@ export default function LiveDemoClassroom() {
         window.setTimeout(() => setGeneratingDiagramTitle(null), 1800)
       }
 
-      const api = boardRef.current
+      const api = (boardRef.current?.isReady?.() ? boardRef.current : await waitForBoardReady(5000)) || boardRef.current
       if (!api) return { status: 'queued' }
 
       if (effectiveAction === 'draw_title' || effectiveAction === 'title') {
@@ -981,6 +1093,7 @@ export default function LiveDemoClassroom() {
       <div className="flex-1 min-h-0 relative p-2 sm:p-3">
         <WhiteboardWorkspace
           ref={boardRef}
+          moduleId={`demo_${selectedTopicId}_${demoRunId}`}
           moduleTitle={topic.title}
           classLevel="Class 10"
           subject={topic.subject}

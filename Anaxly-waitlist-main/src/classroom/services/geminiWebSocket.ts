@@ -878,9 +878,10 @@ export class GeminiLiveClient {
                   }
                   if (drawRes && typeof drawRes === "object" && drawRes.status === "skipped") {
                     skippedReason = drawRes.reason || "Image already displayed on chalkboard.";
-                    break;
+                    continue;
                   }
                   displayed = true;
+                  skippedReason = null;
                   break;
               }
             } catch {

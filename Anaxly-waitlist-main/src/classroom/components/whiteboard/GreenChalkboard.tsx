@@ -148,6 +148,7 @@ export interface GreenChalkboardRef {
   getNextY?: () => number
   getCurrentPageIndex?: () => number
   restoreBoardState?: (pages: WhiteboardPage[], files?: Record<string, any>) => void
+  isReady?: () => boolean
 }
 
 interface WhiteboardPage {
@@ -392,6 +393,7 @@ export const GreenChalkboard = forwardRef<GreenChalkboardRef, GreenChalkboardPro
   ) => {
     const [excalidrawAPI, setExcalidrawAPI] = useState<any>(null)
     const excalidrawAPIRef = useRef<any>(null)
+    const boardInitializedRef = useRef<boolean>(false)
 
     // Stable API assignment callback: prevents infinite render loops by setting state strictly once
     const handleExcalidrawAPI = useCallback((api: any) => {
@@ -657,9 +659,10 @@ export const GreenChalkboard = forwardRef<GreenChalkboardRef, GreenChalkboardPro
     }
 
     const ensureBoardYVisible = (targetBottomY: number) => {
-      if (!excalidrawAPI || typeof targetBottomY !== 'number' || !containerRef.current) return
+      const api = excalidrawAPIRef.current || excalidrawAPI
+      if (!api || typeof targetBottomY !== 'number' || !containerRef.current) return
       try {
-        const appState = excalidrawAPI.getAppState?.()
+        const appState = api.getAppState?.()
         const zoom = appState?.zoom?.value || boardZoomRef.current || 0.7
         const currentScrollY = typeof appState?.scrollY === 'number' ? appState.scrollY : 0
         const viewportHeight = containerRef.current.clientHeight || 540
@@ -667,7 +670,7 @@ export const GreenChalkboard = forwardRef<GreenChalkboardRef, GreenChalkboardPro
         if (targetBottomY > visibleBottomCanvasY) {
           const desiredScrollY = Math.min(0, Math.round(viewportHeight / zoom - targetBottomY - 96))
           if (desiredScrollY < currentScrollY) {
-            excalidrawAPI.updateScene({ appState: { scrollY: desiredScrollY } })
+            api.updateScene({ appState: { scrollY: desiredScrollY } })
           }
         }
       } catch {}
@@ -743,6 +746,13 @@ export const GreenChalkboard = forwardRef<GreenChalkboardRef, GreenChalkboardPro
         operationQueueRef.current = operationQueueRef.current
           .then(async () => {
             try {
+              const waitStart = Date.now()
+              while (
+                (!excalidrawAPIRef.current || !boardInitializedRef.current) &&
+                Date.now() - waitStart < 4500
+              ) {
+                await new Promise((r) => setTimeout(r, 40))
+              }
               const res = await op()
               resolve(res)
             } catch (err) {
@@ -761,7 +771,8 @@ export const GreenChalkboard = forwardRef<GreenChalkboardRef, GreenChalkboardPro
       if (boardElementsRef.current && boardElementsRef.current.length > 0) {
         return boardElementsRef.current
       }
-      return (excalidrawAPI?.getSceneElements() || []) as any[]
+      const api = excalidrawAPIRef.current || excalidrawAPI
+      return (api?.getSceneElements() || []) as any[]
     }
 
     // Normalize text for duplicate detection while preserving math operators (+, -, =, √, scripts)
@@ -900,7 +911,8 @@ export const GreenChalkboard = forwardRef<GreenChalkboardRef, GreenChalkboardPro
         pagesRef.current[pageIdx].roughY = roughYRef.current
       }
       setPages([...pagesRef.current])
-      excalidrawAPI?.updateScene({ elements })
+      const api = excalidrawAPIRef.current || excalidrawAPI
+      api?.updateScene({ elements })
       if (typeof nextY === 'number') {
         ensureBoardYVisible(nextY)
       }
@@ -1610,6 +1622,7 @@ export const GreenChalkboard = forwardRef<GreenChalkboardRef, GreenChalkboardPro
       if (prevModuleIdRef.current !== moduleId) {
         prevModuleIdRef.current = moduleId
         isInitializedRef.current = false
+        boardInitializedRef.current = false
       }
 
       if (isInitializedRef.current) return
@@ -1787,6 +1800,7 @@ export const GreenChalkboard = forwardRef<GreenChalkboardRef, GreenChalkboardPro
               },
             })
             persistScene(targetPage.elements || [])
+            boardInitializedRef.current = true
             return
           }
 
@@ -1827,6 +1841,7 @@ export const GreenChalkboard = forwardRef<GreenChalkboardRef, GreenChalkboardPro
             },
           })
           persistScene(chosenPage.elements)
+          boardInitializedRef.current = true
         } catch (e) {
           console.error('Failed to initialize whiteboard:', e)
         }
@@ -1894,7 +1909,8 @@ export const GreenChalkboard = forwardRef<GreenChalkboardRef, GreenChalkboardPro
 
     // Draw Section Title with Botanical Accent Underline (rendered once per page)
     const drawTitle = async (title: any, color?: string) => {
-      if (!excalidrawAPI) return
+      const api = excalidrawAPIRef.current || excalidrawAPI
+      if (!api) return
       const raw = typeof title === 'string' ? title : (title?.content || title?.text || title?.title || (title ? JSON.stringify(title) : ''))
       if (!raw?.trim()) return
       const rawClean = raw
@@ -2144,7 +2160,8 @@ export const GreenChalkboard = forwardRef<GreenChalkboardRef, GreenChalkboardPro
 
     // Draw Highlight Box / Governed Law / Formula in Coral Accent
     const drawHighlightBox = async (text: any, color?: string): Promise<{ status: string }> => {
-      if (!excalidrawAPI) return { status: 'ignored_empty' }
+      const api = excalidrawAPIRef.current || excalidrawAPI
+      if (!api) return { status: 'ignored_empty' }
       const raw = typeof text === 'string' ? text : (text?.content || text?.text || text?.box || (text ? JSON.stringify(text) : ''))
       if (!raw?.trim()) return { status: 'ignored_empty' }
       const clean = cleanChalkboardTypography(raw.trim())
@@ -2461,7 +2478,8 @@ export const GreenChalkboard = forwardRef<GreenChalkboardRef, GreenChalkboardPro
       marks?: string,
       color?: string
     ): Promise<{ status: string }> => {
-      if (!excalidrawAPI || !question?.trim()) return { status: 'ignored_empty' }
+      const api = excalidrawAPIRef.current || excalidrawAPI
+      if (!api || !question?.trim()) return { status: 'ignored_empty' }
       if (shouldSkipDuplicate('draw_exam_question', question, 15000, '__any_scope__')) return { status: 'skipped_duplicate' }
       advanceProblemScope()
 
@@ -3545,7 +3563,8 @@ export const GreenChalkboard = forwardRef<GreenChalkboardRef, GreenChalkboardPro
 
     // Universal Topic-Adaptive Flowchart on Board (Multi-Level Trees, Branching Decisions, Multi-Row Wrapping & Cycles)
     const drawFlowchart = async (flowText: string, color?: string) => {
-      if (!excalidrawAPI || !flowText?.trim()) return
+      const api = excalidrawAPIRef.current || excalidrawAPI
+      if (!api || !flowText?.trim()) return
       if (shouldSkipDuplicate('draw_flowchart', flowText)) return
       const rawText = flowText.trim()
       const isCycle = rawText.toLowerCase().startsWith('cycle:') || rawText.toLowerCase().includes('[cycle]')
@@ -3845,7 +3864,8 @@ export const GreenChalkboard = forwardRef<GreenChalkboardRef, GreenChalkboardPro
 
     // Universal Responsive & Auto-Wrapping Whiteboard Table Renderer
     const drawTable = async (tableStr: string) => {
-      if (!excalidrawAPI || !tableStr?.trim()) return
+      const api = excalidrawAPIRef.current || excalidrawAPI
+      if (!api || !tableStr?.trim()) return
       if (shouldSkipDuplicate('draw_table', tableStr)) return
       try {
         const { convertToExcalidrawElements } = await getExcalidrawModule()
@@ -4631,7 +4651,8 @@ export const GreenChalkboard = forwardRef<GreenChalkboardRef, GreenChalkboardPro
       questionNumber?: string
       rough?: string
     }): Promise<{ status: string; missingSteps?: string }> => {
-      if (!excalidrawAPI) return { status: 'ignored_empty' }
+      const api = excalidrawAPIRef.current || excalidrawAPI
+      if (!api) return { status: 'ignored_empty' }
 
       // Flexible 2-to-6 step validation: require a real final answer (never empty or placeholder 'Solved')
       // and at least 2 substantive reasoning/setup sections (or >= 2 meaningful lines) so 3-step proofs,
@@ -5120,7 +5141,8 @@ export const GreenChalkboard = forwardRef<GreenChalkboardRef, GreenChalkboardPro
 
     // Draw Dynamic Vector SVG Diagram Card directly on Whiteboard
     const drawSvgDiagram = async (title: string, svgMarkup: string, caption = '', forceUpdate = false) => {
-      if (!excalidrawAPI || (!title?.trim() && !svgMarkup?.trim())) return
+      const api = excalidrawAPIRef.current || excalidrawAPI
+      if (!api || (!title?.trim() && !svgMarkup?.trim())) return
       const currentEls = getCurrentElements()
       const hasAnySkeleton = currentEls.some((el: any) => el.customData?.isDiagramSkeleton)
       if (hasAnySkeleton) {
@@ -5219,10 +5241,11 @@ export const GreenChalkboard = forwardRef<GreenChalkboardRef, GreenChalkboardPro
           created: Date.now(),
         }
 
-        if (excalidrawAPI?.addFiles) {
+        const svgApi = excalidrawAPIRef.current || excalidrawAPI
+        if (svgApi?.addFiles) {
           try {
             if (isValidBase64DataUrl(fileObj.dataURL)) {
-              excalidrawAPI.addFiles([fileObj])
+              svgApi.addFiles([fileObj])
             }
           } catch (svgErr) {
             console.warn('[drawSvgDiagram] excalidrawAPI.addFiles warning:', svgErr)
@@ -5377,13 +5400,16 @@ export const GreenChalkboard = forwardRef<GreenChalkboardRef, GreenChalkboardPro
     }
 
     // Draw Educational Image Card directly on Whiteboard
-    const drawImage = async (urlOrDataUrl: string, title = 'Educational Image', caption = '') => {
-      if (!excalidrawAPI || !urlOrDataUrl?.trim()) return
+    const drawImage = async (urlOrDataUrl: string, title = 'Educational Image', caption = ''): Promise<{ status: string; reason?: string }> => {
+      const api = excalidrawAPIRef.current || excalidrawAPI
+      if (!api || !urlOrDataUrl?.trim()) return { status: 'ignored_empty' }
       const cleanUrl = urlOrDataUrl.trim()
       const resolvedTitle = (title || '').trim() || 'Educational Image'
       const resolvedCaption = (caption || '').trim()
 
-      if (shouldSkipDuplicate('draw_image', `${resolvedTitle}:${cleanUrl}`)) return
+      if (shouldSkipDuplicate('draw_image', `${resolvedTitle}:${cleanUrl}`)) {
+        return { status: 'skipped', reason: 'Image already displayed on chalkboard.' }
+      }
 
       await checkAutoPageOverflow(440)
       try {
@@ -5598,10 +5624,11 @@ export const GreenChalkboard = forwardRef<GreenChalkboardRef, GreenChalkboardPro
           created: Date.now(),
         }
 
-        if (excalidrawAPI?.addFiles) {
+        const imgApi = excalidrawAPIRef.current || excalidrawAPI
+        if (imgApi?.addFiles) {
           try {
             if (isValidBase64DataUrl(fileObj.dataURL)) {
-              excalidrawAPI.addFiles([fileObj])
+              imgApi.addFiles([fileObj])
             } else {
               console.warn('[drawImage] Skipping addFiles: invalid base64 dataURL avoided')
             }
@@ -5668,14 +5695,17 @@ export const GreenChalkboard = forwardRef<GreenChalkboardRef, GreenChalkboardPro
           : Math.max(nextYRef.current, placement.y + placement.height + 24)
         updateCurrentPageElements(merged, nextYTarget)
         onNoteRecorded?.(`[Image]: ${resolvedTitle}${resolvedCaption ? ` - ${resolvedCaption}` : ''}`)
+        return { status: 'ok' }
       } catch (err) {
         console.error('drawImage error:', err)
+        return { status: 'error' }
       }
     }
 
     // Draw Video Demonstration Card directly on Whiteboard
     const drawVideoCard = async (title: string, description = '', url = '', mimeType = 'video/mp4') => {
-      if (!excalidrawAPI || !title?.trim()) return
+      const api = excalidrawAPIRef.current || excalidrawAPI
+      if (!api || !title?.trim()) return
 
       // Dynamic video lookup if no URL provided
       let resolvedUrl = (url || '').trim()
@@ -5698,11 +5728,12 @@ export const GreenChalkboard = forwardRef<GreenChalkboardRef, GreenChalkboardPro
       // Real first frame for the thumbnail (falls back to the dark play tile)
       let frameFileId: any = null
       const frameDataUrl = resolvedUrl ? sanitizeBase64DataUrl((await captureVideoFirstFrame(resolvedUrl)) || '') : null
-      if (frameDataUrl && excalidrawAPI?.addFiles) {
+      const vidApi = excalidrawAPIRef.current || excalidrawAPI
+      if (frameDataUrl && vidApi?.addFiles) {
         try {
           frameFileId = `vidframe_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`
           const fileObj: any = { id: frameFileId, dataURL: frameDataUrl, mimeType: 'image/jpeg', created: Date.now() }
-          excalidrawAPI.addFiles([fileObj])
+          vidApi.addFiles([fileObj])
           if (storageKey) {
             try {
               const rawFiles = localStorage.getItem(`${storageKey}_files`)
@@ -6432,7 +6463,8 @@ export const GreenChalkboard = forwardRef<GreenChalkboardRef, GreenChalkboardPro
     const restoreBoardState = (savedPages: WhiteboardPage[], files?: Record<string, any>) => {
       if (!savedPages || !Array.isArray(savedPages) || savedPages.length === 0) return
       try {
-        if (files && excalidrawAPI?.addFiles) {
+        const api = excalidrawAPIRef.current || excalidrawAPI
+        if (files && api?.addFiles) {
           const filesArr: any[] = []
           for (const f of Object.values(files) as any[]) {
             if (!f || !f.id) continue
@@ -6450,7 +6482,7 @@ export const GreenChalkboard = forwardRef<GreenChalkboardRef, GreenChalkboardPro
           }
           if (filesArr.length > 0) {
             try {
-              excalidrawAPI.addFiles(filesArr)
+              api.addFiles(filesArr)
             } catch (fileErr) {
               console.warn('[restoreBoardState] excalidrawAPI.addFiles warning:', fileErr)
             }
@@ -6469,8 +6501,8 @@ export const GreenChalkboard = forwardRef<GreenChalkboardRef, GreenChalkboardPro
         roughYRef.current = targetPage.roughY || 140
         reconstructPendingQuestionFromElements(targetPage.elements || [], targetPageIdx)
 
-        if (excalidrawAPI) {
-          excalidrawAPI.updateScene({
+        if (api) {
+          api.updateScene({
             elements: targetPage.elements || [],
             appState: {
               viewBackgroundColor: 'transparent',
@@ -6550,6 +6582,7 @@ export const GreenChalkboard = forwardRef<GreenChalkboardRef, GreenChalkboardPro
       getCurrentPageIndex: () => currentPageIndexRef.current,
       restoreBoardState,
       stopWritingQueue,
+      isReady: () => Boolean(excalidrawAPIRef.current && boardInitializedRef.current),
     }))
 
     return (
