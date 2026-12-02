@@ -38,16 +38,48 @@ export async function postDemoMedia<T = Record<string, unknown>>(
 
 export async function requestDemoSession(topic: 'photosynthesis' | 'coordinate_geometry', language: 'Hinglish' | 'English' | 'Hindi') {
   const base = SUPABASE_URL.replace(/\/+$/, '')
-  const res = await fetch(`${base}/functions/v1/demo-session`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      ...authHeaders(),
-    },
-    body: JSON.stringify({ topic, language }),
-  })
-  const data = await res.json()
-  if (!res.ok || !data?.ok) {
+  let res: Response | null = null
+  let data: Record<string, any> | null = null
+
+  try {
+    res = await fetch(`${base}/functions/v1/demo-session`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...authHeaders(),
+      },
+      body: JSON.stringify({ topic, language }),
+    })
+    data = (await res.json().catch(() => null)) as Record<string, any> | null
+  } catch {
+    res = null
+  }
+
+  // During local `npm run dev`, transparently fall back to the Vite Node middleware
+  // if the Supabase Edge Function is missing GEMINI_API_KEY or unreachable.
+  if (import.meta.env.DEV && (!res || !res.ok || !data?.ok)) {
+    const devRes = await fetch('/__local-demo/session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ topic, language }),
+    })
+    const devData = (await devRes.json().catch(() => null)) as Record<string, any> | null
+    if (devRes.ok && devData?.ok) {
+      return devData as {
+        ok: true
+        token: string
+        model: string
+        topic: string
+        language: string
+        voiceName: string
+        languageCode: string
+        expiresInSeconds: number
+      }
+    }
+    throw new Error(devData?.message || data?.message || 'Unable to start demo session.')
+  }
+
+  if (!res || !res.ok || !data?.ok) {
     throw new Error(data?.message || 'Unable to start demo session.')
   }
   return data as {

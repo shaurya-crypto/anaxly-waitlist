@@ -23,6 +23,7 @@ const UNSAFE_PATTERNS = [
 const STOCK_WATERMARK_DOMAINS = [
   'shutterstock.com', 'gettyimages.com', 'istockphoto.com', 'alamy.com',
   'depositphotos.com', '123rf.com', 'dreamstime.com', 'vecteezy.com', 'freepik.com',
+  'pixnio.com', 'pixabay.com', 'unsplash.com', 'pexels.com',
 ]
 
 const BLOCKED_POLITICAL_WORDS = [
@@ -95,12 +96,13 @@ async function searchBingImages(query: string): Promise<Array<{ url: string; tit
     if (!res.ok) return []
     const html = await res.text()
     const results: Array<{ url: string; title: string; source: string }> = []
-    const murlRegex = /murl&quot;:&quot;(https?:\/\/[^&]+?)&quot;/g
+    const itemRegex = /murl&quot;:&quot;(https?:\/\/[^&]+?)&quot;[^}]*?(?:t&quot;:&quot;([^&]*?)&quot;)?/g
     let match: RegExpExecArray | null
-    while ((match = murlRegex.exec(html)) !== null && results.length < 10) {
+    while ((match = itemRegex.exec(html)) !== null && results.length < 10) {
       const url = match[1].replace(/\\u002f/g, '/')
-      if (isSafeImageUrl(url)) {
-        results.push({ url, title: query, source: 'bing' })
+      const itemTitle = (match[2] || '').replace(/\\u002f/g, '/')
+      if (isSafeImageUrl(url, itemTitle)) {
+        results.push({ url, title: itemTitle, source: 'bing' })
       }
     }
     return results
@@ -170,11 +172,24 @@ async function handleSearchImage(rawQuery: string, subject?: string) {
     searchWikimediaImages(concise),
   ])
 
+  let pool = [...bing, ...wiki, ...commons]
+  if (pool.filter((c) => c.source !== 'bing' || queryWords.some((w) => `${c.url} ${c.title}`.toLowerCase().includes(w))).length === 0 && queryWords.length > 1) {
+    const [wikiFallback, commonsFallback] = await Promise.all([
+      searchWikipediaImages(queryWords[0]),
+      searchWikimediaImages(queryWords[0]),
+    ])
+    pool = [...pool, ...wikiFallback, ...commonsFallback]
+  }
+
   const seen = new Set<string>()
-  const merged = [...bing, ...wiki, ...commons]
+  const merged = pool
     .filter((c) => {
       if (seen.has(c.url)) return false
       seen.add(c.url)
+      if (c.source === 'bing' && queryWords.length > 0) {
+        const hay = `${c.url} ${c.title}`.toLowerCase()
+        if (!queryWords.some((w) => hay.includes(w))) return false
+      }
       return true
     })
     .map((c) => ({ ...c, score: scoreImageCandidate(c.url, c.title, queryWords, c.source) }))
