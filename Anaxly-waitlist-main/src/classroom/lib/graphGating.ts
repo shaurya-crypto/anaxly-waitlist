@@ -130,8 +130,9 @@ export interface GraphPayload {
   lineSeries?: Array<GraphLineSeriesItem | [number, number][] | string | any> | string
   shadedRegions?: Array<GraphShadedRegionItem | string | any> | string
   slope?: boolean
-  domain?: [number, number]
-  range?: [number, number]
+  // Live Gemini tool calls may provide these as strings (for example "[-5, 5]").
+  domain?: [number, number] | string
+  range?: [number, number] | string
   title?: string
   callout?: string
 }
