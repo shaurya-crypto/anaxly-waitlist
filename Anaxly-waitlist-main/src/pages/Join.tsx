@@ -84,7 +84,7 @@ export default function Join() {
     const codeToCheck = appliedCode?.code || (!appliedCode && codeInput === initialPrefillRef ? initialPrefillRef : '')
     if (!codeToCheck) return
     let cancelled = false
-    validateCheckoutCode(email.trim().toLowerCase(), plan, cycle, codeToCheck)
+    validateCheckoutCode(email.trim().toLowerCase(), plan, cycle, codeToCheck, verificationToken)
       .then((res) => {
         if (cancelled) return
         if (res.ok && res.code) {
@@ -169,7 +169,7 @@ export default function Join() {
     setCodeBusy(true)
     setCodeError(null)
     try {
-      const res = await validateCheckoutCode(email.trim().toLowerCase(), plan, cycle, trimmed)
+      const res = await validateCheckoutCode(email.trim().toLowerCase(), plan, cycle, trimmed, verificationToken)
       if (res.ok && res.code) {
         setAppliedCode(res)
         setCodeInput(res.code)

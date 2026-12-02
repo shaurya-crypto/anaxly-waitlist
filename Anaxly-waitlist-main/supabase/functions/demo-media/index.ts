@@ -1,18 +1,20 @@
 // Supabase Edge Function: educational image search, video search, SSRF-safe media proxy, and fallback SVG generator.
 // Replicates the main app /api/diagram/{search-image,search-video,proxy,generate} routes without exposing keys.
 
-const CORS_HEADERS: Record<string, string> = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-}
+import { json, withCors } from '../_shared/cors.ts'
+import { clientIp, withinRateLimit } from '../_shared/rateLimit.ts'
 
-function json(data: unknown, status = 200): Response {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
-  })
+// Per-IP hourly caps per action, plus a global cap on the Gemini-backed action.
+const ACTION_LIMITS: Record<string, number> = {
+  'search-image': 120,
+  'search-video': 60,
+  proxy: 300,
+  'generate-svg': 20,
 }
+const GENERATE_SVG_GLOBAL_PER_HOUR = 500
+
+const PROXY_MAX_BYTES = 8 * 1024 * 1024
+const PROXY_MAX_REDIRECTS = 3
 
 const UNSAFE_PATTERNS = [
   'porn', 'nsfw', 'nude', 'naked', 'xxx', 'hentai', 'erotic', 'lingerie', 'bikini',
@@ -396,49 +398,140 @@ async function handleSearchVideo(rawQuery: string, subject?: string) {
   }
 }
 
-function isBlockedHost(hostname: string): boolean {
-  const h = hostname.toLowerCase()
-  if (
-    h === 'localhost' || h === '127.0.0.1' || h === '::1' || h === '0.0.0.0' ||
-    h.endsWith('.local') || h.endsWith('.internal') || h === 'metadata.google.internal'
-  ) {
+function ipv4ToInt(ip: string): number | null {
+  const parts = ip.split('.')
+  if (parts.length !== 4) return null
+  let n = 0
+  for (const p of parts) {
+    if (!/^\d{1,3}$/.test(p)) return null
+    const v = Number(p)
+    if (v > 255) return null
+    n = n * 256 + v
+  }
+  return n
+}
+
+function isPrivateIpv4(ip: string): boolean {
+  const n = ipv4ToInt(ip)
+  if (n === null) return true
+  const inRange = (base: string, bits: number) => {
+    const b = ipv4ToInt(base)!
+    const size = 2 ** (32 - bits)
+    return n >= b && n < b + size
+  }
+  return (
+    inRange('0.0.0.0', 8) || inRange('10.0.0.0', 8) || inRange('100.64.0.0', 10) ||
+    inRange('127.0.0.0', 8) || inRange('169.254.0.0', 16) || inRange('172.16.0.0', 12) ||
+    inRange('192.0.0.0', 24) || inRange('192.0.2.0', 24) || inRange('192.168.0.0', 16) ||
+    inRange('198.18.0.0', 15) || inRange('198.51.100.0', 24) || inRange('203.0.113.0', 24) ||
+    inRange('224.0.0.0', 4) || inRange('240.0.0.0', 4)
+  )
+}
+
+function isPrivateIpv6(ip: string): boolean {
+  const h = ip.toLowerCase().replace(/^\[|\]$/g, '')
+  if (h === '::' || h === '::1') return true
+  const mapped = h.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/)
+  if (mapped) return isPrivateIpv4(mapped[1])
+  if (h.startsWith('::ffff:')) return true // hex-form mapped IPv4: refuse rather than decode
+  return /^(fc|fd|fe8|fe9|fea|feb|ff|64:ff9b:|2001:db8:|100::)/.test(h)
+}
+
+/** Rejects hostnames that are, or resolve to, loopback / private / link-local / reserved addresses. */
+async function isBlockedDestination(hostname: string): Promise<boolean> {
+  const h = hostname.toLowerCase().replace(/\.$/, '')
+  if (!h || h === 'localhost' || h.endsWith('.localhost') || h.endsWith('.local') || h.endsWith('.internal')) return true
+
+  if (h.startsWith('[') || h.includes(':')) return isPrivateIpv6(h)
+  // Dotted-quad IPv4 (URL parsing already normalises decimal/hex/octal forms to this).
+  if (/^\d+\.\d+\.\d+\.\d+$/.test(h)) return isPrivateIpv4(h)
+
+  try {
+    const [v4, v6] = await Promise.all([
+      Deno.resolveDns(h, 'A').catch(() => [] as string[]),
+      Deno.resolveDns(h, 'AAAA').catch(() => [] as string[]),
+    ])
+    if (v4.length === 0 && v6.length === 0) return true
+    return v4.some(isPrivateIpv4) || v6.some(isPrivateIpv6)
+  } catch {
     return true
   }
-  if (/^10\./.test(h) || /^192\.168\./.test(h) || /^169\.254\./.test(h)) return true
-  if (/^172\.(1[6-9]|2\d|3[01])\./.test(h)) return true
-  return false
 }
 
 async function handleProxy(targetUrl: string, asDataUrl: boolean): Promise<Response> {
-  let parsed: URL
+  let current: URL
   try {
-    parsed = new URL(targetUrl)
+    current = new URL(targetUrl)
   } catch {
     return json({ error: 'Invalid URL' }, 400)
   }
-  if ((parsed.protocol !== 'http:' && parsed.protocol !== 'https:') || isBlockedHost(parsed.hostname)) {
-    return json({ error: 'URL not allowed' }, 403)
-  }
 
   try {
-    const upstream = await fetch(targetUrl, {
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
-        Accept: 'image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8',
-        Referer: `${parsed.origin}/`,
-      },
-      signal: AbortSignal.timeout(10000),
-    })
+    let upstream: Response | null = null
+    // Follow redirects manually so every hop is re-validated.
+    for (let hop = 0; hop <= PROXY_MAX_REDIRECTS; hop++) {
+      if ((current.protocol !== 'http:' && current.protocol !== 'https:') || current.username || current.password
+        || await isBlockedDestination(current.hostname)) {
+        return json({ error: 'URL not allowed' }, 403)
+      }
+      const res = await fetch(current.toString(), {
+        redirect: 'manual',
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+          Accept: 'image/avif,image/webp,image/apng,image/svg+xml,image/*;q=0.8',
+          Referer: `${current.origin}/`,
+        },
+        signal: AbortSignal.timeout(10000),
+      })
+      if (res.status >= 300 && res.status < 400) {
+        const loc = res.headers.get('location')
+        await res.body?.cancel()
+        if (!loc) return json({ error: 'Bad redirect' }, 502)
+        current = new URL(loc, current)
+        continue
+      }
+      upstream = res
+      break
+    }
+    if (!upstream) return json({ error: 'Too many redirects' }, 502)
 
     if (!upstream.ok) {
+      await upstream.body?.cancel()
       return json({ error: `Upstream returned ${upstream.status}` }, 502)
     }
 
-    const contentType = upstream.headers.get('content-type') || 'image/png'
-    const buf = await upstream.arrayBuffer()
-    if (buf.byteLength > 8 * 1024 * 1024) {
+    // Only images may pass through. SVG is allowed but served under a CSP sandbox (see below).
+    const contentType = (upstream.headers.get('content-type') || '').split(';')[0].trim().toLowerCase()
+    if (!/^image\/(png|jpe?g|gif|webp|avif|bmp|svg\+xml)$/.test(contentType)) {
+      await upstream.body?.cancel()
+      return json({ error: 'Unsupported media type' }, 415)
+    }
+
+    const declared = Number(upstream.headers.get('content-length') || 0)
+    if (declared > PROXY_MAX_BYTES) {
+      await upstream.body?.cancel()
       return json({ error: 'Media too large' }, 413)
     }
+    const chunks: Uint8Array[] = []
+    let total = 0
+    const reader = upstream.body!.getReader()
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      total += value.byteLength
+      if (total > PROXY_MAX_BYTES) {
+        await reader.cancel()
+        return json({ error: 'Media too large' }, 413)
+      }
+      chunks.push(value)
+    }
+    const bytesAll = new Uint8Array(total)
+    let offset = 0
+    for (const c of chunks) {
+      bytesAll.set(c, offset)
+      offset += c.byteLength
+    }
+    const buf = bytesAll.buffer
 
     if (asDataUrl) {
       const bytes = new Uint8Array(buf)
@@ -455,9 +548,11 @@ async function handleProxy(targetUrl: string, asDataUrl: boolean): Promise<Respo
     return new Response(buf, {
       status: 200,
       headers: {
-        ...CORS_HEADERS,
         'Content-Type': contentType,
         'Cache-Control': 'public, max-age=3600',
+        // Neutralise script in proxied SVGs if the URL is opened directly.
+        'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+        'X-Content-Type-Options': 'nosniff',
       },
     })
   } catch (err) {
@@ -496,24 +591,48 @@ async function handleGenerateSvg(prompt: string, title?: string) {
     const data = await res.json()
     const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || ''
     const svgMatch = raw.match(/<svg[\s\S]*<\/svg>/i)
-    return { svg: svgMatch ? svgMatch[0] : '' }
+    return { svg: svgMatch ? sanitizeSvg(svgMatch[0]) : '' }
   } catch {
     return { error: 'SVG generation timeout', svg: '' }
   }
 }
 
-Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: CORS_HEADERS })
-  }
+/**
+ * Strips active content from model-generated SVG: script/foreignObject/iframe/embed elements,
+ * on* event attributes, and javascript:/data: URLs in href-like attributes.
+ */
+function sanitizeSvg(svg: string): string {
+  let out = svg
+  out = out.replace(/<\s*(script|foreignObject|iframe|embed|object|audio|video|handler|listener)\b[\s\S]*?<\s*\/\s*\1\s*>/gi, '')
+  out = out.replace(/<\s*(script|foreignObject|iframe|embed|object|audio|video|handler|listener)\b[^>]*\/?>/gi, '')
+  out = out.replace(/\s+on[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+  out = out.replace(
+    /\s+((?:xlink:)?href|src|action|formaction|from|to|values)\s*=\s*("\s*(?:javascript|data|vbscript):[^"]*"|'\s*(?:javascript|data|vbscript):[^']*'|(?:javascript|data|vbscript):[^\s>]+)/gi,
+    '',
+  )
+  out = out.replace(/<!ENTITY[\s\S]*?>/gi, '')
+  return out
+}
 
+Deno.serve(withCors(async (req) => {
   const url = new URL(req.url)
   let body: Record<string, unknown> = {}
   if (req.method === 'POST') {
     body = await req.json().catch(() => ({}))
+  } else if (req.method !== 'GET') {
+    return json({ error: 'method_not_allowed' }, 405)
   }
 
   const action = String(body.action || url.searchParams.get('action') || '')
+
+  const perIpLimit = ACTION_LIMITS[action]
+  if (perIpLimit !== undefined) {
+    const checks = [withinRateLimit(`demo-media:${action}:ip:${clientIp(req)}`, perIpLimit, 3600)]
+    if (action === 'generate-svg') checks.push(withinRateLimit('demo-media:generate-svg:global', GENERATE_SVG_GLOBAL_PER_HOUR, 3600))
+    if ((await Promise.all(checks)).some((ok) => !ok)) {
+      return json({ error: 'rate_limited' }, 429)
+    }
+  }
 
   if (action === 'search-image') {
     const query = String(body.query || body.q || url.searchParams.get('query') || url.searchParams.get('q') || '').trim()
@@ -537,11 +656,11 @@ Deno.serve(async (req) => {
   }
 
   if (action === 'generate-svg') {
-    const prompt = String(body.prompt || '').trim()
-    const title = typeof body.title === 'string' ? body.title : undefined
+    const prompt = String(body.prompt || '').trim().slice(0, 1000)
+    const title = typeof body.title === 'string' ? body.title.slice(0, 200) : undefined
     if (!prompt) return json({ error: 'prompt required' }, 400)
     return json(await handleGenerateSvg(prompt, title))
   }
 
   return json({ error: 'unknown_action' }, 400)
-})
+}, 'GET, POST, OPTIONS'))

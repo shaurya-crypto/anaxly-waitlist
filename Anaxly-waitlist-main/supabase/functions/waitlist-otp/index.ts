@@ -1,8 +1,14 @@
 // Supabase Edge Function: sends and verifies 6-digit email OTPs via Brevo (no-reply@anaxly.in).
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { esc, getOtpSender, sendBrevoEmail } from '../_shared/brevo.ts'
-import { handleCors, json } from '../_shared/cors.ts'
+import { json, withCors } from '../_shared/cors.ts'
 import { generateOtp6, hmacSha256Hex, signVerificationToken, timingSafeEqual } from '../_shared/crypto.ts'
+import { clientIp, withinRateLimit } from '../_shared/rateLimit.ts'
+
+// Per-IP caps so OTP email cannot be used to spam many inboxes or drain the Brevo quota.
+const SEND_IP_LIMIT_PER_HOUR = 10
+const SEND_GLOBAL_LIMIT_PER_HOUR = 1000
+const VERIFY_IP_LIMIT_PER_HOUR = 60
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
 
@@ -12,9 +18,7 @@ const env = (k: string) => {
   return v
 }
 
-Deno.serve(async (req) => {
-  const corsRes = handleCors(req)
-  if (corsRes) return corsRes
+Deno.serve(withCors(async (req) => {
   if (req.method !== 'POST') return json({ ok: false, error: 'method_not_allowed' }, 405)
 
   const body = await req.json().catch(() => ({}))
@@ -29,6 +33,14 @@ Deno.serve(async (req) => {
   const db = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY'))
 
   if (action === 'send') {
+    const [ipOk, globalOk] = await Promise.all([
+      withinRateLimit(`otp-send:ip:${clientIp(req)}`, SEND_IP_LIMIT_PER_HOUR, 3600, db),
+      withinRateLimit('otp-send:global', SEND_GLOBAL_LIMIT_PER_HOUR, 3600, db),
+    ])
+    if (!ipOk || !globalOk) {
+      return json({ ok: false, error: 'rate_limited', message: 'Too many verification requests. Please try again later.' }, 429)
+    }
+
     const fifteenMinsAgo = new Date(Date.now() - 15 * 60 * 1000).toISOString()
     const { data: recentOtps, error: recentErr } = await db
       .from('waitlist_otps')
@@ -115,6 +127,9 @@ Deno.serve(async (req) => {
   }
 
   if (action === 'verify') {
+    if (!await withinRateLimit(`otp-verify:ip:${clientIp(req)}`, VERIFY_IP_LIMIT_PER_HOUR, 3600, db)) {
+      return json({ ok: false, error: 'rate_limited', message: 'Too many attempts. Please try again later.' }, 429)
+    }
     const rawOtp = typeof body?.otp === 'string' ? body.otp.replace(/\D/g, '') : ''
     if (rawOtp.length !== 6) {
       return json({ ok: false, error: 'invalid_otp', message: 'Enter the 6-digit verification code.' }, 400)
@@ -138,14 +153,36 @@ Deno.serve(async (req) => {
       return json({ ok: false, error: 'too_many_attempts', message: 'Too many wrong attempts. Please request a new code.' }, 400)
     }
 
+    // Claim this attempt before checking the code. The compare-and-set on `attempts` means concurrent
+    // guesses cannot all read the same count: only one request wins each attempt slot.
+    const { data: claimed } = await db
+      .from('waitlist_otps')
+      .update({ attempts: otpRow.attempts + 1 })
+      .eq('id', otpRow.id)
+      .eq('attempts', otpRow.attempts)
+      .is('verified_at', null)
+      .select('id')
+      .maybeSingle()
+    if (!claimed) {
+      return json({ ok: false, error: 'try_again', message: 'Please try entering the code again.' }, 409)
+    }
+
     const expectedHash = await hmacSha256Hex(secret, `otp:${email}:${rawOtp}`)
     if (!timingSafeEqual(expectedHash, otpRow.otp_hash)) {
-      await db.from('waitlist_otps').update({ attempts: otpRow.attempts + 1 }).eq('id', otpRow.id)
       return json({ ok: false, error: 'invalid_otp', message: 'Incorrect verification code. Please check and try again.' }, 400)
     }
 
     const nowIso = new Date().toISOString()
-    await db.from('waitlist_otps').update({ verified_at: nowIso }).eq('id', otpRow.id)
+    const { data: consumed } = await db
+      .from('waitlist_otps')
+      .update({ verified_at: nowIso })
+      .eq('id', otpRow.id)
+      .is('verified_at', null)
+      .select('id')
+      .maybeSingle()
+    if (!consumed) {
+      return json({ ok: false, error: 'otp_expired', message: 'Verification code already used. Please request a new code.' }, 400)
+    }
     await db
       .from('waitlist')
       .update({ email_verified: true, email_verified_at: nowIso })
@@ -156,4 +193,4 @@ Deno.serve(async (req) => {
   }
 
   return json({ ok: false, error: 'invalid_action' }, 400)
-})
+}))

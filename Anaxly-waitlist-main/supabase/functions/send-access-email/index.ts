@@ -3,6 +3,7 @@
 // Skips rows whose payment_status is already 'paid' so paid users never receive duplicate/contradictory emails.
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { esc, getReplyTo, getWaitlistSender, sendBrevoEmail } from '../_shared/brevo.ts'
+import { timingSafeEqual } from '../_shared/crypto.ts'
 import { PLANS, isPlanId } from '../_shared/plans.ts'
 
 const env = (k: string) => {
@@ -13,7 +14,7 @@ const env = (k: string) => {
 
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return new Response('method not allowed', { status: 405 })
-  if (req.headers.get('x-waitlist-secret') !== env('WAITLIST_FUNCTION_SECRET')) {
+  if (!timingSafeEqual(req.headers.get('x-waitlist-secret') ?? '', env('WAITLIST_FUNCTION_SECRET'))) {
     return new Response('unauthorized', { status: 401 })
   }
 
