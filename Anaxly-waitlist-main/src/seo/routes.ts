@@ -27,7 +27,7 @@ export const SITE_JSON_LD = {
       '@id': ORG_ID,
       name: 'Anaxly',
       url: `${SITE}/`,
-      logo: `${SITE}/favicon.svg`,
+      logo: `${SITE}/icon-512.png`,
       description:
         'Anaxly is a personal AI tutor for CBSE students in India that teaches Maths and Science one-on-one, live on an interactive chalkboard.',
       areaServed: 'IN',
