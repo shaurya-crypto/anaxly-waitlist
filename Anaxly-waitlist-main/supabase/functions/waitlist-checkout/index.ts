@@ -2,7 +2,8 @@
 // Razorpay order creation, payment signature verification, and immediate Brevo subscription confirmation email.
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2'
 import { createWaitlistOrderEmailStore, dispatchSubscriptionEmailIfNeeded, type WaitlistOrderDbLike } from '../_shared/brevo.ts'
-import { handleCors, json } from '../_shared/cors.ts'
+import { json, withCors } from '../_shared/cors.ts'
+import { clientIp, withinRateLimit } from '../_shared/rateLimit.ts'
 import { hmacSha256Hex, timingSafeEqual, verifyVerificationToken } from '../_shared/crypto.ts'
 import {
   REFERRAL_DISCOUNT_PERCENT,
@@ -193,9 +194,7 @@ async function sendSubscriptionEmail(
   )
 }
 
-Deno.serve(async (req) => {
-  const corsRes = handleCors(req)
-  if (corsRes) return corsRes
+Deno.serve(withCors(async (req) => {
   if (req.method !== 'POST') return json({ ok: false, error: 'method_not_allowed' }, 405)
 
   const body = await req.json().catch(() => ({}))
@@ -212,10 +211,16 @@ Deno.serve(async (req) => {
     if (email && !EMAIL_RE.test(email)) {
       return json({ ok: false, reason: 'invalid_email', message: 'Invalid email format.' }, 400)
     }
+    if (!await withinRateLimit(`validate-code:ip:${clientIp(req)}`, 30, 3600, db)) {
+      return json({ ok: false, reason: 'rate_limited', message: 'Too many attempts. Please try again later.' }, 429)
+    }
+    // Per-email checks (already-redeemed, self-referral) reveal account details, so they only run
+    // for a caller who proved the email via OTP. create_order re-checks everything regardless.
+    const emailVerified = email ? await verifyVerificationToken(secret, body?.verificationToken, email) : false
     const basePaise = body.plan === 'free' ? 0 : computeBaseAmountPaise(body.plan, body.billingCycle)
     const resolved = await resolveSingleCode({
       db,
-      email,
+      email: emailVerified ? email : '',
       plan: body.plan,
       cycle: body.billingCycle,
       rawCode: body?.code,
@@ -460,6 +465,10 @@ Deno.serve(async (req) => {
         p_payment_id: freePaymentId,
         p_signature: null,
       })
+      if (rpcErr?.message?.includes('promo_exhausted')) {
+        await db.from('waitlist_orders').update({ status: 'failed' }).eq('order_id', freeOrderId).eq('status', 'created')
+        return json({ ok: false, error: 'single_use_exhausted', message: 'This code has already been fully redeemed.' }, 409)
+      }
       if (rpcErr || !rpcData?.ok) {
         return json({ ok: false, error: 'activation_failed', message: 'Failed to activate subscription.' }, 500)
       }
@@ -639,4 +648,4 @@ Deno.serve(async (req) => {
   }
 
   return json({ ok: false, error: 'invalid_action' }, 400)
-})
+}))

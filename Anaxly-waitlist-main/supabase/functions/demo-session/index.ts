@@ -1,7 +1,8 @@
 // Supabase Edge Function: mints a single-use ephemeral Gemini Live token for the 5-minute /demo classroom.
-// Never exposes GEMINI_API_KEY to the browser.
+// Never exposes GEMINI_API_KEY to the browser. Tokens are rate limited per IP and locked to the demo model.
 import { GoogleGenAI } from 'npm:@google/genai@1.30.0'
-import { CORS_HEADERS, handleCors, json } from '../_shared/cors.ts'
+import { json, withCors } from '../_shared/cors.ts'
+import { clientIp, withinRateLimit } from '../_shared/rateLimit.ts'
 
 const VALID_TOPICS = new Set(['photosynthesis', 'coordinate_geometry'])
 const VALID_LANGUAGES = new Set(['Hinglish', 'English', 'Hindi'])
@@ -12,63 +13,55 @@ const LANGUAGE_DEFAULTS: Record<string, { voiceName: string; languageCode: strin
   Hindi: { voiceName: 'Aoede', languageCode: 'hi-IN' },
 }
 
-Deno.serve(async (req) => {
-  const corsRes = handleCors(req)
-  if (corsRes) return corsRes
-  if (req.method !== 'POST') {
-    return new Response(JSON.stringify({ ok: false, error: 'method_not_allowed' }), {
-      status: 405,
-      headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
-    })
-  }
+// Per-IP and global caps on demo token minting.
+const IP_LIMIT_PER_HOUR = 6
+const GLOBAL_LIMIT_PER_HOUR = 600
+
+Deno.serve(withCors(async (req) => {
+  if (req.method !== 'POST') return json({ ok: false, error: 'method_not_allowed' }, 405)
 
   const apiKey = Deno.env.get('GEMINI_API_KEY')
   if (!apiKey) {
-    return json(
-      {
-        ok: false,
-        error: 'missing_gemini_key',
-        message: 'Live demo token service is not configured yet (missing GEMINI_API_KEY secret).',
-      },
-      500,
-    )
+    console.error('demo-session: GEMINI_API_KEY is not set')
+    return json({ ok: false, error: 'not_configured', message: 'Live demo is unavailable right now.' }, 503)
+  }
+
+  const ip = clientIp(req)
+  const [ipOk, globalOk] = await Promise.all([
+    withinRateLimit(`demo-session:ip:${ip}`, IP_LIMIT_PER_HOUR, 3600),
+    withinRateLimit('demo-session:global', GLOBAL_LIMIT_PER_HOUR, 3600),
+  ])
+  if (!ipOk || !globalOk) {
+    return json({ ok: false, error: 'rate_limited', message: 'Too many demo sessions. Please try again later.' }, 429)
   }
 
   const body = await req.json().catch(() => ({}))
-  const topic = typeof body?.topic === 'string' && VALID_TOPICS.has(body.topic)
-    ? body.topic
-    : 'photosynthesis'
-  const language = typeof body?.language === 'string' && VALID_LANGUAGES.has(body.language)
-    ? body.language
-    : 'Hinglish'
+  const topic = typeof body?.topic === 'string' && VALID_TOPICS.has(body.topic) ? body.topic : 'photosynthesis'
+  const language = typeof body?.language === 'string' && VALID_LANGUAGES.has(body.language) ? body.language : 'Hinglish'
+  const langCfg = LANGUAGE_DEFAULTS[language] || LANGUAGE_DEFAULTS.Hinglish
+  const model = Deno.env.get('GEMINI_LIVE_MODEL') || 'gemini-3.8-live'
 
   try {
-    const ai = new GoogleGenAI({
-      apiKey,
-      httpOptions: { apiVersion: 'v1alpha' },
-    })
+    const ai = new GoogleGenAI({ apiKey, httpOptions: { apiVersion: 'v1alpha' } })
 
-    // 10-minute max window covers a full 5-minute demo + reconnect buffer.
+    // 10-minute window covers a full 5-minute demo + reconnect buffer.
     const expireTime = new Date(Date.now() + 10 * 60 * 1000).toISOString()
-    const newSessionExpireTime = new Date(Date.now() + 10 * 60 * 1000).toISOString()
+    const newSessionExpireTime = expireTime
 
     const token = await ai.authTokens.create({
       config: {
         uses: 5,
         expireTime,
         newSessionExpireTime,
+        // Lock the token to the demo model so it cannot be reused for arbitrary Live sessions.
+        liveConnectConstraints: { model },
+        httpOptions: { apiVersion: 'v1alpha' },
       },
     })
 
     if (!token?.name) {
-      return json(
-        { ok: false, error: 'token_failed', message: 'Failed to create ephemeral Gemini Live token.' },
-        502,
-      )
+      return json({ ok: false, error: 'token_failed', message: 'Unable to start live demo session.' }, 502)
     }
-
-    const langCfg = LANGUAGE_DEFAULTS[language] || LANGUAGE_DEFAULTS.Hinglish
-    const model = Deno.env.get('GEMINI_LIVE_MODEL') || 'gemini-3.8-live'
 
     return json({
       ok: true,
@@ -82,13 +75,6 @@ Deno.serve(async (req) => {
     })
   } catch (err) {
     console.error('demo-session error:', err)
-    return json(
-      {
-        ok: false,
-        error: 'session_error',
-        message: err instanceof Error ? err.message : 'Unable to start live demo session.',
-      },
-      502,
-    )
+    return json({ ok: false, error: 'session_error', message: 'Unable to start live demo session.' }, 502)
   }
-})
+}))

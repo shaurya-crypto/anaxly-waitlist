@@ -106,13 +106,14 @@ export function verifyEmailOtp(email: string, otp: string) {
   })
 }
 
-export function validateCheckoutCode(email: string, plan: PlanId, billingCycle: Cycle, code: string) {
+export function validateCheckoutCode(email: string, plan: PlanId, billingCycle: Cycle, code: string, verificationToken?: string | null) {
   return callEdgeFn<CodeValidationResult>('waitlist-checkout', {
     action: 'validate_code',
     email,
     plan,
     billingCycle,
     code,
+    verificationToken: verificationToken ?? undefined,
   })
 }
 
