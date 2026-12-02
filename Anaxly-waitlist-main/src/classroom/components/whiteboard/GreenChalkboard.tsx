@@ -395,10 +395,12 @@ export const GreenChalkboard = forwardRef<GreenChalkboardRef, GreenChalkboardPro
     const excalidrawAPIRef = useRef<any>(null)
     const boardInitializedRef = useRef<boolean>(false)
 
-    // Stable API assignment callback: prevents infinite render loops by setting state strictly once
+    // Accept new mounted Excalidraw API instances across StrictMode remounts cleanly
     const handleExcalidrawAPI = useCallback((api: any) => {
-      if (!api || excalidrawAPIRef.current) return
+      if (!api || excalidrawAPIRef.current === api) return
       excalidrawAPIRef.current = api
+      isInitializedRef.current = false
+      boardInitializedRef.current = false
       setExcalidrawAPI(api)
     }, [])
 
@@ -5410,7 +5412,11 @@ export const GreenChalkboard = forwardRef<GreenChalkboardRef, GreenChalkboardPro
       const resolvedTitle = (title || '').trim() || 'Educational Image'
       const resolvedCaption = (caption || '').trim()
 
-      if (shouldSkipDuplicate('draw_image', `${resolvedTitle}:${cleanUrl}`)) {
+      const existingFiles = api.getFiles?.() || {}
+      const alreadyOnBoard = Object.values(existingFiles).some(
+        (f: any) => typeof f?.dataURL === 'string' && (f.dataURL === cleanUrl || f.dataURL.slice(-160) === cleanUrl.slice(-160)),
+      )
+      if (alreadyOnBoard || shouldSkipDuplicate('draw_image', cleanUrl, 120000) || shouldSkipDuplicate('draw_image', `${resolvedTitle}:${cleanUrl}`)) {
         return { status: 'skipped', reason: 'Image already displayed on chalkboard.' }
       }
 
