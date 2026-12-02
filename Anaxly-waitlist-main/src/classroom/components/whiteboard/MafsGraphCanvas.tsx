@@ -56,6 +56,28 @@ import {
 import { createGraphLabelPlacer, computeSegmentMidpointOffset } from '@/lib/graphLabelLayout'
 export { createGraphLabelPlacer, computeSegmentMidpointOffset }
 
+function normalizeGraphBounds(value: unknown, fallback: [number, number] = [-5, 5]): [number, number] {
+  let bounds: unknown[] | null = null
+
+  if (Array.isArray(value)) {
+    bounds = value
+  } else if (typeof value === 'string') {
+    const matches = value.match(/[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi)
+    if (matches) bounds = matches
+  } else if (value && typeof value === 'object') {
+    const record = value as Record<string, unknown>
+    const min = record.min ?? record.xMin ?? record.yMin
+    const max = record.max ?? record.xMax ?? record.yMax
+    if (min !== undefined && max !== undefined) bounds = [min, max]
+  }
+
+  if (!bounds || bounds.length < 2) return fallback
+  const first = Number(bounds[0])
+  const second = Number(bounds[1])
+  if (!Number.isFinite(first) || !Number.isFinite(second) || first === second) return fallback
+  return first < second ? [first, second] : [second, first]
+}
+
 export type GraphDisplayMode = 'docked' | 'floating' | 'maximized' | 'minimized'
 
 export interface MafsGraphCanvasProps {
@@ -72,8 +94,9 @@ export interface MafsGraphCanvasProps {
   lineSeries?: Array<GraphLineSeriesItem | any> | string
   shadedRegions?: Array<GraphShadedRegionItem | any> | string
   slope?: boolean
-  domain?: [number, number]
-  range?: [number, number]
+  // Gemini declares these as strings, while internal callers may pass tuples.
+  domain?: [number, number] | string
+  range?: [number, number] | string
   title?: string
   callout?: string
   width?: number | 'auto'
@@ -213,8 +236,8 @@ export function MafsGraphCanvas({
   lineSeries,
   shadedRegions,
   slope = false,
-  domain = [-5, 5],
-  range = [-5, 5],
+  domain: rawDomain = [-5, 5],
+  range: rawRange = [-5, 5],
   title,
   callout,
   width: _width = 'auto',
@@ -223,6 +246,10 @@ export function MafsGraphCanvas({
   onModeChange,
   onClose,
 }: MafsGraphCanvasProps) {
+  // Normalize once so bounds calculations, Mafs props and labels all use numbers.
+  const domain = normalizeGraphBounds(rawDomain)
+  const range = normalizeGraphBounds(rawRange)
+
   // 1. Parse discrete key points with coordinates and labels using resilient parser
   const parsedPoints: GraphPointItem[] = useMemo(() => {
     return parseGraphPoints(points)
