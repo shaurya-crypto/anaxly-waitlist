@@ -169,11 +169,11 @@ export class AudioStreamer {
     // and withhold raw mic audio while teacher is speaking so room hum / speaker bleed never triggers
     // false server-side VAD interruptions.
     if (this.isTeacherSpeaking) {
-      // High threshold avoids laptop speaker bleed (e.g. ~0.26 RMS) interrupting Sobi mid-sentence.
-      const bargeInThreshold = Math.max(0.32, this.noiseFloor * 7.0);
+      // Responsive barge-in threshold so student speech interrupts Sobi immediately.
+      const bargeInThreshold = Math.max(0.11, this.noiseFloor * 4.5);
       if (rms >= bargeInThreshold) {
         this.consecutiveBargeInFrames++;
-        if (this.consecutiveBargeInFrames >= 8) {
+        if (this.consecutiveBargeInFrames >= 4) {
           console.log(`[AudioStreamer] Sustained student speech detected during teacher speech (RMS: ${rms.toFixed(4)}). Triggering barge-in.`);
           this.isTeacherSpeaking = false;
           this.consecutiveBargeInFrames = 0;
