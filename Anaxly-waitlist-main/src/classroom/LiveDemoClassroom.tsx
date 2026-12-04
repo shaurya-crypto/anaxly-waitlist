@@ -269,9 +269,10 @@ SPEAK OUT LOUD AND DO ALL OF THESE IN YOUR OPENING TURN:
   return `Start the 5-minute live demo class now on "${topic.title}" with ${cleanName} in ${language}.
 SPEAK OUT LOUD AND DO ALL OF THESE IN YOUR OPENING TURN:
 1. First greet ${cleanName} warmly by name in spoken audio (${language}) and give a crisp 2-sentence real-life hook comparing a green leaf to a solar-powered kitchen.
-2. Simultaneously call \`search_and_show_image\` with query "photosynthesis chloroplast labeled diagram" so 1 clean scientific diagram appears on the board.
-3. Call \`write_chalkboard\` (action: "draw_highlight_box") with the balanced equation: 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂ (Sunlight & Chlorophyll).
-4. Finish speaking with one short checkpoint question ("${cleanName}, where do you think the plant gets CO₂ and sunlight from?"), and mention aloud that you can also draw the full Light & Calvin Cycle flowchart, a comparison table, or show an animated video anytime!`
+2. Call \`write_chalkboard\` (action: "draw_note") to write: "Leaf = Solar Kitchen: uses CO₂ + H₂O + Sunlight + Chlorophyll to make Glucose".
+3. Call \`write_chalkboard\` (action: "draw_highlight_box") with the balanced equation: "6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂ (Sunlight & Chlorophyll)".
+4. Call \`search_and_show_image\` with query "photosynthesis chloroplast labeled diagram" if not already shown.
+5. Finish speaking with one short checkpoint question ("${cleanName}, where do you think the plant gets CO₂ and sunlight from?"), and stop speaking to wait silently.`
 }
 
 function formatTimer(seconds: number): string {
@@ -287,14 +288,18 @@ export default function LiveDemoClassroom() {
   // Lobby & session phases
   const [studentName, setStudentName] = useState<string>('')
   const [selectedLanguage, setSelectedLanguage] = useState<DemoLanguage>('Hinglish')
-  const [selectedTopicId, setSelectedTopicId] = useState<DemoTopicId>('photosynthesis')
+  const [selectedTopicId, setSelectedTopicId] = useState<DemoTopicId>('coordinate_geometry')
   const [phase, setPhase] = useState<'lobby' | 'connecting' | 'active' | 'ended'>('lobby')
   const [demoRunId, setDemoRunId] = useState<number>(1)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [micWarning, setMicWarning] = useState<string | null>(null)
   const [timeLeft, setTimeLeft] = useState<number>(DEMO_DURATION_SECONDS)
+  const isLocalUnlimited =
+    import.meta.env.DEV ||
+    (typeof window !== 'undefined' &&
+      (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'))
   const [cooldownRemainingMin, setCooldownRemainingMin] = useState<number>(() => {
-    if (typeof window === 'undefined') return 0
+    if (typeof window === 'undefined' || isLocalUnlimited) return 0
     const raw = Number(localStorage.getItem('anaxly_demo_last_used_at') || 0)
     if (!raw) return 0
     const remainingMs = 60 * 60 * 1000 - (Date.now() - raw)
@@ -621,14 +626,14 @@ export default function LiveDemoClassroom() {
         setPhase('lobby')
         return
       }
-      if (cooldownRemainingMin > 0) {
+      if (!isLocalUnlimited && cooldownRemainingMin > 0) {
         setErrorMsg(`You have already used your free 5-minute live demo. Your next free demo unlocks in ${cooldownRemainingMin} min.`)
         setPhase('lobby')
         return
       }
 
       const initialSessionInfo = await requestDemoSession(selectedTopicId, selectedLanguage)
-      if (typeof window !== 'undefined') {
+      if (!isLocalUnlimited && typeof window !== 'undefined') {
         localStorage.setItem('anaxly_demo_last_used_at', String(Date.now()))
         setCooldownRemainingMin(60)
       }
