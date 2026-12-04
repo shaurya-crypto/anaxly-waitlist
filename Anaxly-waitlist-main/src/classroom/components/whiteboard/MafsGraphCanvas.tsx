@@ -506,8 +506,8 @@ export function MafsGraphCanvas({
     const durationMs = 950
     const startTime = performance.now()
     const tick = (now: number) => {
-      const raw = Math.min(1, (now - startTime) / durationMs)
-      const eased = 1 - Math.pow(1 - raw, 3)
+      const raw = Math.max(0, Math.min(1, (now - startTime) / durationMs))
+      const eased = Math.max(0, Math.min(1, 1 - Math.pow(1 - raw, 3)))
       setAnimT(eased)
       if (raw < 1) {
         rafId = requestAnimationFrame(tick)
@@ -1656,6 +1656,7 @@ export function MafsGraphCanvas({
 
           {/* Geometric Polygons in Cartesian Space (Progressive Perimeter Trace + Custom Fill) */}
           {parsedPolygons.map((poly, idx) => {
+            if (!Array.isArray(poly.points) || poly.points.length < 2) return null
             const isSettled = animT >= 0.995 || prefersReducedMotion
             const polyColor = poly.color || '#7C3AED'
             const polyFill = poly.fillColor || polyColor
@@ -1692,17 +1693,19 @@ export function MafsGraphCanvas({
             }
             const closedPts = [...poly.points, poly.points[0]]
             const totalEdges = closedPts.length - 1
-            const edgeProgress = animT * totalEdges
-            const completedEdges = Math.floor(edgeProgress)
-            const partialFrac = edgeProgress - completedEdges
+            const edgeProgress = Math.max(0, animT) * totalEdges
+            const completedEdges = Math.max(0, Math.min(totalEdges - 1, Math.floor(edgeProgress)))
+            const partialFrac = Math.max(0, Math.min(1, edgeProgress - completedEdges))
             const tracedPts: [number, number][] = closedPts.slice(0, completedEdges + 1)
             if (completedEdges < totalEdges) {
               const pA = closedPts[completedEdges]
               const pB = closedPts[completedEdges + 1]
-              tracedPts.push([
-                pA[0] + (pB[0] - pA[0]) * partialFrac,
-                pA[1] + (pB[1] - pA[1]) * partialFrac,
-              ])
+              if (pA && pB) {
+                tracedPts.push([
+                  pA[0] + (pB[0] - pA[0]) * partialFrac,
+                  pA[1] + (pB[1] - pA[1]) * partialFrac,
+                ])
+              }
             }
             const fillFade = Math.max(0, (animT - 0.65) / 0.35)
             return (

@@ -299,10 +299,10 @@ export function parseGraphSegments(raw: any): GraphSegmentItem[] {
       return
     }
 
-    // 2. Object with start and end
-    if (typeof s === 'object' && s !== null && ('start' in s || 'end' in s)) {
-      const start = extractCoords(s.start)
-      const end = extractCoords(s.end)
+    // 2. Object with start/end, from/to, or x1/y1/x2/y2
+    if (typeof s === 'object' && s !== null && ('start' in s || 'end' in s || 'from' in s || 'to' in s || ('x1' in s && 'y1' in s && 'x2' in s && 'y2' in s))) {
+      const start = extractCoords(s.start ?? s.from ?? (s.x1 !== undefined && s.y1 !== undefined ? [s.x1, s.y1] : null))
+      const end = extractCoords(s.end ?? s.to ?? (s.x2 !== undefined && s.y2 !== undefined ? [s.x2, s.y2] : null))
       if (start && end) {
         result.push({
           start,

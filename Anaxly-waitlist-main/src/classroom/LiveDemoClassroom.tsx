@@ -380,9 +380,9 @@ export default function LiveDemoClassroom() {
               { x: 4, y: 2, label: 'C(4, 2)' },
             ],
             segments: [
-              { x1: 1, y1: 2, x2: 4, y2: 2, label: 'Δx = 3', color: '#dc2626' },
-              { x1: 4, y1: 2, x2: 4, y2: 6, label: 'Δy = 4', color: '#16a34a' },
-              { x1: 1, y1: 2, x2: 4, y2: 6, label: 'd = 5', color: '#d97706' },
+              { start: [1, 2], end: [4, 2], label: 'Δx = 3', color: '#dc2626' },
+              { start: [4, 2], end: [4, 6], label: 'Δy = 4', color: '#16a34a' },
+              { start: [1, 2], end: [4, 6], label: 'd = 5', color: '#d97706' },
             ],
           },
         )
