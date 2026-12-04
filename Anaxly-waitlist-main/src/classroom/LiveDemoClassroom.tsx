@@ -197,10 +197,10 @@ function buildSystemInstruction(topic: TopicConfig, language: DemoLanguage, stud
   const cleanName = studentName.trim() || 'Student'
   const languageDirective =
     language === 'Hinglish'
-      ? 'Speak in natural, warm Hinglish (conversational Hindi + English mixed seamlessly, e.g., "Dekho, jab light leaf par padti hai..."). Keep ALL chalkboard text in crisp English & standard Unicode mathematical notation.'
+      ? 'STRICT SPOKEN LANGUAGE & ACCENT LOCK: Speak 100% in natural Indian Hinglish (warm Indian accent, conversational Hindi + English mixed seamlessly in every sentence, e.g., "Dekho, jab light leaf par padti hai..."). Keep ALL chalkboard text in crisp English & standard Unicode mathematical notation.'
       : language === 'Hindi'
-        ? 'Speak in clear, warm, student-friendly Hindi (using standard Indian scientific/mathematical terms smoothly). Keep ALL chalkboard text in clean readable English & standard Unicode notation.'
-        : 'Speak in warm, conversational Indian academic English (clear, encouraging 2-3 sentence micro-turns).'
+        ? 'STRICT SPOKEN LANGUAGE & ACCENT LOCK: Speak 100% in clear, natural conversational Hindi with a warm Indian Hindi accent. Do NOT speak full English sentences—explain every concept, analogy, and question in Hindi. Keep ALL chalkboard text in clean readable English & standard Unicode notation.'
+        : 'STRICT SPOKEN LANGUAGE & ACCENT LOCK: Speak 100% in clear Indian academic English with a natural Indian English accent. Do NOT switch to Hindi words or phrases. Keep ALL chalkboard text in crisp English & standard Unicode notation.'
 
   const topicSpecificRules =
     topic.id === 'coordinate_geometry'
@@ -293,6 +293,13 @@ export default function LiveDemoClassroom() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [micWarning, setMicWarning] = useState<string | null>(null)
   const [timeLeft, setTimeLeft] = useState<number>(DEMO_DURATION_SECONDS)
+  const [cooldownRemainingMin, setCooldownRemainingMin] = useState<number>(() => {
+    if (typeof window === 'undefined') return 0
+    const raw = Number(localStorage.getItem('anaxly_demo_last_used_at') || 0)
+    if (!raw) return 0
+    const remainingMs = 60 * 60 * 1000 - (Date.now() - raw)
+    return remainingMs > 0 ? Math.ceil(remainingMs / 60000) : 0
+  })
 
   // Live classroom state
   const [isMicMuted, setIsMicMuted] = useState<boolean>(false)
@@ -614,8 +621,17 @@ export default function LiveDemoClassroom() {
         setPhase('lobby')
         return
       }
+      if (cooldownRemainingMin > 0) {
+        setErrorMsg(`You have already used your free 5-minute live demo. Your next free demo unlocks in ${cooldownRemainingMin} min.`)
+        setPhase('lobby')
+        return
+      }
 
       const initialSessionInfo = await requestDemoSession(selectedTopicId, selectedLanguage)
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('anaxly_demo_last_used_at', String(Date.now()))
+        setCooldownRemainingMin(60)
+      }
 
       // Initialize audio playback inside click user gesture
       const player = new AudioPlayer((playing) => {

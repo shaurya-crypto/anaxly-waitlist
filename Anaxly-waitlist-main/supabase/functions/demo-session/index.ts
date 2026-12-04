@@ -13,8 +13,8 @@ const LANGUAGE_DEFAULTS: Record<string, { voiceName: string; languageCode: strin
   Hindi: { voiceName: 'Aoede', languageCode: 'hi-IN' },
 }
 
-// Per-IP and global caps on demo token minting.
-const IP_LIMIT_PER_HOUR = 6
+// Per-IP and global caps on demo token minting (1 demo per IP per hour).
+const IP_LIMIT_PER_HOUR = 1
 const GLOBAL_LIMIT_PER_HOUR = 600
 
 Deno.serve(withCors(async (req) => {
@@ -32,7 +32,7 @@ Deno.serve(withCors(async (req) => {
     withinRateLimit('demo-session:global', GLOBAL_LIMIT_PER_HOUR, 3600),
   ])
   if (!ipOk || !globalOk) {
-    return json({ ok: false, error: 'rate_limited', message: 'Too many demo sessions. Please try again later.' }, 429)
+    return json({ ok: false, error: 'rate_limited', message: 'You have already used your free 5-minute live demo. Your next free demo unlocks after 1 hour.' }, 429)
   }
 
   const body = await req.json().catch(() => ({}))
