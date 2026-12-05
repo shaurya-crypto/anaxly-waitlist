@@ -117,8 +117,87 @@ export function SobiCompanion({
     }
   }, [isTeacherSpeaking, latestTranscript, isQuestionActive, safePlay, safeExpression])
 
-  // 4. Interactive giggle on click
+  // 4. Interactive giggle on click (skipped when finishing a drag)
+  const [dragPos, setDragPos] = useState<{ x: number; y: number } | null>(null)
+  const [isDragging, setIsDragging] = useState(false)
+  const justDraggedRef = useRef(false)
+  const dragStateRef = useRef<{
+    active: boolean
+    moved: boolean
+    startX: number
+    startY: number
+    origX: number
+    origY: number
+    elW: number
+    elH: number
+    parentW: number
+    parentH: number
+  } | null>(null)
+
+  const handleAvatarPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    const asideEl = containerRef.current
+    const parentEl = asideEl?.offsetParent as HTMLElement | null
+    if (!asideEl || !parentEl) return
+    const asideRect = asideEl.getBoundingClientRect()
+    const parentRect = parentEl.getBoundingClientRect()
+    e.currentTarget.setPointerCapture?.(e.pointerId)
+    dragStateRef.current = {
+      active: true,
+      moved: false,
+      startX: e.clientX,
+      startY: e.clientY,
+      origX: asideRect.left - parentRect.left,
+      origY: asideRect.top - parentRect.top,
+      elW: asideRect.width,
+      elH: asideRect.height,
+      parentW: parentRect.width,
+      parentH: parentRect.height,
+    }
+    setIsDragging(true)
+  }
+
+  const handleAvatarPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const st = dragStateRef.current
+    if (!st?.active) return
+    const dx = e.clientX - st.startX
+    const dy = e.clientY - st.startY
+    if (!st.moved && Math.hypot(dx, dy) > 5) {
+      st.moved = true
+    }
+    if (!st.moved) return
+    const pad = 12
+    const maxX = Math.max(pad, st.parentW - st.elW - pad)
+    const maxY = Math.max(pad, st.parentH - st.elH - 48)
+    setDragPos({
+      x: Math.min(maxX, Math.max(pad, st.origX + dx)),
+      y: Math.min(maxY, Math.max(pad, st.origY + dy)),
+    })
+  }
+
+  const handleAvatarPointerEnd = (e: React.PointerEvent<HTMLDivElement>) => {
+    const st = dragStateRef.current
+    if (!st) return
+    e.currentTarget.releasePointerCapture?.(e.pointerId)
+    const wasMoved = st.moved
+    dragStateRef.current = null
+    setIsDragging(false)
+    if (wasMoved) {
+      justDraggedRef.current = true
+      setTimeout(() => {
+        justDraggedRef.current = false
+      }, 100)
+      setDragPos((curr) => {
+        if (!curr) return curr
+        const pad = 14
+        const maxX = Math.max(pad, st.parentW - st.elW - pad)
+        const snapX = curr.x + st.elW / 2 < st.parentW / 2 ? pad : maxX
+        return { x: snapX, y: curr.y }
+      })
+    }
+  }
+
   const handleSobiClick = () => {
+    if (justDraggedRef.current) return
     setIsGiggling(true)
     safePlay('laughing')
     safeExpression('joyful-wide')
@@ -222,16 +301,26 @@ export function SobiCompanion({
     }
   }
 
-  // 7. Stationary bottom corner docking (cleanly above bottom navigation bar)
+  // 7. Movable corner docking (defaults bottom-right, snaps to nearest edge after drag like WhatsApp PiP)
   return (
     <aside
       ref={containerRef}
-      style={{
-        position: 'absolute',
-        bottom: '48px',
-        right: '18px',
-        zIndex: 25,
-      }}
+      style={
+        dragPos
+          ? {
+              position: 'absolute',
+              left: `${dragPos.x}px`,
+              top: `${dragPos.y}px`,
+              zIndex: 25,
+              transition: isDragging ? 'none' : 'left 220ms cubic-bezier(0.22, 1, 0.36, 1), top 220ms cubic-bezier(0.22, 1, 0.36, 1)',
+            }
+          : {
+              position: 'absolute',
+              bottom: '48px',
+              right: '18px',
+              zIndex: 25,
+            }
+      }
       aria-label="Sobi Intelligent Whiteboard Companion"
       className="select-none pointer-events-none flex flex-col items-end"
     >
@@ -299,10 +388,15 @@ export function SobiCompanion({
           </div>
         )}
 
-        {/* Sobi Avatar Sphere (Cute procedural 3D mascot with blush glow) */}
+        {/* Sobi Avatar Sphere (Cute procedural 3D mascot with blush glow, draggable like WhatsApp PiP) */}
         <div
+          onPointerDown={handleAvatarPointerDown}
+          onPointerMove={handleAvatarPointerMove}
+          onPointerUp={handleAvatarPointerEnd}
+          onPointerCancel={handleAvatarPointerEnd}
           onClick={handleSobiClick}
-          className={`cursor-pointer transition-all duration-300 hover:scale-105 active:scale-95 flex items-center justify-center relative w-[52px] h-[52px] sm:w-[88px] sm:h-[88px] rounded-full shrink-0 ${
+          style={{ touchAction: 'none' }}
+          className={`cursor-grab active:cursor-grabbing transition-all duration-300 hover:scale-105 active:scale-95 flex items-center justify-center relative w-[52px] h-[52px] sm:w-[88px] sm:h-[88px] rounded-full shrink-0 ${
             isQuestionActive
               ? 'ring-4 ring-[#255D88]/30 shadow-[0_0_24px_rgba(37,93,136,0.35)]'
               : 'ring-2 ring-[#52715D]/20 shadow-[0_10px_25px_rgba(23,24,23,0.1)]'
