@@ -1864,7 +1864,8 @@ export const GreenChalkboard = forwardRef<GreenChalkboardRef, GreenChalkboardPro
 
     // Draw text in permanent notes column (using full available canvas width)
     const drawText = async (text: string, x = 60, customY?: number, color?: string): Promise<{ status: string }> => {
-      if (!excalidrawAPI || !text?.trim()) return { status: 'ignored_empty' }
+      const api = excalidrawAPIRef.current || excalidrawAPI
+      if (!api || !text?.trim()) return { status: 'ignored_empty' }
       const clean = cleanChalkboardTypography(text.trim())
       if (checkIsRedundant(clean)) return { status: 'skipped_redundant' }
       const lowerKey = clean.toLowerCase()
@@ -2721,7 +2722,8 @@ export const GreenChalkboard = forwardRef<GreenChalkboardRef, GreenChalkboardPro
 
     // Draw Geometric Shape with Complete Size, Dimension & Label Control
     const drawShape = async (shapeInput: any) => {
-      if (!excalidrawAPI) return
+      const api = excalidrawAPIRef.current || excalidrawAPI
+      if (!api) return
       const { shape, width, height, radius, label, values, overwrite, color, fillColor } = parseShapeInput(shapeInput)
       const stroke = resolveChalkColor(color, INK_BOTANICAL)
       const resolvedFill = fillColor
@@ -3984,13 +3986,15 @@ export const GreenChalkboard = forwardRef<GreenChalkboardRef, GreenChalkboardPro
 
     // Universal 2D Geometry & Shapes on Whiteboard (Mathematics, Physics, Engineering)
     const drawGeometry = async (geomStr: string) => {
-      if (!excalidrawAPI || !geomStr?.trim()) return
+      const api = excalidrawAPIRef.current || excalidrawAPI
+      if (!api || !geomStr?.trim()) return
       return drawShape(geomStr)
     }
 
     // Draw Working Calculations in unified board flow
     const drawRoughWork = async (workText: any, color?: string) => {
-      if (!excalidrawAPI) return
+      const api = excalidrawAPIRef.current || excalidrawAPI
+      if (!api) return
       const raw = typeof workText === 'string' ? workText : (workText?.content || workText?.text || workText?.work || (workText ? JSON.stringify(workText) : ''))
       if (!raw?.trim()) return
       const clean = cleanChalkboardTypography(raw.trim())

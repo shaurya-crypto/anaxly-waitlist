@@ -1022,6 +1022,7 @@ export class GeminiLiveClient {
           slidingWindow: {},
         },
         speechConfig: {
+          languageCode: this.languageCode,
           voiceConfig: {
             prebuiltVoiceConfig: {
               voiceName: this.voiceName,
@@ -2019,7 +2020,7 @@ export class GeminiLiveClient {
       let messageToSend = rawTrimmed;
       const currentStage = this.pedagogicalStateManager?.getStage?.() || 'REAL_LIFE_INTUITION';
       if (!messageToSend.includes('[TEACHING STATE') && !messageToSend.includes('[SESSION START')) {
-        messageToSend = `[TEACHING STATE: Stage = ${currentStage}]\n${messageToSend}`;
+        messageToSend = `[TEACHING STATE: Stage = ${currentStage} | VOICE LOCK: ${this.voiceName} (${this.languageCode}) — keep exact same voice & write key points/steps on chalkboard with write_chalkboard]\n${messageToSend}`;
       }
       if (
         this.latestBoardState &&

@@ -335,6 +335,7 @@ export default function LiveDemoClassroom() {
   phaseRef.current = phase
   const recentMessagesRef = useRef(recentMessages)
   recentMessagesRef.current = recentMessages
+  const promptInputRef = useRef<HTMLInputElement | null>(null)
 
   const topic = TOPIC_CONFIGS[selectedTopicId]
 
@@ -377,8 +378,13 @@ export default function LiveDemoClassroom() {
 
       try {
         await boardApi.drawTitle?.(topic.title)
+        const starterNote =
+          selectedTopicId === 'coordinate_geometry'
+            ? 'Ordered Pair P(x, y): x = Abscissa (horizontal), y = Ordinate (vertical) | d = √((x₂ − x₁)² + (y₂ − y₁)²)'
+            : 'Leaf = Solar Kitchen: 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂ (in presence of Sunlight & Chlorophyll)'
+        await boardApi.drawNote?.(starterNote)
       } catch {
-        // Ignore starter title race
+        // Ignore starter title/note race
       }
 
       if (selectedTopicId === 'coordinate_geometry') {
@@ -1222,7 +1228,10 @@ export default function LiveDemoClassroom() {
             <button
               key={qp.label}
               type="button"
-              onClick={() => sendStudentMessage(qp.prompt, qp.label)}
+              onClick={() => {
+                setTypedPrompt(qp.prompt)
+                promptInputRef.current?.focus()
+              }}
               className="shrink-0 px-3 py-1 rounded-full border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-300 text-xs font-semibold text-slate-700 transition-colors cursor-pointer"
             >
               {qp.label}
@@ -1241,6 +1250,7 @@ export default function LiveDemoClassroom() {
           className="max-w-4xl mx-auto flex items-center gap-2"
         >
           <input
+            ref={promptInputRef}
             type="text"
             value={typedPrompt}
             onChange={(e) => setTypedPrompt(e.target.value)}
