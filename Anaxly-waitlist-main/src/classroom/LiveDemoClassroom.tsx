@@ -1140,6 +1140,39 @@ export default function LiveDemoClassroom() {
 
           <button
             type="button"
+            onClick={() => {
+              if (activeGraph) {
+                setActiveGraph(null)
+              } else {
+                setActiveGraph({
+                  title: 'Cartesian Plane & Distance Right Triangle',
+                  callout: 'Distance d = √((4 − 1)² + (6 − 2)²) = √(9 + 16) = 5 units',
+                  points: [
+                    { x: 1, y: 2, label: 'A(1, 2)' },
+                    { x: 4, y: 6, label: 'B(4, 6)' },
+                    { x: 4, y: 2, label: 'C(4, 2)' },
+                  ],
+                  segments: [
+                    { start: [1, 2], end: [4, 2], label: 'Δx = 3', color: '#dc2626' },
+                    { start: [4, 2], end: [4, 6], label: 'Δy = 4', color: '#16a34a' },
+                    { start: [1, 2], end: [4, 6], label: 'd = 5', color: '#d97706' },
+                  ],
+                })
+              }
+            }}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer transition-colors ${
+              activeGraph
+                ? 'bg-blue-50 border-blue-200 text-blue-800'
+                : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+            }`}
+            title={activeGraph ? 'Hide interactive graph' : 'Open interactive graph'}
+          >
+            <Activity className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">{activeGraph ? 'Hide Graph' : 'Graph'}</span>
+          </button>
+
+          <button
+            type="button"
             onClick={toggleMic}
             className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer transition-colors ${
               isMicMuted
