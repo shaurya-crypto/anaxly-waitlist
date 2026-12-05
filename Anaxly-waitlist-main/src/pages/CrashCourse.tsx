@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { ArrowRight, Check, Star } from 'lucide-react'
 import { storedReferral } from '../lib/referral'
 import { CRASH_COURSES } from '../lib/plans'
 import Breadcrumbs from '../components/Breadcrumbs'
 import FaqList from '../components/FaqList'
-import { CLASS_BLURB, crashCourseFaqs } from '../seo/content'
+import { crashCourseFaqs } from '../seo/content'
 
 // Content from the Anaxly Crash Course brochure. CBSE (NCERT) only.
 const PHASES = [
@@ -86,22 +86,10 @@ export default function CrashCourse({ forClass }: { forClass?: number }) {
             {forClass && <>CBSE Class {forClass} Crash Course: </>}The whole syllabus in <span className="text-[var(--accent-warm)]">45 days</span>.
             Then <span className="text-[var(--accent-warm)]">15 days</span> of revision.
           </h1>
-          <p className="text-base sm:text-lg font-medium text-[var(--ink-secondary)] leading-relaxed">
-            The Anaxly CBSE Crash Course is a 60-day, exam-focused programme for Classes 9–12, taught through
-            live 1-on-1 Socratic AI tutoring on an interactive chalkboard. One course per class, one fee, every
-            feature included.
-          </p>
-          {forClass && <p className="text-base font-medium text-[var(--ink-secondary)] leading-relaxed">{CLASS_BLURB[forClass]}</p>}
-          <p className="text-sm font-semibold">
-            {CRASH_COURSES.filter((c) => c.cls !== forClass).map((c, i) => (
-              <span key={c.id}>{i > 0 && ' · '}<Link className="plain-link" to={`/crash-course/class-${c.cls}`}>Class {c.cls} crash course</Link></span>
-            ))}
-            {forClass && <> · <Link className="plain-link" to="/crash-course">All classes</Link></>}
-          </p>
         </section>
 
         {/* Class picker + pricing */}
-        <section className="mt-12" aria-label="Crash course fees">
+        <section className="mt-6" aria-label="Crash course fees">
           <div className="flex justify-center">
             <div className="inline-flex items-center rounded-full border border-[var(--border-subtle)] bg-white p-1.5 shadow-xs" role="group" aria-label="Choose your class">
               {CRASH_COURSES.map((c) => (
