@@ -1,7 +1,9 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { Link } from 'react-router-dom'
+import { Volume2, VolumeX } from 'lucide-react'
 import { CtaPair } from '../components/Buttons'
+import Counter from '../components/Counter'
 
 const POINTS = [
   { h: 'Reasons alongside you', p: 'A personal tutor that derives every law live on your chalkboard, step by step.' },
@@ -27,7 +29,61 @@ function spot(e: React.PointerEvent<HTMLElement>) {
 
 export default function Landing({ onReserve }: { onReserve: () => void }) {
   const root = useRef<HTMLDivElement>(null)
+  const [countdown, setCountdown] = useState(() => {
+    const diff = Math.max(0, new Date('2026-12-16T00:00:00+05:30').getTime() - Date.now())
+    return {
+      days: Math.floor(diff / 86400000),
+      hours: Math.floor((diff % 86400000) / 3600000),
+      minutes: Math.floor((diff % 3600000) / 60000),
+      seconds: Math.floor((diff % 60000) / 1000),
+    }
+  })
+
+  useEffect(() => {
+    const target = new Date('2026-12-16T00:00:00+05:30').getTime()
+    const id = window.setInterval(() => {
+      const diff = Math.max(0, target - Date.now())
+      setCountdown({
+        days: Math.floor(diff / 86400000),
+        hours: Math.floor((diff % 86400000) / 3600000),
+        minutes: Math.floor((diff % 3600000) / 60000),
+        seconds: Math.floor((diff % 60000) / 1000),
+      })
+    }, 1000)
+    return () => window.clearInterval(id)
+  }, [])
   const video = useRef<HTMLVideoElement>(null)
+  const [videoMuted, setVideoMuted] = useState(true)
+  const [videoSoundError, setVideoSoundError] = useState(false)
+
+  const toggleVideoSound = async () => {
+    const el = video.current
+    if (!el) return
+
+    if (!videoMuted) {
+      el.muted = true
+      setVideoMuted(true)
+      setVideoSoundError(false)
+      return
+    }
+
+    if (!el.getAttribute('src')) {
+      el.src = '/demo.mp4'
+      el.load()
+    }
+
+    el.muted = false
+    el.volume = 1
+    try {
+      await el.play()
+      setVideoMuted(false)
+      setVideoSoundError(false)
+    } catch {
+      el.muted = true
+      setVideoMuted(true)
+      setVideoSoundError(true)
+    }
+  }
 
   // The 5.6 MB demo competes with page resources on mobile: attach it only when it nears the viewport.
   useEffect(() => {
@@ -103,6 +159,30 @@ export default function Landing({ onReserve }: { onReserve: () => void }) {
             chalkboard, asking questions instead of lecturing, at a fraction of the cost of a private tutor.
           </p>
           <div className="hero-in"><CtaPair onReserve={onReserve} size="lg" /></div>
+          <div
+            className="hero-in"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 12,
+              padding: '10px 18px',
+              borderRadius: 16,
+              background: '#FFFFFF',
+              border: '1px solid var(--border)',
+              boxShadow: '0 6px 20px rgba(15, 23, 42, 0.05)',
+              color: 'var(--ink)',
+            }}
+          >
+            <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--ink-muted)' }}>
+              Batch starts 16 Dec
+            </span>
+            <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 6, fontWeight: 800 }}>
+              <Counter value={countdown.days} minDigits={2} fontSize={22} fontWeight={800} suffix="d" />
+              <Counter value={countdown.hours} minDigits={2} fontSize={22} fontWeight={800} suffix="h" />
+              <Counter value={countdown.minutes} minDigits={2} fontSize={22} fontWeight={800} suffix="m" />
+              <Counter value={countdown.seconds} minDigits={2} fontSize={22} fontWeight={800} suffix="s" />
+            </span>
+          </div>
           <p className="hero-sub hero-in"><span className="live-dot" aria-hidden="true" />Waitlist now open · seats go in batches</p>
         </div>
 
@@ -180,7 +260,7 @@ export default function Landing({ onReserve }: { onReserve: () => void }) {
             ref={video}
             poster="/demo-poster.jpg"
             autoPlay
-            muted
+            muted={videoMuted}
             loop
             playsInline
             disablePictureInPicture
@@ -190,6 +270,21 @@ export default function Landing({ onReserve }: { onReserve: () => void }) {
             height={720}
             aria-label="Anaxly explainer for parents"
           />
+          <button
+            type="button"
+            className="video-sound-toggle"
+            onClick={toggleVideoSound}
+            aria-label={videoMuted ? 'Turn video sound on' : 'Mute video sound'}
+            aria-pressed={!videoMuted}
+          >
+            {videoMuted ? <Volume2 size={17} aria-hidden="true" /> : <VolumeX size={17} aria-hidden="true" />}
+            <span>{videoMuted ? 'Turn sound on' : 'Mute sound'}</span>
+          </button>
+          {videoSoundError && (
+            <p className="video-sound-message" role="status">
+              Sound could not start. Tap the button to try again.
+            </p>
+          )}
         </div>
       </section>
 
