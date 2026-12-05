@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
-import { Link } from 'react-router-dom'
 import { Volume2, VolumeX } from 'lucide-react'
 import { CtaPair } from '../components/Buttons'
 import Counter from '../components/Counter'
@@ -224,29 +223,6 @@ export default function Landing({ onReserve }: { onReserve: () => void }) {
 
         <p className="corner corner-left">Seats open in batches.<br />Early members go first.</p>
         <p className="corner corner-right"><span>✦</span>Less memorising.<br />More understanding.</p>
-      </section>
-
-      <section className="crash-promo" aria-label="Anaxly Crash Course">
-        <div className="crash-promo-inner" data-spot onPointerMove={spot}>
-          <p className="eyebrow">New · Anaxly Crash Course · Classes 9–12</p>
-          <h2>Boards close? Finish the syllabus in 45 days.</h2>
-          <p>
-            A 60-day CBSE programme: live 1-on-1 classes on an AI chalkboard, then 15 days of focused revision with
-            weekly and full board-pattern mock tests.
-          </p>
-          <ul className="crash-stats">
-            <li><b>45</b><span>days of live classes</span></li>
-            <li><b>15</b><span>days of revision</span></li>
-            <li><b>1-on-1</b><span>Socratic teaching</span></li>
-            <li><b>₹4,499</b><span>from, one fee per class</span></li>
-          </ul>
-          <div className="crash-classes" aria-label="Crash course by class">
-            {[9, 10, 11, 12].map((n) => (
-              <Link key={n} to={`/crash-course/class-${n}`} className="crash-class">Class {n}</Link>
-            ))}
-          </div>
-          <Link to="/crash-course" className="btn btn-primary lg"><span>Explore the Crash Course</span></Link>
-        </div>
       </section>
 
       <section className="video-sec" aria-label="Anaxly demo">
