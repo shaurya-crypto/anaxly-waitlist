@@ -145,11 +145,30 @@ export default function Landing({ onReserve }: { onReserve: () => void }) {
     <div ref={root}>
       <section className="hero">
         <div className="hero-inner">
-          <Link to="/crash-course" className="hero-pill hero-pill-link hero-in">
-            <span className="pill-tag">New</span>
-            CBSE Crash Course · full syllabus in 45 days
-            <span aria-hidden="true">→</span>
-          </Link>
+          <div
+            className="hero-in"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 16,
+              padding: '12px 24px',
+              borderRadius: 20,
+              background: '#FFFFFF',
+              border: '1px solid var(--border)',
+              boxShadow: '0 8px 24px rgba(15, 23, 42, 0.06)',
+              color: 'var(--ink)',
+            }}
+          >
+            <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: 'var(--ink-muted)' }}>
+              Batch starts 16 Dec
+            </span>
+            <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 10, fontWeight: 800 }}>
+              <Counter value={countdown.days} minDigits={2} fontSize={32} fontWeight={800} suffix="d" />
+              <Counter value={countdown.hours} minDigits={2} fontSize={32} fontWeight={800} suffix="h" />
+              <Counter value={countdown.minutes} minDigits={2} fontSize={32} fontWeight={800} suffix="m" />
+              <Counter value={countdown.seconds} minDigits={2} fontSize={32} fontWeight={800} suffix="s" />
+            </span>
+          </div>
           <h1 className="hero-title hero-in">
             <span>A personal tutor</span>{' '}
             <em>that thinks with you.</em>
@@ -159,30 +178,6 @@ export default function Landing({ onReserve }: { onReserve: () => void }) {
             chalkboard, asking questions instead of lecturing, at a fraction of the cost of a private tutor.
           </p>
           <div className="hero-in"><CtaPair onReserve={onReserve} size="lg" /></div>
-          <div
-            className="hero-in"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 12,
-              padding: '10px 18px',
-              borderRadius: 16,
-              background: '#FFFFFF',
-              border: '1px solid var(--border)',
-              boxShadow: '0 6px 20px rgba(15, 23, 42, 0.05)',
-              color: 'var(--ink)',
-            }}
-          >
-            <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--ink-muted)' }}>
-              Batch starts 16 Dec
-            </span>
-            <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 6, fontWeight: 800 }}>
-              <Counter value={countdown.days} minDigits={2} fontSize={22} fontWeight={800} suffix="d" />
-              <Counter value={countdown.hours} minDigits={2} fontSize={22} fontWeight={800} suffix="h" />
-              <Counter value={countdown.minutes} minDigits={2} fontSize={22} fontWeight={800} suffix="m" />
-              <Counter value={countdown.seconds} minDigits={2} fontSize={22} fontWeight={800} suffix="s" />
-            </span>
-          </div>
           <p className="hero-sub hero-in"><span className="live-dot" aria-hidden="true" />Waitlist now open · seats go in batches</p>
         </div>
 
