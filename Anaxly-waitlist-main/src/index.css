@@ -564,14 +564,14 @@ body.demo-class-active main { z-index: auto; }
   width: 100%;
   display: grid;
   grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
-  gap: 36px;
+  gap: 44px;
   align-items: center;
   text-align: left;
   justify-items: stretch;
   background: var(--surface, #FFFFFF);
   border: 1px solid var(--border);
   border-radius: 22px;
-  padding: 36px 40px;
+  padding: 44px 48px;
   box-shadow: 0 18px 48px rgba(15, 23, 42, 0.06);
 }
 .closing-figure {
@@ -580,8 +580,11 @@ body.demo-class-active main { z-index: auto; }
 }
 .closing-copy {
   display: grid;
-  gap: 22px;
+  gap: 32px;
   justify-items: start;
+}
+.closing-copy .cta-pair {
+  gap: 18px;
 }
 @media (max-width: 760px) {
   .closing-split {
