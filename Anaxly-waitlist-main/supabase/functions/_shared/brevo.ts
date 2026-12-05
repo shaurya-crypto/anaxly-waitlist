@@ -123,7 +123,7 @@ export function buildSubscriptionConfirmationHtml(p: SubscriptionEmailParams): s
   <div style="font-family:Inter,-apple-system,Segoe UI,Roboto,sans-serif;max-width:560px;margin:0 auto;padding:32px 24px;color:#0F172A;background:#FFFFFF">
     <p style="font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#15803D;margin:0 0 8px">Payment Confirmed &bull; ${planInfo.oneTime !== undefined ? 'Crash Course Active' : 'Subscription Active'}</p>
     <h1 style="font-size:26px;letter-spacing:-0.02em;margin:0 0 12px">Welcome to Anaxly ${esc(planInfo.name)}</h1>
-    <p style="font-size:15px;line-height:1.6;color:#334155">${planInfo.oneTime !== undefined ? 'Your payment is verified and your 60-day CBSE Crash Course enrollment is active.' : 'Thank you for subscribing! Your payment has been verified and your seat for Classes 9&ndash;12 (CBSE) is now active.'}</p>
+    <p style="font-size:15px;line-height:1.6;color:#334155">${planInfo.oneTime !== undefined ? 'Your payment is verified and your 60-day CBSE Crash Course enrollment is active. <strong>Classes will start from 16 December.</strong>' : 'Thank you for subscribing! Your payment has been verified and your seat for Classes 9&ndash;12 (CBSE) is now active.'}</p>
     <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:18px;margin:20px 0">
       <table style="width:100%;border-collapse:collapse;font-size:14px;color:#334155">
         <tr><td style="padding:5px 0;color:#64748B">Plan</td><td style="padding:5px 0;text-align:right;font-weight:700;color:#0F172A">${esc(planInfo.name)} (${esc(planInfo.oneTime !== undefined ? '60-day course' : p.billingCycle === 'annual' ? 'Annual' : 'Monthly')})</td></tr>

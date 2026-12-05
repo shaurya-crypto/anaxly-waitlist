@@ -351,6 +351,11 @@ export default function Join() {
           <>
             <p className="eyebrow" style={{ color: '#15803D' }}>Payment Successful • {crash ? 'Crash Course Active' : 'Subscription Active'}</p>
             <h1>{crash ? `You're enrolled in ${chosen.name}` : `Welcome to ${chosen.name}`}</h1>
+            {crash && (
+              <p className="auth-sub" style={{ fontWeight: 700, color: '#15803D', marginTop: 4 }}>
+                Classes will start from 16 December.
+              </p>
+            )}
             <p className="auth-sub">
               {done.emailSent
                 ? <>We sent your {crash ? 'course enrollment confirmation' : 'subscription confirmation'} &amp; receipt to <b>{done.subscription.email}</b> from <b>support@anaxly.in</b>.</>
