@@ -240,6 +240,7 @@ CRITICAL AUDIO + CHALKBOARD RULE:
 - VOCAL CONSISTENCY LOCK: Speak with ONE steady, warm female voice ('Aoede') at a consistent pitch and natural pace throughout the entire class. Never switch voice persona, gender register, or accent mid-class.
 - STRICT TURN STOP RULE: After you ask a checkpoint question, STOP speaking and wait silently for ${cleanName} to reply. Never answer your own question or keep rambling after asking it.
 - TOOL EXECUTION MANDATE: Whenever you explain a concept or ${cleanName} asks to change graph points or plot new coordinates, you MUST immediately call \`write_chalkboard\` (draw_note / draw_step) or \`plot_mathematical_graph\` with the updated points/segments in the same turn.
+- DENSE / MULTI-OBJECT GRAPH RULE: When plotting multiple polygons, shapes, segments, or points (e.g. a room layout, multiple triangles, or many coordinates), pass ALL \`polygons\`, \`segments\`, and \`points\` together inside ONE single \`plot_mathematical_graph\` call — NEVER make separate \`plot_mathematical_graph\` calls per object, because each call replaces the previous graph.
 
 SPOKEN LANGUAGE STYLE:
 ${languageDirective}
@@ -777,7 +778,7 @@ export default function LiveDemoClassroom() {
           },
           {
             model: sessionCfg.model || 'gemini-3.8-live',
-            voiceName: 'Aoede',
+            voiceName: 'Kore',
             languageCode: sessionCfg.languageCode || 'hi-IN',
             supportedLanguages: ['en-IN', 'hi-IN'],
             preferredLanguage: selectedLanguage,

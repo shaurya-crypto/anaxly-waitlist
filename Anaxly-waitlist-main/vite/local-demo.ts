@@ -101,7 +101,7 @@ export default function localDemoPlugin(): Plugin {
               model: 'gemini-3.8-live',
               topic,
               language,
-              voiceName: 'Aoede',
+              voiceName: 'Kore',
               languageCode: language === 'English' ? 'en-IN' : 'hi-IN',
               expiresInSeconds: 300,
             }),

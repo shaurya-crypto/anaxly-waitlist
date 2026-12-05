@@ -8,9 +8,9 @@ const VALID_TOPICS = new Set(['photosynthesis', 'coordinate_geometry'])
 const VALID_LANGUAGES = new Set(['Hinglish', 'English', 'Hindi'])
 
 const LANGUAGE_DEFAULTS: Record<string, { voiceName: string; languageCode: string }> = {
-  Hinglish: { voiceName: 'Aoede', languageCode: 'hi-IN' },
-  English: { voiceName: 'Aoede', languageCode: 'en-IN' },
-  Hindi: { voiceName: 'Aoede', languageCode: 'hi-IN' },
+  Hinglish: { voiceName: 'Kore', languageCode: 'hi-IN' },
+  English: { voiceName: 'Kore', languageCode: 'en-IN' },
+  Hindi: { voiceName: 'Kore', languageCode: 'hi-IN' },
 }
 
 // Per-IP and global caps on demo token minting (1 demo per IP per hour).

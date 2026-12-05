@@ -87,7 +87,8 @@ function scoreImageCandidate(url: string, title: string, queryWords: string[], s
 
 async function searchBingImages(query: string): Promise<Array<{ url: string; title: string; source: string }>> {
   try {
-    const searchUrl = `https://www.bing.com/images/search?q=${encodeURIComponent(query + ' labeled diagram')}&adlt=strict&first=1`
+    const suffix = /\b(map|diagram|chart|graph|photo|structure)\b/i.test(query) ? '' : ' labeled diagram'
+    const searchUrl = `https://www.bing.com/images/search?q=${encodeURIComponent(query + suffix)}&adlt=strict&first=1`
     const res = await fetch(searchUrl, {
       headers: {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
@@ -258,11 +259,18 @@ async function handleSearchImage(rawQuery: string, subject?: string) {
   }
 
   const seen = new Set<string>()
-  const merged = pool
+  const minMatches = queryWords.length >= 2 ? 2 : 1
+  const matchCount = (c: { url: string; title: string }) => {
+    const hay = `${c.url} ${c.title}`.toLowerCase()
+    return queryWords.filter((w) => hay.includes(w)).length
+  }
+  const strictPool = pool.filter((c) => matchCount(c) >= minMatches)
+  const effectivePool = strictPool.length > 0 ? strictPool : pool
+  const merged = effectivePool
     .filter((c) => {
       if (seen.has(c.url)) return false
       seen.add(c.url)
-      if (queryWords.length > 0 && !queryWords.some((w) => `${c.url} ${c.title}`.toLowerCase().includes(w))) {
+      if (queryWords.length > 0 && matchCount(c) === 0) {
         return false
       }
       return true
