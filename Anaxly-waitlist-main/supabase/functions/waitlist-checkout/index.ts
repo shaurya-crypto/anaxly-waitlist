@@ -96,6 +96,37 @@ async function resolveSingleCode(params: {
     if (promo.expires_at && new Date(promo.expires_at).getTime() <= Date.now()) {
       return { ok: false, reason: 'expired_code', message: 'This discount code has expired.' }
     }
+    if (promo.shared_pool_id) {
+      const { data: pool } = await params.db
+        .from('waitlist_promo_pools')
+        .select('id, max_uses, uses_count')
+        .eq('id', promo.shared_pool_id)
+        .maybeSingle()
+      if (pool) {
+        const { data: poolCodes } = await params.db
+          .from('waitlist_promo_codes')
+          .select('code')
+          .eq('shared_pool_id', promo.shared_pool_id)
+        const codeList = (poolCodes ?? []).map((r: { code: string }) => r.code)
+        const { count: poolPending } = codeList.length > 0
+          ? await params.db
+              .from('waitlist_subscriptions')
+              .select('id', { count: 'exact', head: true })
+              .in('applied_code', codeList)
+              .eq('applied_code_type', 'promo')
+              .in('status', ['pending_payment'])
+              .gt('created_at', new Date(Date.now() - 30 * 60 * 1000).toISOString())
+          : { count: 0 }
+        if (pool.uses_count + (poolPending ?? 0) >= pool.max_uses) {
+          return {
+            ok: false,
+            reason: 'exhausted_code',
+            message: 'All 20 launch coupon spots have been claimed — this code has expired.',
+          }
+        }
+      }
+    }
+
     if ((promo.is_single_use && promo.uses_count >= 1) || (promo.max_uses !== null && promo.uses_count >= promo.max_uses)) {
       return { ok: false, reason: 'single_use_exhausted', message: 'This single-use code has already been redeemed.' }
     }
