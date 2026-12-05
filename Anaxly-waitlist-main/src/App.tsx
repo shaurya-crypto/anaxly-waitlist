@@ -9,7 +9,6 @@ import LineField from './components/LineField'
 import Landing from './pages/Landing'
 const Pricing = lazy(() => import('./pages/Pricing'))
 const Join = lazy(() => import('./pages/Join'))
-const PaymentDonePreview = lazy(() => import('./pages/PaymentDonePreview'))
 const Careers = lazy(() => import('./pages/Careers'))
 const About = lazy(() => import('./pages/About'))
 const LiveDemo = lazy(() => import('./pages/LiveDemo'))
@@ -79,7 +78,6 @@ export default function App() {
           <Route path="/cbse-board-exam/revision-plan" element={<RevisionPlan />} />
           <Route path="/cbse-board-exam/marking-scheme" element={<MarkingScheme />} />
           <Route path="/join" element={<Join />} />
-        <Route path="/payment-done-preview" element={<PaymentDonePreview />} />
           <Route path="/about" element={<About />} />
           <Route path="/demo" element={<LiveDemo />} />
           <Route path="/careers" element={<Careers />} />
