@@ -20,6 +20,7 @@ import {
 import { loadRazorpayScript } from '../lib/razorpay'
 import { CRASH_COURSES, PLANS, isCrashPlan } from '../lib/plans'
 import { TOKEN_PACKS } from '../lib/plans'
+import PaymentDoneExperience from '../components/PaymentDoneExperience'
 
 const isPlan = (v: string | null): v is PlanId => PLANS.some((p) => p.id === v) || isCrashPlan(v)
 
@@ -344,57 +345,44 @@ export default function Join() {
     } catch { /* clipboard blocked: link remains visible */ }
   }
 
+  if (done?.kind === 'paid') {
+    return (
+      <PaymentDoneExperience
+        kind="paid"
+        planName={chosen.name}
+        isCrashCourse={Boolean(crash)}
+        billingLabel={crash ? '60-day course' : done.subscription.billingCycle}
+        email={done.subscription.email}
+        emailSent={done.emailSent}
+        discountPaise={done.subscription.discountPaise}
+        appliedCode={done.subscription.appliedCode}
+        amountPaidPaise={done.subscription.amountPaidPaise}
+        paymentId={done.subscription.paymentId}
+        orderId={done.subscription.orderId}
+        referralCode={myReferralCode}
+        showDec16Notice={Boolean(crash)}
+      />
+    )
+  }
+
+  if (done?.kind === 'tokens') {
+    return (
+      <PaymentDoneExperience
+        kind="tokens"
+        planName={done.purchase.packName}
+        email={done.purchase.email}
+        amountPaidPaise={tokenPack?.price ? tokenPack.price * 100 : 0}
+        paymentId={done.purchase.paymentId}
+        orderId={done.purchase.orderId}
+        tokensGranted={done.purchase.tokensGranted}
+      />
+    )
+  }
+
   return (
     <div className="auth">
       <div className="auth-card beam">
-        {done?.kind === 'paid' ? (
-          <>
-            <p className="eyebrow" style={{ color: '#15803D' }}>Payment Successful • {crash ? 'Crash Course Active' : 'Subscription Active'}</p>
-            <h1>{crash ? `You're enrolled in ${chosen.name}` : `Welcome to ${chosen.name}`}</h1>
-            {crash && (
-              <p className="auth-sub" style={{ fontWeight: 700, color: '#15803D', marginTop: 4 }}>
-                Classes will start from 16 December.
-              </p>
-            )}
-            <p className="auth-sub">
-              {done.emailSent
-                ? <>We sent your {crash ? 'course enrollment confirmation' : 'subscription confirmation'} &amp; receipt to <b>{done.subscription.email}</b> from <b>support@anaxly.in</b>.</>
-                : <>Your {crash ? 'course' : 'subscription'} for <b>{done.subscription.email}</b> is active. Check your inbox or contact <b>support@anaxly.in</b> for a copy of your receipt.</>}
-            </p>
-            <div className="receipt-box">
-              <div><span>Plan</span><b>{chosen.name} ({crash ? '60-day course' : done.subscription.billingCycle})</b></div>
-              {done.subscription.discountPaise > 0 && done.subscription.appliedCode && (
-                <div><span>Code ({done.subscription.appliedCode})</span><b className="ok-text">−{formatInr(done.subscription.discountPaise)}</b></div>
-              )}
-              <div><span>Amount paid</span><b>{formatInr(done.subscription.amountPaidPaise)}</b></div>
-              <div><span>Payment ID</span><code>{done.subscription.paymentId}</code></div>
-              <div><span>Order ID</span><code>{done.subscription.orderId}</code></div>
-            </div>
-            {myReferralCode && (
-              <div className="field referral-share">
-                <span>Your referral code (friends get 10% off)</span>
-                <p className="ref-code">{myReferralCode}</p>
-                <div className="ref-link">
-                  <code>{shareLink}</code>
-                  <button type="button" className="btn btn-ghost md" onClick={copyLink}><span>{copied ? 'Copied' : 'Copy'}</span></button>
-                </div>
-              </div>
-            )}
-            <Link to="/" className="btn btn-primary md"><span>Back to home</span></Link>
-          </>
-        ) : done?.kind === 'tokens' ? (
-          <>
-            <p className="eyebrow" style={{ color: '#15803D' }}>Payment successful · tokens added</p>
-            <h1>{done.purchase.tokensGranted.toLocaleString('en-IN')} tokens purchased</h1>
-            <p className="auth-sub">Your {done.purchase.packName} has been credited to <b>{done.purchase.email}</b>. Booster tokens do not expire.</p>
-            <div className="receipt-box">
-              <div><span>Amount paid</span><b>{formatInr(tokenPack?.price ? tokenPack.price * 100 : 0)}</b></div>
-              <div><span>Payment ID</span><code>{done.purchase.paymentId}</code></div>
-              <div><span>Order ID</span><code>{done.purchase.orderId}</code></div>
-            </div>
-            <Link to="/pricing" className="btn btn-primary md"><span>Back to pricing</span></Link>
-          </>
-        ) : done?.kind === 'reserved' ? (
+        {done?.kind === 'reserved' ? (
           <>
             <p className="eyebrow">You're on the list</p>
             <h1>Seat reserved: {chosen.name}</h1>

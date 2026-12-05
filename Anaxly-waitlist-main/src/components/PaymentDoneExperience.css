@@ -1,0 +1,158 @@
+.pde-stage {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  padding: 96px 16px 48px;
+  background: var(--canvas, #FAF8F4);
+}
+
+.pde-plane-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 8;
+}
+
+.pde-plane {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 68px;
+  height: 54px;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 12px 20px rgba(31, 56, 82, 0.14));
+}
+
+.pde-stage-hud {
+  position: fixed;
+  top: 78px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 12;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border, #E2E6EA);
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2, #334155);
+  transition: opacity 420ms ease, transform 420ms ease;
+}
+
+.pde-stage-hud.is-hidden {
+  opacity: 0;
+  transform: translateX(-50%) translateY(-8px);
+  pointer-events: none;
+}
+
+.pde-card-shell {
+  position: relative;
+  z-index: 10;
+  width: min(560px, 100%);
+  perspective: 1200px;
+}
+
+.pde-card {
+  position: relative;
+  width: 100%;
+  transform-origin: 50% 30%;
+  transition:
+    transform 1050ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 650ms cubic-bezier(0.22, 1, 0.36, 1),
+    clip-path 950ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pde-card.state-flight {
+  opacity: 0;
+  transform: translateY(-28px) scale(0.32) rotateX(68deg);
+  pointer-events: none;
+}
+
+.pde-card.state-unfold {
+  opacity: 1;
+  transform: translateY(0) scale(1) rotateX(0deg);
+}
+
+.pde-card.state-settled {
+  opacity: 1;
+  transform: translateY(0) scale(1) rotateX(0deg);
+}
+
+.pde-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 110px;
+  pointer-events: none;
+  transform-origin: top center;
+  backface-visibility: hidden;
+  border-radius: 28px 28px 0 0;
+  background: linear-gradient(180deg, rgba(133, 0, 255, 0.06), rgba(255, 255, 255, 0.92));
+  border-top: 1px solid rgba(133, 0, 255, 0.18);
+  transition:
+    transform 950ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 700ms ease;
+  z-index: 2;
+}
+
+.pde-card.state-flight .pde-flap {
+  transform: rotateX(0deg);
+  opacity: 0.95;
+}
+
+.pde-card.state-unfold .pde-flap {
+  transform: rotateX(-165deg);
+  opacity: 0;
+}
+
+.pde-card.state-settled .pde-flap {
+  display: none;
+}
+
+.pde-countdown-band {
+  margin-top: 10px;
+  margin-bottom: 4px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: #F4FAF6;
+  border: 1px solid rgba(21, 128, 61, 0.22);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+
+.pde-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pde-plane-layer,
+  .pde-stage-hud,
+  .pde-flap {
+    display: none !important;
+  }
+  .pde-card,
+  .pde-card.state-flight,
+  .pde-card.state-unfold,
+  .pde-card.state-settled {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    pointer-events: auto !important;
+  }
+}
