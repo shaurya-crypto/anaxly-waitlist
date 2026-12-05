@@ -1,158 +1,536 @@
+/* Hallmark archival blueprint paper tokens · single unfolded sheet + interactive Hairline folio */
+:root {
+  --pde-canvas: #FAF8F4;
+  --pde-paper: #FFFFFF;
+  --pde-paper-tint: #F7FAFD;
+  --pde-blue-soft: #EDF3F8;
+  --pde-blue-deep: #1F3852;
+  --pde-blue-hover: #172C42;
+  --pde-blue: #2563EB;
+  --pde-sky: #38BDF8;
+  --pde-ink: #0F172A;
+  --pde-ink-2: #334155;
+  --pde-muted: #64748B;
+  --pde-rule: rgba(31, 56, 82, 0.13);
+  --pde-rule-strong: rgba(31, 56, 82, 0.24);
+  --pde-crease: rgba(31, 56, 82, 0.16);
+  --pde-smoke: #8500FF;
+  --pde-shadow-plane: drop-shadow(0 18px 26px rgba(31, 56, 82, 0.15));
+  --pde-shadow-paper: 0 28px 64px rgba(15, 23, 42, 0.08), 0 4px 14px rgba(31, 56, 82, 0.05);
+  --pde-sans: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --pde-mono: ui-monospace, 'JetBrains Mono', monospace;
+}
+
+/* Smooth reveal of fixed navbar after paper finishes unfolding */
+header.nav {
+  transition:
+    transform 760ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 620ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body[data-pde-nav='hidden'] header.nav {
+  opacity: 0;
+  transform: translateX(-50%) translateY(-32px);
+  pointer-events: none;
+}
+
 .pde-stage {
   position: relative;
   min-height: 100vh;
   width: 100%;
-  overflow: hidden;
+  overflow-x: clip;
   display: grid;
   place-items: center;
-  padding: 96px 16px 48px;
-  background: var(--canvas, #FAF8F4);
+  padding: 104px 20px 64px;
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 28%, rgba(37, 99, 235, 0.045), transparent 70%),
+    var(--pde-canvas);
+  font-family: var(--pde-sans);
 }
 
+/* Autonomous ultra-smooth paper plane flight layer */
 .pde-plane-layer {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 8;
+  z-index: 9;
 }
 
 .pde-plane {
   position: absolute;
   top: 0;
   left: 0;
-  width: 68px;
-  height: 54px;
+  width: 104px;
+  height: 78px;
   will-change: transform, opacity;
-  filter: drop-shadow(0 12px 20px rgba(31, 56, 82, 0.14));
+  filter: var(--pde-shadow-plane);
 }
 
-.pde-stage-hud {
-  position: fixed;
-  top: 78px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 12;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 14px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(10px);
-  border: 1px solid var(--border, #E2E6EA);
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ink-2, #334155);
-  transition: opacity 420ms ease, transform 420ms ease;
-}
-
-.pde-stage-hud.is-hidden {
-  opacity: 0;
-  transform: translateX(-50%) translateY(-8px);
-  pointer-events: none;
-}
-
-.pde-card-shell {
+/* Continuous Paper Envelope & Unfolding Sheet Shell (never pops suddenly) */
+.pde-sheet-shell {
   position: relative;
   z-index: 10;
-  width: min(560px, 100%);
-  perspective: 1200px;
+  width: min(780px, 100%);
+  perspective: 1600px;
 }
 
-.pde-card {
+.pde-paper-border {
   position: relative;
   width: 100%;
-  transform-origin: 50% 30%;
+  transform-origin: 50% 42%;
+  box-shadow: var(--pde-shadow-paper);
   transition:
-    transform 1050ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 650ms cubic-bezier(0.22, 1, 0.36, 1),
-    clip-path 950ms cubic-bezier(0.22, 1, 0.36, 1);
+    transform 860ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    clip-path 880ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.pde-card.state-flight {
+/* Phase 0: tucked folded center crease while plane flies */
+.pde-sheet-shell.phase-flight .pde-paper-border {
   opacity: 0;
-  transform: translateY(-28px) scale(0.32) rotateX(68deg);
   pointer-events: none;
+  transform: scale(0.38) rotateX(48deg) translateY(16px);
+  clip-path: inset(22% 28% 54% 28% round 6px);
 }
 
-.pde-card.state-unfold {
+/* Phase 1: plane lands -> compact center origami wings open */
+.pde-sheet-shell.phase-unfold-1 .pde-paper-border {
   opacity: 1;
-  transform: translateY(0) scale(1) rotateX(0deg);
+  pointer-events: none;
+  transform: scale(0.76) rotateX(14deg) translateY(4px);
+  clip-path: inset(0% 14% 46% 14% round 8px);
 }
 
-.pde-card.state-settled {
+/* Phase 2: wings unfold outward -> top fold & Dec 16 blueprint header open */
+.pde-sheet-shell.phase-unfold-2 .pde-paper-border {
   opacity: 1;
-  transform: translateY(0) scale(1) rotateX(0deg);
+  pointer-events: none;
+  transform: scale(0.94) rotateX(4deg) translateY(0px);
+  clip-path: inset(0% 0% 31% 0% round 8px);
 }
 
-.pde-flap {
+/* Phase 3: lower fold flattens smoothly -> full paper sheet open */
+.pde-sheet-shell.phase-settled .pde-paper-border {
+  opacity: 1;
+  pointer-events: auto;
+  transform: scale(1) rotateX(0deg) translateY(0px);
+  clip-path: inset(0% 0% 0% 0% round 8px);
+}
+
+.pde-paper-border .border-glow-inner {
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.pde-paper-sheet {
+  position: relative;
+  width: 100%;
+  padding: 40px 44px 36px;
+  display: grid;
+  gap: 22px;
+  background: var(--pde-paper);
+  background-image:
+    linear-gradient(180deg, var(--pde-paper-tint) 0%, var(--pde-paper) 16%),
+    repeating-linear-gradient(
+      0deg,
+      transparent 0,
+      transparent 35px,
+      rgba(31, 56, 82, 0.018) 35px,
+      rgba(31, 56, 82, 0.018) 36px
+    );
+}
+
+@media (max-width: 640px) {
+  .pde-paper-sheet {
+    padding: 28px 22px 26px;
+    gap: 18px;
+  }
+}
+
+/* 3D Origami Top Wing Flap (folds down & opens naturally like unfolded plane sheet) */
+.pde-origami-flap {
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 110px;
+  inset: 0 0 auto 0;
+  height: 140px;
   pointer-events: none;
+  z-index: 4;
   transform-origin: top center;
   backface-visibility: hidden;
-  border-radius: 28px 28px 0 0;
-  background: linear-gradient(180deg, rgba(133, 0, 255, 0.06), rgba(255, 255, 255, 0.92));
-  border-top: 1px solid rgba(133, 0, 255, 0.18);
+  background: linear-gradient(180deg, var(--pde-blue-soft) 0%, var(--pde-paper) 92%);
+  border-bottom: 1px solid var(--pde-crease);
   transition:
-    transform 950ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 700ms ease;
-  z-index: 2;
+    transform 880ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 620ms ease;
 }
 
-.pde-card.state-flight .pde-flap {
+.pde-sheet-shell.phase-flight .pde-origami-flap {
   transform: rotateX(0deg);
-  opacity: 0.95;
+  opacity: 0.98;
 }
 
-.pde-card.state-unfold .pde-flap {
-  transform: rotateX(-165deg);
+.pde-sheet-shell.phase-unfold-1 .pde-origami-flap {
+  transform: rotateX(-115deg);
+  opacity: 0.7;
+}
+
+.pde-sheet-shell.phase-unfold-2 .pde-origami-flap,
+.pde-sheet-shell.phase-settled .pde-origami-flap {
+  transform: rotateX(-178deg);
   opacity: 0;
 }
 
-.pde-card.state-settled .pde-flap {
-  display: none;
+/* Subtle paper crease memory across unfolded sheet */
+.pde-creases {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  transition: opacity 900ms ease;
 }
 
-.pde-countdown-band {
-  margin-top: 10px;
-  margin-bottom: 4px;
-  padding: 12px 14px;
-  border-radius: 16px;
-  background: #F4FAF6;
-  border: 1px solid rgba(21, 128, 61, 0.22);
+.pde-sheet-shell.phase-settled .pde-creases {
+  opacity: 0.28;
+}
+
+.pde-crease-v {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background: linear-gradient(180deg, var(--pde-crease), transparent 36%, var(--pde-crease) 52%, transparent 88%);
+}
+
+.pde-crease-h {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 49%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--pde-crease) 22%, var(--pde-crease) 78%, transparent);
+}
+
+/* Top header split: Confirmation left, interactive Hairline folio figure right */
+.pde-paper-top {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 156px;
+  gap: 20px;
+  align-items: center;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--pde-rule);
+}
+
+@media (max-width: 640px) {
+  .pde-paper-top {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .pde-folio-slot {
+    justify-self: start;
+  }
+}
+
+.pde-top-copy {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.pde-status-line {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--pde-blue);
+}
+
+.pde-title {
+  margin: 0;
+  font-size: clamp(1.65rem, 3.2vw, 2.15rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  overflow-wrap: break-word;
+  min-width: 0;
+  color: var(--pde-ink);
+}
+
+.pde-sub {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--pde-ink-2);
+}
+
+/* Hairline Isometric Folio illustration styling */
+.pde-folio-slot {
+  width: 156px;
+  height: 124px;
+  display: grid;
+  place-items: center;
+}
+
+.hl-folio {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  cursor: default;
+}
+
+.hl-folio .hl-sil {
+  fill: var(--pde-paper);
+  stroke: var(--pde-blue-deep);
+  stroke-width: 1.45;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 160ms ease;
+}
+
+.hl-folio .hl-sil.is-hi {
+  stroke: var(--pde-blue);
+  stroke-width: 1.8;
+}
+
+.hl-folio .hl-cr {
+  fill: none;
+  stroke: var(--pde-muted);
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hl-folio .hl-nf.hl-lo {
+  fill: none;
+  stroke: var(--pde-rule-strong);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+
+/* Bluish December 16 schedule ruled band (no nested heavy box shadow) */
+.pde-schedule-band {
+  position: relative;
+  z-index: 2;
+  padding: 15px 18px;
+  border-radius: 6px;
+  background: var(--pde-blue-soft);
+  border-left: 3px solid var(--pde-blue);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 14px;
+  gap: 10px 18px;
 }
 
-.pde-actions {
+.pde-schedule-copy {
+  display: grid;
+  gap: 2px;
+}
+
+.pde-schedule-copy strong {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--pde-blue-deep);
+}
+
+.pde-schedule-copy span {
+  font-size: 13px;
+  color: var(--pde-muted);
+}
+
+.pde-counter-units {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--pde-blue-deep);
+}
+
+/* Ruled Paper Ledger (NOT nested cards inside a card) */
+.pde-ledger {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+  gap: 24px 32px;
+  padding: 4px 0 8px;
+  transition:
+    opacity 540ms ease,
+    transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pde-ledger.no-referral {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (max-width: 680px) {
+  .pde-ledger {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+}
+
+.pde-sheet-shell.phase-flight .pde-ledger,
+.pde-sheet-shell.phase-unfold-1 .pde-ledger,
+.pde-sheet-shell.phase-unfold-2 .pde-ledger {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.pde-sheet-shell.phase-settled .pde-ledger {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.pde-ledger-rows {
+  display: grid;
+  min-width: 0;
+}
+
+.pde-ledger-row {
   display: flex;
-  flex-wrap: wrap;
+  justify-content: space-between;
   align-items: center;
-  gap: 10px;
-  margin-top: 4px;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--pde-rule);
+  font-size: 14px;
+  color: var(--pde-ink-2);
+}
+
+.pde-ledger-row:first-child {
+  padding-top: 2px;
+}
+
+.pde-ledger-row.is-total {
+  border-bottom: 1.5px solid var(--pde-rule-strong);
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--pde-blue-deep);
+}
+
+.pde-ledger-row code {
+  font-family: var(--pde-mono);
+  font-size: 12px;
+  color: var(--pde-ink);
+}
+
+.pde-discount-blue {
+  color: var(--pde-blue);
+  font-weight: 700;
+}
+
+/* Clean archival referral block beside the ledger rules */
+.pde-referral-col {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 8px;
+  padding-left: 24px;
+  border-left: 1px solid var(--pde-rule);
+}
+
+@media (max-width: 680px) {
+  .pde-referral-col {
+    padding-left: 0;
+    padding-top: 14px;
+    border-left: 0;
+    border-top: 1px solid var(--pde-rule);
+  }
+}
+
+.pde-referral-col span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pde-blue-deep);
+}
+
+.pde-referral-col .ref-code {
+  margin: 0;
+  font-family: var(--pde-mono);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--pde-ink);
+}
+
+.pde-referral-col .ref-link {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.pde-referral-col .ref-link code {
+  flex: 1;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--pde-mono);
+  font-size: 12px;
+  padding: 9px 11px;
+  border-radius: 6px;
+  border: 1px solid var(--pde-rule);
+  background: var(--pde-paper-tint);
+  color: var(--pde-ink-2);
+}
+
+.pde-referral-col .ref-link .btn {
+  flex: none;
+}
+
+/* Wide single primary action button (no replay animation button) */
+.pde-actions {
+  position: relative;
+  z-index: 2;
+  padding-top: 4px;
+}
+
+.pde-home-btn {
+  width: 100%;
+  justify-content: center;
+  min-height: 48px;
+  font-size: 15px;
+  font-weight: 700;
+  border-radius: 10px;
+}
+
+.pde-stage a:focus-visible,
+.pde-stage button:focus-visible {
+  outline: 2px solid var(--pde-blue);
+  outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  header.nav {
+    opacity: 1 !important;
+    transform: translateX(-50%) !important;
+    transition: none !important;
+    pointer-events: auto !important;
+  }
   .pde-plane-layer,
-  .pde-stage-hud,
-  .pde-flap {
+  .pde-origami-flap {
     display: none !important;
   }
-  .pde-card,
-  .pde-card.state-flight,
-  .pde-card.state-unfold,
-  .pde-card.state-settled {
+  .pde-paper-border,
+  .pde-sheet-shell.phase-flight .pde-paper-border,
+  .pde-sheet-shell.phase-unfold-1 .pde-paper-border,
+  .pde-sheet-shell.phase-unfold-2 .pde-paper-border,
+  .pde-sheet-shell.phase-settled .pde-paper-border {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    transition: none !important;
+    pointer-events: auto !important;
+  }
+  .pde-ledger {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
-    pointer-events: auto !important;
   }
 }

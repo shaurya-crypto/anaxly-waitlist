@@ -1,5 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { Check } from 'lucide-react'
+import { HairlinePassDesk } from '../components/HairlineIllustrations'
 import {
   createCheckoutOrder,
   createTokenPackOrder,
@@ -379,241 +381,288 @@ export default function Join() {
     )
   }
 
+  const activeSeal: 0 | 1 | 2 = appliedCode?.ok ? 2 : otpStep === 'verified' ? 1 : 0
+
   return (
-    <div className="auth">
-      <div className="auth-card beam">
-        {done?.kind === 'reserved' ? (
-          <>
-            <p className="eyebrow">You're on the list</p>
-            <h1>Seat reserved: {chosen.name}</h1>
-            <p className="auth-sub">
-              Your email <b>{email}</b> is verified and saved. We emailed your waitlist confirmation from <b>support@anaxly.in</b>.
+    <div className="auth enroll-stage">
+      <div className="enroll-sheet">
+        <aside className="enroll-aside" aria-label="Course pass preview">
+          <div className="enroll-aside-top">
+            <p className="enroll-kicker">
+              {isTokenPack ? 'Top-up balance' : crash ? '60-day CBSE programme' : isPaidPlan ? 'Early access pass' : 'Batch registration'}
             </p>
-            {myReferralCode && (
-              <div className="field referral-share">
-                <span>Your referral code (friends get 10% off)</span>
-                <p className="ref-code">{myReferralCode}</p>
-                <p className="auth-sub" style={{ fontSize: 13 }}>Share this link with classmates:</p>
-                <div className="ref-link">
-                  <code>{shareLink}</code>
-                  <button type="button" className="btn btn-ghost md" onClick={copyLink}><span>{copied ? 'Copied' : 'Copy'}</span></button>
-                </div>
+            <h2 className="enroll-aside-title">{isTokenPack ? tokenPack!.name : chosen.name}</h2>
+            <p className="enroll-aside-price">
+              {isTokenPack
+                ? `${formatInr(basePaise)} one-time`
+                : crash
+                ? `${formatInr(basePaise)} one-time fee`
+                : plan === 'free'
+                ? 'Free waitlist seat'
+                : `₹${(cycle === 'annual' ? chosen.annual : chosen.monthly).toLocaleString('en-IN')}/mo`}
+            </p>
+          </div>
+
+          <div className="enroll-figure-box">
+            <HairlinePassDesk activeSeal={activeSeal} />
+          </div>
+
+          <dl className="enroll-specs">
+            <div>
+              <dt>Step 1</dt>
+              <dd>{otpStep === 'verified' ? 'Email verified' : '6-digit email verification'}</dd>
+            </div>
+            {!isTokenPack && (
+              <div>
+                <dt>Step 2</dt>
+                <dd>{appliedCode?.ok ? `Code ${appliedCode.code} applied` : 'Optional promo or referral code'}</dd>
               </div>
             )}
-            <Link to={changeTo} className="btn btn-ghost md"><span>Change plan</span></Link>
-          </>
-        ) : (
-          <>
-            <p className="eyebrow">{isTokenPack ? 'Token pack checkout' : isPaidPlan ? 'Early Access Checkout' : 'Join the waitlist'}</p>
-            <h1>{isTokenPack ? `Buy ${tokenPack!.name}` : crash ? `Enrol in the ${chosen.name}` : isPaidPlan ? `Subscribe to ${chosen.name}` : 'Reserve your free seat'}</h1>
-            <p className="auth-sub">
-              Verify your email with a 6-digit code, then {isTokenPack ? 'pay securely via Razorpay. These tokens never expire.' : crash ? 'pay securely via Razorpay for this one-time 60-day course.' : isPaidPlan ? 'apply an optional code and pay securely via Razorpay. Your plan renews manually.' : 'lock in your free spot.'}
-            </p>
+            <div>
+              <dt>Schedule</dt>
+              <dd>{crash ? 'Classes start 16 December' : 'Activated immediately after checkout'}</dd>
+            </div>
+            <div>
+              <dt>Billing</dt>
+              <dd>One-time checkout with no auto-renewal</dd>
+            </div>
+          </dl>
+        </aside>
 
-            <form onSubmit={handlePaySubmit}>
-              {/* Plan & Cycle */}
-              <div className="field">
-                <span>Selected plan</span>
-                <p className="auth-sub" style={{ fontSize: 14, margin: 0 }}>
-                  <b>{isTokenPack ? tokenPack!.name : chosen.name}</b> — {isTokenPack
-                    ? `${tokenPack!.tokens.toLocaleString('en-IN')} tokens · never expire · ${formatInr(basePaise)}`
-                    : crash ? `${formatInr(basePaise)} one-time · 60 days`
-                    : plan === 'free' ? '50 tokens one time · not a monthly refresh'
-                    : `₹${(cycle === 'annual' ? chosen.annual : chosen.monthly).toLocaleString('en-IN')}/mo (${cycle === 'annual' ? `${formatInr(basePaise)}/yr` : 'billed monthly'})`}
-                  {!isTokenPack && <> {' · '}<Link className="plain-link" to="/reserve">Change</Link></>}
-                </p>
-              </div>
-
-              {isPaidPlan && !crash && !isTokenPack && (
-                <div className="cycle" role="group" aria-label="Billing cycle">
-                  {(['monthly', 'annual'] as const).map((c) => (
-                    <button key={c} type="button" aria-pressed={cycle === c} className={cycle === c ? 'on' : ''} onClick={() => setCycle(c)}>
-                      {c === 'monthly' ? 'Monthly' : 'Annual (one payment for 12 months)'}
-                    </button>
-                  ))}
+        <div className="enroll-form-pane">
+          {done?.kind === 'reserved' ? (
+            <>
+              <p className="enroll-kicker">Registration confirmed</p>
+              <h1>Seat reserved: {chosen.name}</h1>
+              <p className="auth-sub">
+                Your email <b>{email}</b> is verified and saved. We emailed your waitlist confirmation from <b>support@anaxly.in</b>.
+              </p>
+              {myReferralCode && (
+                <div className="field referral-share">
+                  <span>Your referral code (friends get 10% off)</span>
+                  <p className="ref-code">{myReferralCode}</p>
+                  <p className="auth-sub" style={{ fontSize: 13 }}>Share this link with classmates:</p>
+                  <div className="ref-link">
+                    <code>{shareLink}</code>
+                    <button type="button" className="btn btn-ghost md" onClick={copyLink}><span>{copied ? 'Copied' : 'Copy'}</span></button>
+                  </div>
                 </div>
               )}
+              <Link to={changeTo} className="btn btn-ghost md"><span>Change plan</span></Link>
+            </>
+          ) : (
+            <>
+              <p className="enroll-kicker">{isTokenPack ? 'Token pack checkout' : isPaidPlan ? 'Early access checkout' : 'Join the waitlist'}</p>
+              <h1>{isTokenPack ? `Buy ${tokenPack!.name}` : crash ? `Enrol in the ${chosen.name}` : isPaidPlan ? `Subscribe to ${chosen.name}` : 'Reserve your free seat'}</h1>
+              <p className="auth-sub">
+                Verify your email with a 6-digit code, then {isTokenPack ? 'pay securely via Razorpay. These tokens never expire.' : crash ? 'complete one-time Razorpay checkout for the 60-day course.' : isPaidPlan ? 'apply an optional code and pay securely via Razorpay. Your plan renews manually.' : 'lock in your free spot.'}
+              </p>
 
-              {/* Step 1: Email + OTP Verification */}
-              <div className="field">
-                <span>1. Verify your email</span>
-                <div className="inline-row">
-                  <input
-                    type="email"
-                    required
-                    aria-label="Email address"
-                    autoComplete="email"
-                    autoFocus
-                    placeholder="you@email.com"
-                    value={email}
-                    disabled={otpStep === 'verified'}
-                    onChange={(e) => handleEmailChange(e.target.value)}
-                  />
-                  {otpStep === 'verified' ? (
-                    <button type="button" className="btn btn-ghost md" onClick={() => handleEmailChange(email)}>
-                      <span>Change</span>
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      className="btn btn-ghost md"
-                      disabled={otpStep === 'sending' || cooldown > 0}
-                      onClick={handleSendOtp}
-                    >
-                      <span>
-                        {otpStep === 'sending'
-                          ? 'Sending…'
-                          : cooldown > 0
-                          ? `Wait ${cooldown}s`
-                          : otpStep === 'sent'
-                          ? 'Resend'
-                          : 'Send OTP'}
-                      </span>
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              {(otpStep === 'sent' || otpStep === 'verifying') && (
+              <form onSubmit={handlePaySubmit}>
                 <div className="field">
-                  <span>Enter 6-digit OTP sent from no-reply@anaxly.in</span>
+                  <span>Selected plan</span>
+                  <p className="auth-sub" style={{ fontSize: 14, margin: 0 }}>
+                    <b>{isTokenPack ? tokenPack!.name : chosen.name}</b> — {isTokenPack
+                      ? `${tokenPack!.tokens.toLocaleString('en-IN')} tokens, never expire, ${formatInr(basePaise)}`
+                      : crash ? `${formatInr(basePaise)} one-time for 60 days`
+                      : plan === 'free' ? '50 starter tokens (one time)'
+                      : `₹${(cycle === 'annual' ? chosen.annual : chosen.monthly).toLocaleString('en-IN')}/mo (${cycle === 'annual' ? `${formatInr(basePaise)}/yr` : 'billed monthly'})`}
+                    {!isTokenPack && <> <Link className="plain-link" to="/reserve">Change plan</Link></>}
+                  </p>
+                </div>
+
+                {isPaidPlan && !crash && !isTokenPack && (
+                  <div className="cycle" role="group" aria-label="Billing cycle">
+                    {(['monthly', 'annual'] as const).map((c) => (
+                      <button key={c} type="button" aria-pressed={cycle === c} className={cycle === c ? 'on' : ''} onClick={() => setCycle(c)}>
+                        {c === 'monthly' ? 'Monthly' : 'Annual (12 months)'}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                <div className="field">
+                  <span>1. Verify your email</span>
+                  <div className="inline-row">
+                    <input
+                      type="email"
+                      required
+                      aria-label="Email address"
+                      autoComplete="email"
+                      autoFocus
+                      placeholder="you@email.com"
+                      value={email}
+                      disabled={otpStep === 'verified'}
+                      onChange={(e) => handleEmailChange(e.target.value)}
+                    />
+                    {otpStep === 'verified' ? (
+                      <button type="button" className="btn btn-ghost md" onClick={() => handleEmailChange(email)}>
+                        <span>Change</span>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        className="btn btn-ghost md"
+                        disabled={otpStep === 'sending' || cooldown > 0}
+                        onClick={handleSendOtp}
+                      >
+                        <span>
+                          {otpStep === 'sending'
+                            ? 'Sending…'
+                            : cooldown > 0
+                            ? `Wait ${cooldown}s`
+                            : otpStep === 'sent'
+                            ? 'Resend'
+                            : 'Send OTP'}
+                        </span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {(otpStep === 'sent' || otpStep === 'verifying') && (
+                  <div className="field">
+                    <span>Enter 6-digit OTP sent from no-reply@anaxly.in</span>
+                    <div className="inline-row">
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        autoComplete="one-time-code"
+                        aria-label="6-digit verification code"
+                        maxLength={6}
+                        placeholder="6-digit code"
+                        value={otp}
+                        onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                      />
+                      <button
+                        type="button"
+                        className="btn btn-primary md"
+                        disabled={otpStep === 'verifying' || otp.length !== 6}
+                        onClick={handleVerifyOtp}
+                      >
+                        <span>{otpStep === 'verifying' ? 'Checking…' : 'Verify'}</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {otpStep === 'verified' && (
+                  <p className="verified-note">
+                    <Check size={14} strokeWidth={2.5} aria-hidden="true" />
+                    <span>Email verified</span>
+                  </p>
+                )}
+
+                {!isTokenPack && <div className="field">
+                  <span>
+                    {isPaidPlan ? '2. Referral or discount code' : '2. Referral code'}{' '}
+                    <small>(optional, single code per checkout)</small>
+                  </span>
                   <div className="inline-row">
                     <input
                       type="text"
-                      inputMode="numeric"
-                      autoComplete="one-time-code"
-                      aria-label="6-digit verification code"
-                      maxLength={6}
-                      placeholder="6-digit code"
-                      value={otp}
-                      onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                      aria-label="Discount or referral code"
+                      placeholder={isPaidPlan ? 'e.g. ANAXLYP200 or 7F3A9C21' : 'e.g. 7F3A9C21'}
+                      value={codeInput}
+                      maxLength={32}
+                      autoCapitalize="characters"
+                      disabled={Boolean(appliedCode?.ok)}
+                      onChange={(e) => {
+                        const v = e.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, '')
+                        setCodeInput(v)
+                        if (codeError) setCodeError(null)
+                      }}
                     />
-                    <button
-                      type="button"
-                      className="btn btn-primary md"
-                      disabled={otpStep === 'verifying' || otp.length !== 6}
-                      onClick={handleVerifyOtp}
-                    >
-                      <span>{otpStep === 'verifying' ? 'Checking…' : 'Verify'}</span>
-                    </button>
+                    {appliedCode?.ok ? (
+                      <button type="button" className="btn btn-ghost md" onClick={handleRemoveCode}>
+                        <span>Remove</span>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        className="btn btn-ghost md"
+                        disabled={codeBusy || !codeInput.trim()}
+                        onClick={handleApplyCode}
+                      >
+                        <span>{codeBusy ? 'Checking…' : 'Apply'}</span>
+                      </button>
+                    )}
                   </div>
-                </div>
-              )}
-
-              {otpStep === 'verified' && (
-                <p className="verified-pill">✓ Email verified</p>
-              )}
-
-              {/* Step 2: Single Referral / Discount Code ("One code, one use") */}
-              {!isTokenPack && <div className="field">
-                <span>
-                  {isPaidPlan ? '2. Referral or Discount Code' : '2. Referral Code'}{' '}
-                  <small>(optional · one code, one use)</small>
-                </span>
-                <div className="inline-row">
-                  <input
-                    type="text"
-                    aria-label="Discount or referral code"
-                    placeholder={isPaidPlan ? 'e.g. EARLY10 or 7F3A9C21' : 'e.g. 7F3A9C21'}
-                    value={codeInput}
-                    maxLength={32}
-                    autoCapitalize="characters"
-                    disabled={Boolean(appliedCode?.ok)}
-                    onChange={(e) => {
-                      const v = e.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, '')
-                      setCodeInput(v)
-                      if (codeError) setCodeError(null)
-                    }}
-                  />
-                  {appliedCode?.ok ? (
-                    <button type="button" className="btn btn-ghost md" onClick={handleRemoveCode}>
-                      <span>Remove</span>
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      className="btn btn-ghost md"
-                      disabled={codeBusy || !codeInput.trim()}
-                      onClick={handleApplyCode}
-                    >
-                      <span>{codeBusy ? 'Checking…' : 'Apply'}</span>
-                    </button>
+                  {appliedCode?.ok && appliedCode.label && (
+                    <p className="blue-ok-note" style={{ fontSize: 13 }}>
+                      <Check size={14} strokeWidth={2.5} aria-hidden="true" />
+                      <span>{appliedCode.label} applied{isPaidPlan && discountPaise > 0 ? ` (−${formatInr(discountPaise)})` : ''}.</span>
+                    </p>
                   )}
-                </div>
-                {appliedCode?.ok && appliedCode.label && (
-                  <p className="ok-text" style={{ fontSize: 13 }}>
-                    ✓ {appliedCode.label} applied{isPaidPlan && discountPaise > 0 ? ` (−${formatInr(discountPaise)})` : ''}. No code stacking.
-                  </p>
-                )}
-                {codeError && <p className="err">{codeError}</p>}
-              </div>}
+                  {codeError && <p className="err">{codeError}</p>}
+                </div>}
 
-              {/* Order Summary for Paid Plans */}
-              {(isPaidPlan || isTokenPack) && (
-                <div className="summary-box">
-                  <div>
-                    <span>{isTokenPack ? `${tokenPack!.name} · ${tokenPack!.tokens} tokens` : crash ? `${chosen.name} (60-day course)` : `${chosen.name} (${cycle})`}</span>
-                    <span>{formatInr(basePaise)}</span>
-                  </div>
-                  {discountPaise > 0 && appliedCode?.code && (
-                    <div className="ok-text">
-                      <span>Code {appliedCode.code}</span>
-                      <span>−{formatInr(discountPaise)}</span>
+                {(isPaidPlan || isTokenPack) && (
+                  <div className="summary-ledger">
+                    <div>
+                      <span>{isTokenPack ? `${tokenPack!.name} (${tokenPack!.tokens} tokens)` : crash ? `${chosen.name} (60-day course)` : `${chosen.name} (${cycle})`}</span>
+                      <span>{formatInr(basePaise)}</span>
                     </div>
-                  )}
-                  <div className="summary-total">
-                    <span>Total due today</span>
-                    <span>{formatInr(displayFinalPaise)}</span>
+                    {discountPaise > 0 && appliedCode?.code && (
+                      <div className="blue-ok-text">
+                        <span>Code {appliedCode.code}</span>
+                        <span>−{formatInr(discountPaise)}</span>
+                      </div>
+                    )}
+                    <div className="summary-total">
+                      <span>Total due today</span>
+                      <span>{formatInr(displayFinalPaise)}</span>
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
 
-              <p className="auth-sub consent" style={{ fontSize: 13 }}>
-                By continuing, you agree to our <Link to="/terms">Terms</Link> and <Link to="/privacy">Privacy Policy</Link>.
-              </p>
+                <p className="auth-sub consent" style={{ fontSize: 13 }}>
+                  By continuing, you agree to our <Link to="/terms">Terms</Link> and <Link to="/privacy">Privacy Policy</Link>.
+                </p>
 
-              {errorMsg && <p className="err">{errorMsg}</p>}
+                {errorMsg && <p className="err">{errorMsg}</p>}
 
-              <button
-                type="submit"
-                className="btn btn-primary md"
-                disabled={otpStep !== 'verified' || busyMode !== 'idle'}
-              >
-                <span>
-                  {busyMode === 'paying'
-                    ? 'Opening Razorpay…'
-                    : busyMode === 'verifying_payment'
-                    ? 'Confirming subscription…'
-                    : busyMode === 'reserving'
-                    ? 'Reserving seat…'
-                    : isTokenPack
-                    ? `Pay ${formatInr(displayFinalPaise)} & Add Tokens`
-                    : crash
-                    ? `Pay ${formatInr(displayFinalPaise)} & Enrol`
-                    : isPaidPlan
-                    ? `Pay ${formatInr(displayFinalPaise)} & Activate Seat`
-                    : 'Join Free Waitlist'}
-                </span>
-              </button>
+                <button
+                  type="submit"
+                  className="btn btn-primary md enroll-submit-btn"
+                  disabled={otpStep !== 'verified' || busyMode !== 'idle'}
+                >
+                  <span>
+                    {busyMode === 'paying'
+                      ? 'Opening Razorpay…'
+                      : busyMode === 'verifying_payment'
+                      ? 'Confirming subscription…'
+                      : busyMode === 'reserving'
+                      ? 'Reserving seat…'
+                      : isTokenPack
+                      ? `Pay ${formatInr(displayFinalPaise)} and add tokens`
+                      : crash
+                      ? `Pay ${formatInr(displayFinalPaise)} and enrol`
+                      : isPaidPlan
+                      ? `Pay ${formatInr(displayFinalPaise)} and activate seat`
+                      : 'Join Free Waitlist'}
+                  </span>
+                </button>
 
-              {isPaidPlan && !isTokenPack && (
-                <>
-                  <div className="or-divider" aria-hidden="true">
-                    <span>OR</span>
-                  </div>
-                  <button
-                    type="button"
-                    className="btn-dull"
-                    disabled={otpStep !== 'verified' || busyMode !== 'idle'}
-                    onClick={handleReserveOnly}
-                  >
-                    <span>Waitlist for FREE</span>
-                  </button>
-                </>
-              )}
-            </form>
-          </>
-        )}
+                {isPaidPlan && !isTokenPack && (
+                  <>
+                    <div className="or-divider" aria-hidden="true">
+                      <span>OR</span>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn-dull"
+                      disabled={otpStep !== 'verified' || busyMode !== 'idle'}
+                      onClick={handleReserveOnly}
+                    >
+                      <span>Waitlist for free</span>
+                    </button>
+                  </>
+                )}
+              </form>
+            </>
+          )}
+        </div>
       </div>
     </div>
   )
