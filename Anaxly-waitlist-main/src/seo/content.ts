@@ -57,20 +57,36 @@ export const SOCIAL_PROFILES = [
 
 export const X_HANDLE = '@Anaxlyofficial'
 
-/** Founder details as provided by the founder. Used by /about and the Person JSON-LD. */
+/** Founder & Co-Founder details used by /about, Person JSON-LD, and llms.txt. */
 export const FOUNDER = {
+  name: 'Bajrang Saran',
+  givenName: 'Bajrang',
+  jobTitle: 'Founder & CEO',
+  quote: 'Ambition is the engine, but industry is the fuel. Dreams only move when you do.',
+  profiles: [] as { label: string; url: string }[],
+  story: [
+    'Few people embody this line as completely as Bajrang Saran.',
+    'He is the founder of Anaxly, and his vision was not born in a boardroom — it was born in a classroom. Studying through an American program while living in India, he saw two worlds side by side. One full of opportunity, the other full of untapped potential. He understood, earlier than most, exactly where the Indian education system was holding its students back.',
+    'Most people would have stopped at noticing the problem. Bajrang decided to solve it.',
+    'That one decision became Anaxly — a startup built from lived experience, not just an idea. And he doesn’t stop there. Alongside Anaxly, he is building two other ventures, carrying the weight of an entrepreneur while still showing up every day as a disciplined scholar.',
+    'Ambitious, but never restless. Industrious, but never without curiosity.',
+    'Bajrang doesn’t chase his dreams. He moves with them — steadily, purposefully, and always forward.',
+  ],
+}
+
+export const CO_FOUNDER = {
   name: 'Shaurya Prabhakar',
   givenName: 'Shaurya',
-  jobTitle: 'Founder & CTO',
+  jobTitle: 'Co-Founder & CTO',
   profiles: [
     { label: 'LinkedIn', url: 'https://www.linkedin.com/in/shaurya-prabhakar' },
     { label: 'GitHub', url: 'https://github.com/shaurya-crypto' },
     { label: 'Instagram', url: 'https://www.instagram.com/shaurya_shinner/' },
   ],
   story: [
-    'Shaurya Prabhakar is the founder and CTO of Anaxly, and he builds it while studying in Class 9. He has always been drawn to technology, especially problems that take him to the next level of difficulty, and he spends his time exploring robotics and AI/ML.',
-    'Before Anaxly he worked as a freelancer, which let him cover his own expenses while he learned.',
-    'Anaxly started with his own problem. Between school and learning new technologies, he often could not finish his syllabus on time, and he did not enjoy sitting through long, one-sided lecture videos on YouTube and other teaching platforms. He wanted a tutor that works through problems with you instead of talking at you.',
-    'To check that he was not alone, he surveyed around 175 students. Their problems were different, but they all pointed to one solution: someone who helps you cover the syllabus, gives you exam material and tools that improve your marks, and still leaves you time for everything else. Anaxly is built to be that.',
+    'Shaurya Prabhakar is the co-founder and CTO of Anaxly, architecting its live Socratic AI engine and interactive chalkboard while studying in Class 9. Drawn early to hard engineering problems, he spends his time building across robotics, artificial intelligence, and machine learning.',
+    'Before co-founding Anaxly, he worked as an independent freelance developer, funding his own learning and hardware experiments while honing full-stack systems.',
+    'Anaxly began with a problem he lived every day: balancing school with deep technical learning meant long, one-sided video lectures never fit. He wanted an interactive tutor that reasons through derivations and graphs alongside the student instead of talking at them.',
+    'To validate that need, he surveyed around 175 students. Their struggles differed, but every insight converged on the same answer — a personal tutor that helps finish the syllabus on time, sharpens exam technique, and leaves room for the rest of life.',
   ],
 }

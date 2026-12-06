@@ -1,5 +1,5 @@
 import { CRASH_COURSES } from '../lib/plans'
-import { FOUNDER, SOCIAL_PROFILES } from './content'
+import { CO_FOUNDER, FOUNDER, SOCIAL_PROFILES } from './content'
 
 /** Canonical origin. apex anaxly.in redirects here. */
 export const SITE = 'https://www.anaxly.in'
@@ -18,6 +18,7 @@ const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`
 
 const ORG_ID = `${SITE}/#org`
 const FOUNDER_ID = `${SITE}/about#founder`
+const COFOUNDER_ID = `${SITE}/about#cofounder`
 
 export const SITE_JSON_LD = {
   '@context': 'https://schema.org',
@@ -31,7 +32,7 @@ export const SITE_JSON_LD = {
       description:
         'Anaxly is a personal AI tutor for CBSE students in India that teaches Maths and Science one-on-one, live on an interactive chalkboard.',
       areaServed: 'IN',
-      founder: { '@id': FOUNDER_ID },
+      founder: [{ '@id': FOUNDER_ID }, { '@id': COFOUNDER_ID }],
       email: 'support@anaxly.in',
       sameAs: SOCIAL_PROFILES.map((p) => p.url),
       contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: 'support@anaxly.in', areaServed: 'IN', availableLanguage: 'en' },
@@ -184,8 +185,8 @@ export const ROUTES: RouteMeta[] = [
   },
   {
     path: '/about',
-    title: 'About Anaxly – Founded by Shaurya Prabhakar | Anaxly',
-    description: 'Why Anaxly exists: founder and CTO Shaurya Prabhakar, a Class 9 student, surveyed around 175 students and built an AI tutor that helps cover the CBSE syllabus.',
+    title: 'About Anaxly – Bajrang Saran (Founder & CEO) & Shaurya Prabhakar (Co-Founder & CTO) | Anaxly',
+    description: 'Meet Anaxly’s leadership: Founder & CEO Bajrang Saran and Co-Founder & CTO Shaurya Prabhakar, building a 1-on-1 Socratic AI tutor for CBSE Classes 9–12.',
     jsonLd: [
       {
         '@context': 'https://schema.org',
@@ -193,15 +194,47 @@ export const ROUTES: RouteMeta[] = [
         url: `${SITE}/about`,
         name: 'About Anaxly',
         about: { '@id': ORG_ID },
-        mainEntity: {
-          '@type': 'Person',
-          '@id': FOUNDER_ID,
-          name: FOUNDER.name,
-          jobTitle: FOUNDER.jobTitle,
-          sameAs: FOUNDER.profiles.map((p) => p.url),
-          worksFor: { '@id': ORG_ID },
-          knowsAbout: ['Artificial intelligence', 'Machine learning', 'Robotics', 'Software development'],
-        },
+        mainEntity: [
+          {
+            '@type': 'Person',
+            '@id': FOUNDER_ID,
+            name: FOUNDER.name,
+            jobTitle: FOUNDER.jobTitle,
+            worksFor: { '@id': ORG_ID },
+            knowsAbout: ['EdTech', 'Entrepreneurship', 'Education', 'Product Strategy'],
+          },
+          {
+            '@type': 'Person',
+            '@id': COFOUNDER_ID,
+            name: CO_FOUNDER.name,
+            jobTitle: CO_FOUNDER.jobTitle,
+            sameAs: CO_FOUNDER.profiles.map((p) => p.url),
+            worksFor: { '@id': ORG_ID },
+            knowsAbout: ['Artificial intelligence', 'Machine learning', 'Robotics', 'Software development'],
+          },
+        ],
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: [
+          {
+            '@type': 'Question',
+            name: 'Who is the founder and CEO of Anaxly?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'Bajrang Saran is the Founder and CEO of Anaxly. Studying through an American program while living in India, he founded Anaxly from classroom experience to help Indian students unlock their potential.',
+            },
+          },
+          {
+            '@type': 'Question',
+            name: 'Who is the co-founder and CTO of Anaxly?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'Shaurya Prabhakar is the Co-Founder and CTO of Anaxly. Building Anaxly while studying in Class 9, he leads its Socratic AI engine, live chalkboard architecture, and student-validated product design.',
+            },
+          },
+        ],
       },
       breadcrumbs(HOME_CRUMB, ['About', '/about']),
     ],

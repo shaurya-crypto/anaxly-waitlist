@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import Breadcrumbs from '../components/Breadcrumbs'
-import { FOUNDER, SOCIAL_PROFILES } from '../seo/content'
+import { CO_FOUNDER, FOUNDER, SOCIAL_PROFILES } from '../seo/content'
 
 const h2 = 'font-sans text-3xl sm:text-4xl font-extrabold text-[var(--ink-primary)] tracking-tight'
 const card = 'rounded-3xl border border-[var(--border-subtle)] bg-white p-6 sm:p-8 shadow-xs'
@@ -19,19 +19,32 @@ export default function About() {
         <Breadcrumbs items={[{ name: 'Home', path: '/' }, { name: 'About', path: '/about' }]} />
         <section className="text-center max-w-3xl mx-auto space-y-4">
           <p className="eyebrow">About Anaxly</p>
-          <h1 className="font-sans text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.12]">Built by a student, for students</h1>
+          <h1 className="font-sans text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.12]">Built by students, for students</h1>
           <p className="text-base sm:text-lg font-medium text-[var(--ink-secondary)] leading-relaxed">
-            Anaxly is a personal AI tutor for CBSE Maths and Science. It was started by {FOUNDER.name}, a Class 9 student
-            who wanted a better way to finish the syllabus than long, one-sided video lectures.
+            Anaxly is a personal AI tutor for CBSE Maths and Science, led by {FOUNDER.name} ({FOUNDER.jobTitle}) and{' '}
+            {CO_FOUNDER.name} ({CO_FOUNDER.jobTitle}) to replace one-sided video lectures with live 1-on-1 Socratic teaching.
           </p>
         </section>
 
-        <section className="mt-16">
-          <div className={card}>
+        <section className="mt-16 space-y-6">
+          <div className={card} id="founder">
             <p className="text-xs font-black uppercase tracking-wider text-[var(--accent-warm)]">{FOUNDER.jobTitle}</p>
             <h2 className="text-2xl font-bold mt-1">{FOUNDER.name}</h2>
+            <blockquote className="mt-3 text-base italic text-[var(--ink-primary)] border-l-2 border-[var(--accent-primary)] pl-4">
+              &ldquo;{FOUNDER.quote}&rdquo;
+            </blockquote>
+            <div className="mt-4 space-y-3 text-[var(--ink-secondary)] leading-relaxed">
+              {FOUNDER.story.map((para) => (
+                <p key={para.slice(0, 24)}>{para}</p>
+              ))}
+            </div>
+          </div>
+
+          <div className={card} id="cofounder">
+            <p className="text-xs font-black uppercase tracking-wider text-[var(--accent-warm)]">{CO_FOUNDER.jobTitle}</p>
+            <h2 className="text-2xl font-bold mt-1">{CO_FOUNDER.name}</h2>
             <p className="mt-2 text-sm font-semibold">
-              {FOUNDER.profiles.map((p, i) => (
+              {CO_FOUNDER.profiles.map((p, i) => (
                 <span key={p.url}>
                   {i > 0 && ' · '}
                   <a className="plain-link" href={p.url} target="_blank" rel="noopener noreferrer me">{p.label}</a>
@@ -39,7 +52,7 @@ export default function About() {
               ))}
             </p>
             <div className="mt-4 space-y-3 text-[var(--ink-secondary)] leading-relaxed">
-              {FOUNDER.story.map((para) => (
+              {CO_FOUNDER.story.map((para) => (
                 <p key={para.slice(0, 24)}>{para}</p>
               ))}
             </div>
@@ -49,7 +62,7 @@ export default function About() {
         <section className="mt-20">
           <h2 className={`${h2} text-center mb-3`}>What did 175 students ask for?</h2>
           <p className="text-center text-[var(--ink-secondary)] max-w-2xl mx-auto mb-8">
-            Before building Anaxly, {FOUNDER.givenName} surveyed around 175 students. Their problems were different, but they pointed
+            Before building Anaxly, {CO_FOUNDER.givenName} surveyed around 175 students. Their problems were different, but they pointed
             to one solution:
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
