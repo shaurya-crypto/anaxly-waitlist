@@ -14,6 +14,14 @@ function render(template: string, r: RouteMeta): string {
   const url = canonicalFor(r)
   const head = [
     r.noindex ? '<meta name="robots" content="noindex, follow" />' : `<link rel="canonical" href="${url}" />`,
+    ...(r.noindex ? [] : [
+      `<link rel="alternate" hreflang="en-IN" href="${url}" />`,
+      `<link rel="alternate" hreflang="x-default" href="${url}" />`,
+    ]),
+    '<meta name="geo.region" content="IN" />',
+    '<meta name="geo.placename" content="India" />',
+    '<meta name="language" content="English" />',
+    '<meta name="keywords" content="Anaxly, Anaxly AI, Anaxly Tutor, Anaxaly, CBSE AI tutor, NCERT Maths Science tutor, Class 9 10 11 12 CBSE crash course, Bajrang Saran, Shaurya Prabhakar" />',
     '<meta property="og:site_name" content="Anaxly" />',
     '<meta property="og:type" content="website" />',
     '<meta property="og:locale" content="en_IN" />',
