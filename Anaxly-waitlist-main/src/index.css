@@ -15,13 +15,14 @@
 }
 
 @layer base { * { box-sizing: border-box; margin: 0; } }
-html { scroll-behavior: auto; }
+html { scroll-behavior: auto; overflow-x: clip; max-width: 100%; }
 body {
   font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   background: var(--canvas);
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
+  max-width: 100%;
 }
 main { position: relative; z-index: 1; }
 
@@ -161,8 +162,25 @@ main { position: relative; z-index: 1; }
   .float-card, .hero-curves, .corner, .badge-ring { display: none; }
 }
 @media (max-width: 640px) {
-  .stage { height: 330px; }
-  .orbit-card { transform: rotateY(calc(var(--i) * 60deg)) translateZ(220px); width: 160px; left: -80px; }
+  .nav { width: calc(100% - 20px); padding: 8px 10px 8px 16px; top: 10px; }
+  .nav .wordmark { font-size: 18px; }
+  .nav .btn.md { padding: 8px 13px; font-size: 13px; }
+  .hero { padding: 88px 16px 0; }
+  .hero-inner { gap: 18px; }
+  .hero-title { font-size: clamp(2.35rem, 11vw, 3.2rem); }
+  .hero-countdown-pill { padding: 10px 14px; gap: 6px 12px; width: 100%; max-width: 340px; }
+  .stage { height: 280px; margin-top: 16px; overflow: hidden; }
+  .stage-board { width: min(250px, 68vw); border-width: 7px; }
+  .orbit-card { transform: rotateY(calc(var(--i) * 60deg)) translateZ(162px); width: 138px; left: -69px; padding: 10px; border-radius: 14px; }
+  .orbit-card b { font-size: 13px; }
+  .orbit-card small { font-size: 11px; }
+  .video-sec { padding: 18px 16px 48px; }
+  .points { padding: 18px 16px 48px; gap: 16px; }
+  .point-hl { padding: 20px 18px 24px; }
+  .closing { padding: 18px 16px 56px; }
+  .enroll-stage { padding: 84px 14px 48px; }
+  .enroll-aside { padding: 22px 18px; gap: 14px; }
+  .enroll-form-pane { padding: 22px 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .orbit, .badge-ring svg, .wave i { animation: none; }
