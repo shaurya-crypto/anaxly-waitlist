@@ -92,6 +92,7 @@ ${indexable.map((r) => `  <url><loc>${canonicalFor(r)}</loc><lastmod>${today}</l
         fileName: 'robots.txt',
         source: `User-agent: *
 Allow: /
+Disallow: /cdn-cgi/
 
 # AI search and answer engines are welcome.
 ${['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot-Extended', 'Bingbot', 'CCBot', 'meta-externalagent'].map((b) => `User-agent: ${b}\nAllow: /`).join('\n\n')}
