@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import Breadcrumbs from '../components/Breadcrumbs'
-import { CO_FOUNDER, FOUNDER, SOCIAL_PROFILES } from '../seo/content'
+import { BRAND_MISSPELLINGS, CO_FOUNDER, FOUNDER, SOCIAL_PROFILES } from '../seo/content'
 
 const h2 = 'font-sans text-3xl sm:text-4xl font-extrabold text-[var(--ink-primary)] tracking-tight'
 const card = 'rounded-3xl border border-[var(--border-subtle)] bg-white p-6 sm:p-8 shadow-xs'
@@ -23,6 +23,9 @@ export default function About() {
           <p className="text-base sm:text-lg font-medium text-[var(--ink-secondary)] leading-relaxed">
             Anaxly is a personal AI tutor for CBSE Maths and Science, led by {FOUNDER.name} ({FOUNDER.jobTitle}) and{' '}
             {CO_FOUNDER.name} ({CO_FOUNDER.jobTitle}) to replace one-sided video lectures with live 1-on-1 Socratic teaching.
+          </p>
+          <p className="text-sm text-[var(--ink-secondary)]">
+            Anaxly (pronounced “an-AX-lee”) is sometimes spelled {BRAND_MISSPELLINGS.slice(0, 5).join(', ')}. Our only official site is anaxly.in.
           </p>
         </section>
 

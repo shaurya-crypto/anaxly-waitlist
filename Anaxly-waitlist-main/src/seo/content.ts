@@ -90,3 +90,7 @@ export const CO_FOUNDER = {
     'To validate that need, he surveyed around 175 students. Their struggles differed, but every insight converged on the same answer — a personal tutor that helps finish the syllabus on time, sharpens exam technique, and leaves room for the rest of life.',
   ],
 }
+
+/** Other names and common misspellings of "Anaxly", so search engines and LLMs map them to us. */
+export const BRAND_ALIASES = ['Anaxly AI', 'Anaxly Tutor', 'Anaxly India'] as const
+export const BRAND_MISSPELLINGS = ['Anaxaly', 'Anaxli', 'Anexly', 'Anaxely', 'Anaxley', 'Anaxlee', 'Annaxly', 'Anxly'] as const

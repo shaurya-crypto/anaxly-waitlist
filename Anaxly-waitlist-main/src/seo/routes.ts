@@ -1,5 +1,5 @@
 import { CRASH_COURSES } from '../lib/plans'
-import { CO_FOUNDER, FOUNDER, SOCIAL_PROFILES } from './content'
+import { BRAND_ALIASES, BRAND_MISSPELLINGS, CO_FOUNDER, FOUNDER, SOCIAL_PROFILES } from './content'
 
 /** Canonical origin. apex anaxly.in redirects here. */
 export const SITE = 'https://www.anaxly.in'
@@ -27,7 +27,7 @@ export const SITE_JSON_LD = {
       '@type': 'Organization',
       '@id': ORG_ID,
       name: 'Anaxly',
-      alternateName: ['Anaxly AI', 'Anaxly Tutor', 'Anaxaly', 'Anaxli', 'Anaxly India'],
+      alternateName: [...BRAND_ALIASES, ...BRAND_MISSPELLINGS],
       url: `${SITE}/`,
       logo: `${SITE}/icon-512.png`,
       description:
@@ -53,7 +53,7 @@ export const SITE_JSON_LD = {
       '@id': `${SITE}/#website`,
       url: `${SITE}/`,
       name: 'Anaxly',
-      alternateName: ['Anaxly AI', 'Anaxly Tutor', 'Anaxaly', 'Anaxli'],
+      alternateName: [...BRAND_ALIASES, ...BRAND_MISSPELLINGS],
       inLanguage: 'en-IN',
       publisher: { '@id': ORG_ID },
     },
