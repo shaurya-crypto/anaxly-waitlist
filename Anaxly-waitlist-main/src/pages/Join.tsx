@@ -33,8 +33,7 @@ function formatInr(paise: number): string {
 export default function Join() {
   const [params] = useSearchParams()
   const rawPlan = params.get('plan')
-  const rawPack = params.get('pack')
-  const tokenPack = TOKEN_PACKS.find((item) => item.id === rawPack) ?? null
+  const tokenPack = null as (typeof TOKEN_PACKS)[number] | null
   // Regular subscriptions are not on sale yet: only the free seat or a Crash Course can be taken.
   const plan: PlanId = isPlan(rawPlan) && (rawPlan === 'free' || isCrashPlan(rawPlan)) ? rawPlan : 'free'
   const [cycle, setCycle] = useState<Cycle>(params.get('cycle') === 'monthly' ? 'monthly' : 'annual')
@@ -373,7 +372,7 @@ export default function Join() {
         kind="tokens"
         planName={done.purchase.packName}
         email={done.purchase.email}
-        amountPaidPaise={tokenPack?.price ? tokenPack.price * 100 : 0}
+        amountPaidPaise={0}
         paymentId={done.purchase.paymentId}
         orderId={done.purchase.orderId}
         tokensGranted={done.purchase.tokensGranted}

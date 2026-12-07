@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { storedReferral } from '../lib/referral'
 import type { PlanId } from '../lib/supabase'
-import { CRASH_COURSES, PLANS as PRICE_DATA, TOKEN_COSTS, TOKEN_PACKS } from '../lib/plans'
+import { CRASH_COURSES, PLANS as PRICE_DATA, TOKEN_COSTS } from '../lib/plans'
 import { Check, ArrowRight, HelpCircle, Star, Users, Tv, Clock } from 'lucide-react'
 import {
   HairlineHeroIllustration,
@@ -634,29 +634,7 @@ export default function Pricing({ selectOnly = false }: { selectOnly?: boolean }
 
         {!selectOnly && (
           <section aria-labelledby="token-packs" className="mt-20 rounded-3xl border border-[var(--border-subtle)] bg-[var(--canvas-soft)] p-6 sm:p-10">
-            <div className="mx-auto max-w-3xl text-center">
-              <h2 id="token-packs" className="font-sans text-3xl sm:text-4xl font-extrabold tracking-tight text-[var(--ink-primary)]">Need more study time?</h2>
-              <p className="mt-3 text-sm sm:text-base text-[var(--ink-secondary)]">Token packs are a one-time purchase and never expire.</p>
-            </div>
-            <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-              {TOKEN_PACKS.map((pack) => (
-                <article key={pack.id} className="rounded-2xl border border-[var(--border-subtle)] bg-white p-5 flex flex-col">
-                  <div className="flex-1">
-                    <h3 className="font-bold text-[var(--ink-primary)]">{pack.name}</h3>
-                    <p className="mt-2 text-2xl font-black text-[var(--ink-primary)]">{pack.tokens.toLocaleString('en-IN')} tokens</p>
-                    <p className="mt-1 text-sm text-[var(--ink-secondary)]">{pack.description}; permanent balance</p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => navigate(`/join?pack=${pack.id}`)}
-                    className="mt-5 min-h-11 rounded-full border border-[var(--accent-primary)] px-4 py-2 font-semibold text-[var(--accent-primary)] hover:bg-[var(--accent-primary-soft)]"
-                  >
-                    Buy for ₹{pack.price.toLocaleString('en-IN')}
-                  </button>
-                </article>
-              ))}
-            </div>
-            <div className="mt-10 rounded-2xl border border-[var(--border-subtle)] bg-white p-5 sm:p-7">
+            <div className="rounded-2xl border border-[var(--border-subtle)] bg-white p-5 sm:p-7">
               <h3 className="font-bold text-[var(--ink-primary)]">Token costs after included monthly quotas</h3>
               <dl className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-3 text-sm">
                 {[

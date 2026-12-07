@@ -32,8 +32,8 @@ const POINTS = [
   },
   {
     key: 'syllabus',
-    h: 'Your syllabus, covered',
-    p: 'Maths and Science for your board, with notes, flashcards and past papers.',
+    h: 'Built for board marks',
+    p: 'Step-by-step derivations, NCERT practice, and past-year marking schemes — everything scored in the exam.',
   },
 ] as const
 
@@ -173,8 +173,7 @@ export default function Landing({ onReserve }: { onReserve: () => void }) {
             <em>that thinks with you.</em>
           </h1>
           <p className="lede hero-in">
-            Anaxly is a personal AI tutor for CBSE Maths and Science. It teaches one-on-one, live on a
-            chalkboard, asking questions instead of lecturing, at a fraction of the cost of a private tutor.
+            At half the cost of a private tutor, with the next generation of tutoring.
           </p>
           <div className="hero-in"><CtaPair onReserve={onReserve} size="lg" /></div>
           <p className="hero-sub hero-in">Waitlist open — batches filled in order of registration</p>
@@ -188,7 +187,7 @@ export default function Landing({ onReserve }: { onReserve: () => void }) {
         <aside className="float-card fc-left hero-in" aria-hidden="true">
           <span className="fc-icon wave"><i /><i /><i /><i /><i /></span>
           <strong>It asks.<br />You think.</strong>
-          <span>Socratic voice lessons, one-on-one.</span>
+          <span>1 on 1 live classes, on voice.</span>
         </aside>
 
         <aside className="float-card fc-right hero-in" aria-hidden="true">
@@ -277,7 +276,7 @@ export default function Landing({ onReserve }: { onReserve: () => void }) {
             <HairlineGlider />
           </div>
           <div className="closing-copy">
-            <h2>Seats are limited. Reserve yours today.</h2>
+            <h2>Crash course seats are limited. Reserve yours today.</h2>
             <CtaPair onReserve={onReserve} size="lg" />
           </div>
         </div>

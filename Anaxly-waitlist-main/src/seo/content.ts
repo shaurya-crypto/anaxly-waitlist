@@ -22,7 +22,7 @@ export function crashCourseFaqs(cls?: number): Faq[] {
     ? `The Class ${course.cls} crash course is one fee of ${inr(course.price)}, with every feature included.`
     : `Fees are per class: ${CRASH_COURSES.map((c) => `Class ${c.cls} ${inr(c.price)}`).join(', ')}. One fee, every feature included.`
   return [
-    { q: 'How long is the crash course?', a: '60 days: 45 days of live 1-on-1 classes covering the whole syllabus, then 15 days of focused revision with full board-pattern mock tests.' },
+    { q: 'How long is the crash course?', a: '60 days: 45 days of 1 on 1 live classes covering the whole syllabus, then 15 days of focused revision with full board-pattern mock tests.' },
     { q: cls ? `How much does the Class ${cls} crash course cost?` : 'How much does the crash course cost?', a: fee },
     { q: 'Which syllabus does it follow?', a: 'The CBSE (NCERT) syllabus only.' },
     { q: 'Is there a free session first?', a: 'Yes. The course starts with a free diagnostic session where the tutor finds weak chapters and concepts through conversation.' },

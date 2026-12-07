@@ -316,7 +316,7 @@ export default function PaymentDoneExperience({
               <div className="pde-schedule-band">
                 <div className="pde-schedule-copy">
                   <strong>Classes will start from 16 December</strong>
-                  <span>Live 1-on-1 Socratic AI tutoring batch opens in</span>
+                  <span>1 on 1 live classes batch opens in</span>
                 </div>
                 <span className="pde-counter-units">
                   <Counter value={decCountdown.days} minDigits={2} fontSize={19} fontWeight={800} suffix="d" />
