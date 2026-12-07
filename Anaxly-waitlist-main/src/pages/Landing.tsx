@@ -14,7 +14,7 @@ import { CtaPair } from '../components/Buttons'
 import Counter from '../components/Counter'
 import {
   HairlineChalkboard,
-  HairlineGlider,
+  HairlinePassDesk,
   HairlineSocratic,
   HairlineSyllabus,
 } from '../components/HairlineIllustrations'
@@ -273,7 +273,7 @@ export default function Landing({ onReserve }: { onReserve: () => void }) {
       <section className="closing">
         <div className="closing-inner closing-split">
           <div className="closing-figure">
-            <HairlineGlider />
+            <HairlinePassDesk activeSeal={2} />
           </div>
           <div className="closing-copy">
             <h2>Crash course seats are limited. Reserve yours today.</h2>
