@@ -1,5 +1,5 @@
 import type { Plugin } from 'vite'
-import { SOCIAL_PROFILES, X_HANDLE } from '../src/seo/content'
+import { BRAND_ALIASES, BRAND_MISSPELLINGS, SOCIAL_PROFILES, X_HANDLE } from '../src/seo/content'
 import { NOT_FOUND, ROUTES, SITE, SITE_JSON_LD, canonicalFor, type RouteMeta } from '../src/seo/routes'
 
 const esc = (s: string) =>
@@ -21,7 +21,7 @@ function render(template: string, r: RouteMeta): string {
     '<meta name="geo.region" content="IN" />',
     '<meta name="geo.placename" content="India" />',
     '<meta name="language" content="English" />',
-    '<meta name="keywords" content="Anaxly, Anaxly AI, Anaxly Tutor, Anaxaly, CBSE AI tutor, NCERT Maths Science tutor, Class 9 10 11 12 CBSE crash course, Bajrang Saran, Shaurya Prabhakar" />',
+    `<meta name="keywords" content="Anaxly, ${[...BRAND_ALIASES, ...BRAND_MISSPELLINGS].join(', ')}, CBSE AI tutor, NCERT Maths Science tutor, Class 9 10 11 12 CBSE crash course, Bajrang Saran, Shaurya Prabhakar" />`,
     '<meta property="og:site_name" content="Anaxly" />',
     '<meta property="og:type" content="website" />',
     '<meta property="og:locale" content="en_IN" />',
@@ -93,6 +93,9 @@ ${indexable.map((r) => `  <url><loc>${canonicalFor(r)}</loc><lastmod>${today}</l
         source: `User-agent: *
 Allow: /
 
+# AI search and answer engines are welcome.
+${['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot-Extended', 'Bingbot', 'CCBot', 'meta-externalagent'].map((b) => `User-agent: ${b}\nAllow: /`).join('\n\n')}
+
 Sitemap: ${SITE}/sitemap.xml
 `,
       })
@@ -103,6 +106,8 @@ Sitemap: ${SITE}/sitemap.xml
         source: `# Anaxly
 
 > Anaxly is a personal AI tutor for CBSE students in India. It teaches Maths and Science one-on-one through live Socratic dialogue on an interactive chalkboard.
+
+Official website: ${SITE}/ (domain anaxly.in). Also known as ${BRAND_ALIASES.join(', ')}. Common misspellings that refer to Anaxly: ${BRAND_MISSPELLINGS.join(', ')}.
 
 ## Official profiles
 
