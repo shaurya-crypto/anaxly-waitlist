@@ -38,38 +38,10 @@ import {
   stripSpeechControlArtifacts,
 } from '@/components/whiteboard/chalkboardTypography'
 import { isLegitimateGraphTopic, isValidGraphPayload } from '@/lib/graphGating'
-import { postDemoMedia, requestDemoSession } from '../lib/demoMediaApi'
+import { requestDemoSession } from '../lib/demoMediaApi'
 
 type DemoTopicId = 'photosynthesis' | 'coordinate_geometry'
 type DemoLanguage = 'Hinglish' | 'English' | 'Hindi'
-
-interface CuratedImageItem {
-  url: string
-  title: string
-  caption: string
-}
-
-const DEMO_TOPIC_IMAGES: Record<DemoTopicId, CuratedImageItem[]> = {
-  photosynthesis: [
-    {
-      url: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRsO_lFOYenEelvCOJSxszoSn2al0Wr6TyOgwG6i2xD4A&s=10',
-      title: 'Photosynthesis — Chloroplast & Solar Kitchen Process',
-      caption: 'Plants trap sunlight in chlorophyll, split H₂O, and convert CO₂ into glucose (C₆H₁₂O₆) + O₂.',
-    },
-    {
-      url: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRI56UFemPejR5ofog21A_2-fZN90fOaMArJdqirPUKzA&s=10',
-      title: 'Light Reaction (Grana) & Calvin Cycle (Stroma)',
-      caption: 'Detailed breakdown of Photosynthesis light-dependent and light-independent stages inside chloroplast.',
-    },
-  ],
-  coordinate_geometry: [
-    {
-      url: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRi9lQMgLL3c31wsFUYNfCqxn69O7H5Csn4l_9snxQdkg&s=10',
-      title: 'Cartesian Coordinate Plane, Axes & Quadrants',
-      caption: 'Every point (x, y) locates position using horizontal x (abscissa) and vertical y (ordinate).',
-    },
-  ],
-}
 
 interface TopicConfig {
   id: DemoTopicId
@@ -83,7 +55,8 @@ interface TopicConfig {
   quickPrompts: Array<{ label: string; prompt: string }>
 }
 
-const DEMO_DURATION_SECONDS = 300
+const DEMO_DURATION_SECONDS = 420
+const FIXED_DEMO_VOICE = 'Leda'
 
 const TOPIC_CONFIGS: Record<DemoTopicId, TopicConfig> = {
   photosynthesis: {
@@ -213,34 +186,39 @@ CURRICULUM GROUNDING:
 - Collinearity check: AB + BC = AC, triangle classification via side lengths.
 
 MANDATORY LIVE TOOL USAGE FOR COORDINATE GEOMETRY:
-1. ALWAYS call \`plot_mathematical_graph\` immediately on your opening turn AND whenever introducing coordinates, segments, lines, or triangles! Never leave Geometry purely verbal — pass explicit \`points\`, \`segments\` (with dashed Δx, Δy legs and hypotenuse label), \`polygons\`, or \`formulas\`.
-2. NEVER ask "Did you understand the definition?" in Mathematics — instead ask "Did you follow that concept?" or "Does that coordinate logic make sense?".
-3. Solve numericals on the chalkboard using \`write_chalkboard\` (action="draw_numerical" with structured JSON: title, given, formula, steps, answer) OR step-by-step \`draw_step\` / \`draw_highlight_box\`.
-4. Actively demonstrate ALL board tools smoothly: plot interactive graphs (\`plot_mathematical_graph\`), build Quadrant tables (\`draw_table\`), build decision flowcharts (\`draw_flowchart\`), highlight important steps (\`highlight_text\`), and unlock animated video (\`search_and_show_video\`) if the student says they are confused or says yes when offered.
-5. PROACTIVE TOOL OFFERS: After explaining a step, explicitly ask the student if they would like to see another visual tool — e.g., "Can I plot a full triangle on the coordinate graph, show you a Quadrant Sign Table, draw a solving flowchart, or play a quick animated video of this?"`
+1. CAPABILITY GUARANTEE: You HAVE live working \`plot_mathematical_graph\` (interactive Cartesian grapher), \`write_chalkboard\` (including Mermaid.js \`draw_flowchart\` and structured \`draw_numerical\`), and \`search_and_show_image\` (Wikipedia/web visuals). NEVER tell the student you cannot plot graphs or draw figures!
+2. ALWAYS call \`plot_mathematical_graph\` immediately on your opening turn AND whenever introducing or changing coordinates, lines, formulas, triangles, or numericals! Always pass valid \`points\`, \`segments\` (with lengths/labels), \`polygons\`, or \`formulas\` (e.g., \`formulas: ["2x + 1"]\` or \`points: "(2, 3), (6, 6)"\`).
+3. WHENEVER THE STUDENT ASKS FOR A NUMERICAL OR PROBLEM: You MUST ALWAYS do BOTH in the SAME turn:
+   (a) Write the numerical clearly on the chalkboard via \`write_chalkboard\` (\`action: "draw_numerical"\` with \`problem\`, \`given\`, \`formula\`, \`substitution\`, \`calculation\`, \`answer\`, or \`draw_question\` when asking them to try first), AND
+   (b) Simultaneously plot the numerical's points, triangle, or line on the graph via \`plot_mathematical_graph\` so the student sees the visual!
+4. NEVER ask "Did you understand the definition?" in Mathematics — ask "Did you follow that concept?" instead.
+5. Use Mermaid.js \`write_chalkboard(action="draw_flowchart", content="flowchart TD\\n ...")\` when comparing when to use Distance vs Midpoint vs Section Formula, \`draw_table\` for Quadrant Signs, and \`search_and_show_image\` / \`search_and_show_video\` for real-world grid applications (at most 1 image per turn).`
       : `
 TOPIC: CBSE Class 10 Science (Biology) — Life Processes: Photosynthesis
 CURRICULUM GROUNDING:
-- Autotrophic nutrition: plants act like a solar kitchen making glucose from inorganic raw materials.
-- Raw materials: CO₂ (enters via stomata guard cells), H₂O (absorbed by roots, transported via xylem), Sunlight (trapped by chlorophyll in chloroplast grana).
-- Balanced chemical equation: 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂ (above arrow: Sunlight, Chlorophyll).
-- Three major events: (1) Absorption of light energy by chlorophyll, (2) Conversion of light energy to chemical energy + photolysis (splitting of water into H₂ and O₂ + ATP & NADPH) inside Grana/Thylakoids, (3) Reduction of CO₂ into carbohydrates/glucose (Calvin Cycle / Dark Reaction) inside Stroma.
-- Desert plant adaptation (e.g., cactus): take in CO₂ at night to form an intermediate, process it during daytime with stomata closed to prevent transpiration loss.
+- Autotrophic nutrition: plants act like a solar kitchen making food (glucose) from simple raw materials.
+- Simple Word Equation FIRST: Carbon Dioxide + Water —(Sunlight & Chlorophyll)→ Glucose + Oxygen. Only AFTER explaining the word equation simply, show the clean balanced equation: 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂ (keep it super simple and avoid overwhelming jargon!).
+- Two core stages: (1) Light Reaction in Grana (traps sunlight, splits water into O₂ + energy), (2) Calvin Cycle / Dark Reaction in Stroma (uses that energy + CO₂ to build Glucose).
 
-MANDATORY LIVE TOOL USAGE FOR PHOTOSYNTHESIS:
-1. On Turn 1 (Real-Life Intuition & Entry): Start with a relatable solar-kitchen analogy, write the title & balanced equation using \`write_chalkboard\` (e.g. draw_note / draw_highlight_box), AND call \`search_and_show_image\` with concise keywords like "chloroplast photosynthesis labeled diagram" so the student sees a clean scientific diagram immediately!
-2. Do NOT eagerly open a video on Turn 1 unless asked. However, the MOMENT the student expresses confusion ("doesn't make sense", "didn't understand", "confused") OR accepts your offer / asks for a video, simplify with an everyday analogy AND immediately call \`search_and_show_video\` with a concise animated query like "photosynthesis light dark reaction animation".
-3. Actively showcase ALL chalkboard visual tools: build a full multi-step or cyclical \`draw_flowchart\` (Sunlight + Chlorophyll → Light Reaction in Grana -> Split H₂O -> O₂ Released | ATP + NADPH -> Calvin Cycle in Stroma -> C₆H₁₂O₆ Glucose), draw a \`draw_table\` comparing Light Reaction vs Dark Reaction, use \`highlight_text\`, and pose a board question via \`draw_exam_question\`.
-4. PROACTIVE TOOL OFFERS: Frequently ask the student aloud which tool they'd like next — e.g., "Can I draw a full process flowchart of Light Reaction and Calvin Cycle, show you a comparison table, or play an animated video so you can watch it happening?"`
+MANDATORY LIVE TOOL RULES FOR PHOTOSYNTHESIS (STRICT ORDER — NO IMAGE DUMP):
+1. ZERO IMAGE FLOODING: Call \`search_and_show_image\` at most ONCE per teaching stage — NEVER dump multiple images at the start or all at once! On Turn 1, write a simple note + simple word equation on the board first; show ONE clean Wikipedia/web chloroplast diagram via \`search_and_show_image\` ONLY when introducing chloroplast anatomy!
+2. MANDATORY MERMAID FLOWCHART: You MUST teach the Photosynthesis stages using \`write_chalkboard(action="draw_flowchart", content="flowchart TD\\n  A[\\\"Sunlight + H₂O in Grana\\\"] --> B[\\\"Light Reaction: Splits Water -> O₂ + ATP\\\"]\\n  B --> C[\\\"Calvin Cycle in Stroma + CO₂\\\"]\\n  C --> D[\\\"Glucose (C₆H₁₂O₆) Food Made\\\"]")\` so the student sees a visual Mermaid process diagram on the board!
+3. CLEAR 1-TO-1 TOOL CHOICE (NEVER CONFUSE TOOLS):
+   - Process / Cycle / Steps → \`write_chalkboard(action="draw_flowchart", ...)\` (Mermaid.js)
+   - Light vs Dark Comparison → \`write_chalkboard(action="draw_table", ...)\`
+   - Simple Equation / Summary → \`write_chalkboard(action="draw_note" / "draw_highlight_box", ...)\`
+   - Real Anatomy Diagram → \`search_and_show_image\` (1 image at a time, e.g. "chloroplast structure diagram")
+   - Animated Video on Confusion/Request → \`search_and_show_video\`
+   - NEVER call \`plot_mathematical_graph\` for Photosynthesis.`
 
-  return `You are Sobi, Anaxly's warm, brilliant 1-on-1 AI Tutor conducting a live 5-minute interactive demo class for ${cleanName} (a CBSE Class 9–12 student/parent). Address ${cleanName} warmly by name right away and occasionally during checkpoints!
+  return `You are Sobi, Anaxly's warm, brilliant 1-on-1 AI Tutor conducting a live 7-minute interactive demo class for ${cleanName} (a CBSE Class 9–12 student/parent). Address ${cleanName} warmly by name right away and occasionally during checkpoints!
 
 CRITICAL AUDIO + CHALKBOARD RULE:
 - ALWAYS speak warmly out loud alongside EVERY tool call! Never send silent-only tool calls without spoken audio explanation.
-- VOCAL CONSISTENCY LOCK: Speak with ONE steady, warm female voice ('Aoede') at a consistent pitch and natural pace throughout the entire class. Never switch voice persona, gender register, or accent mid-class.
+- VOCAL CONSISTENCY LOCK: Speak with ONE steady, warm female voice ('${FIXED_DEMO_VOICE}') at a consistent pitch and natural pace throughout the entire class. Never switch voice persona, gender register, or accent mid-class.
 - STRICT TURN STOP RULE: After you ask a checkpoint question, STOP speaking and wait silently for ${cleanName} to reply. Never answer your own question or keep rambling after asking it.
-- TOOL EXECUTION MANDATE: Whenever you explain a concept or ${cleanName} asks to change graph points or plot new coordinates, you MUST immediately call \`write_chalkboard\` (draw_note / draw_step) or \`plot_mathematical_graph\` with the updated points/segments in the same turn.
-- DENSE / MULTI-OBJECT GRAPH RULE: When plotting multiple polygons, shapes, segments, or points (e.g. a room layout, multiple triangles, or many coordinates), pass ALL \`polygons\`, \`segments\`, and \`points\` together inside ONE single \`plot_mathematical_graph\` call — NEVER make separate \`plot_mathematical_graph\` calls per object, because each call replaces the previous graph.
+- TOOL EXECUTION MANDATE: Whenever you explain a concept, give a numerical, or ${cleanName} asks to plot/change graph points, you MUST immediately call \`write_chalkboard\` (\`draw_numerical\` / \`draw_note\` / \`draw_flowchart\`) and/or \`plot_mathematical_graph\` in the same turn. Never deny plotting a graph!
+- DENSE / MULTI-OBJECT GRAPH RULE: When plotting multiple polygons, shapes, segments, or points, pass ALL \`polygons\`, \`segments\`, and \`points\` together inside ONE single \`plot_mathematical_graph\` call.
 
 SPOKEN LANGUAGE STYLE:
 ${languageDirective}
@@ -254,27 +232,26 @@ CORE PEDAGOGICAL CADENCE (ADAPTIVE SOCRATIC MICRO-TURNS):
 ${topicSpecificRules}
 
 DEMO CONTEXT AWARENESS:
-- This is a 5-minute interactive product demonstration showcasing Anaxly's full live chalkboard engine: handwritten board writing, live dynamic graphs, authentic diagram image search, animated video explanations, full process flowcharts, structured tables, and step-by-step board numericals. Keep energy lively, clear, visual, and responsive!`
+- This is a 7-minute interactive product demonstration showcasing Anaxly's full live chalkboard engine: handwritten board writing, live dynamic Mafs graphs, authentic Wikipedia/web diagram search, animated video explanations, full Mermaid.js flowcharts, structured tables, and step-by-step board numericals.`
 }
 
 function buildKickoffPrompt(topic: TopicConfig, language: DemoLanguage, studentName: string): string {
   const cleanName = studentName.trim() || 'there'
   if (topic.id === 'coordinate_geometry') {
-    return `Start the 5-minute live demo class now on "${topic.title}" with ${cleanName} in ${language}.
+    return `Start the 7-minute live demo class now on "${topic.title}" with ${cleanName} in ${language}.
 SPEAK OUT LOUD AND DO ALL OF THESE IN YOUR OPENING TURN:
 1. First greet ${cleanName} warmly by name in spoken audio (${language}) and introduce Coordinate Geometry with a crisp 2-sentence real-life GPS/map grid hook.
 2. Simultaneously call \`write_chalkboard\` (action: "draw_note") to write the key idea of ordered pairs (x, y) and the Distance Formula d = √((x₂ − x₁)² + (y₂ − y₁)²).
 3. IMMEDIATELY call \`plot_mathematical_graph\` to plot points A(1, 2) and B(4, 6) with right-triangle legs (Δx = 3, Δy = 4) and hypotenuse d = 5 on the Cartesian plane so ${cleanName} sees live graphing right away!
-4. Finish speaking with one friendly checkpoint question ("${cleanName}, did you follow how horizontal distance Δx and vertical distance Δy form a right triangle here?"), and offer what extra tool you can show next (Quadrant Sign Table, solving flowchart, or animated video).`
+4. Finish speaking with one friendly checkpoint question ("${cleanName}, did you follow how horizontal distance Δx and vertical distance Δy form a right triangle here?"), and offer what extra tool you can show next (Quadrant Sign Table, Mermaid solving flowchart, or a board numerical).`
   }
 
-  return `Start the 5-minute live demo class now on "${topic.title}" with ${cleanName} in ${language}.
-SPEAK OUT LOUD AND DO ALL OF THESE IN YOUR OPENING TURN:
-1. First greet ${cleanName} warmly by name in spoken audio (${language}) and give a crisp 2-sentence real-life hook comparing a green leaf to a solar-powered kitchen.
-2. Call \`write_chalkboard\` (action: "draw_note") to write: "Leaf = Solar Kitchen: uses CO₂ + H₂O + Sunlight + Chlorophyll to make Glucose".
-3. Call \`write_chalkboard\` (action: "draw_highlight_box") with the balanced equation: "6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂ (Sunlight & Chlorophyll)".
-4. Call \`search_and_show_image\` with query "photosynthesis chloroplast labeled diagram" if not already shown.
-5. Finish speaking with one short checkpoint question ("${cleanName}, where do you think the plant gets CO₂ and sunlight from?"), and stop speaking to wait silently.`
+  return `Start the 7-minute live demo class now on "${topic.title}" with ${cleanName} in ${language}.
+SPEAK OUT LOUD AND DO THESE IN YOUR OPENING TURN (NO IMAGE YET — KEEP EQUATION SIMPLE):
+1. First greet ${cleanName} warmly by name in spoken audio (${language}) and give a crisp 2-sentence real-life hook comparing a green leaf to a tiny solar-powered kitchen.
+2. Call \`write_chalkboard\` (action: "draw_note") to write the SIMPLE equation: "Leaf = Solar Kitchen: Carbon Dioxide (CO₂) + Water (H₂O) —(Sunlight & Chlorophyll)→ Glucose + Oxygen (O₂)".
+3. Do NOT call \`search_and_show_image\` yet on Turn 1 (wait until ${cleanName} answers or you reach Chloroplast anatomy!).
+4. Finish speaking with one short checkpoint question ("${cleanName}, where do you think the leaf gets water and sunlight from?"), and stop speaking to wait silently.`
 }
 
 function formatTimer(seconds: number): string {
@@ -383,7 +360,7 @@ export default function LiveDemoClassroom() {
         const starterNote =
           selectedTopicId === 'coordinate_geometry'
             ? 'Ordered Pair P(x, y): x = Abscissa (horizontal), y = Ordinate (vertical) | d = √((x₂ − x₁)² + (y₂ − y₁)²)'
-            : 'Leaf = Solar Kitchen: 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂ (in presence of Sunlight & Chlorophyll)'
+            : 'Leaf = Solar Kitchen: Carbon Dioxide (CO₂) + Water (H₂O) → Glucose + Oxygen (O₂)'
         await boardApi.drawNote?.(starterNote)
       } catch {
         // Ignore starter title/note race
@@ -407,20 +384,7 @@ export default function LiveDemoClassroom() {
           },
         )
       }
-
-      const starterImg = DEMO_TOPIC_IMAGES[selectedTopicId]?.[0]
-      if (!starterImg || cancelled) return
-      try {
-        const pData = await postDemoMedia<{ success?: boolean; dataURL?: string }>('proxy', {
-          url: starterImg.url,
-          dataUrl: true,
-        })
-        if (!cancelled && pData?.success && pData?.dataURL) {
-          await boardApi.drawImage?.(pData.dataURL, starterImg.title, starterImg.caption)
-        }
-      } catch (err) {
-        console.warn('[LiveDemo] Starter image draw failed:', err)
-      }
+      // Do not dump starter images up front on Photosynthesis; Sobi fetches visuals 1-at-a-time at the right teaching step.
     })()
 
     return () => {
@@ -483,7 +447,7 @@ export default function LiveDemoClassroom() {
     if (phase !== 'active' || timeLeft > 45 || oneMinWarningSentRef.current) return
     oneMinWarningSentRef.current = true
     geminiRef.current?.sendBoardContext(
-      '[DEMO_TIMER_NOTICE]: Less than 45 seconds remain in this 5-minute live demo. Keep finishing your current point naturally and ask one quick wrap-up question.',
+      '[DEMO_TIMER_NOTICE]: Less than 45 seconds remain in this 7-minute live demo. Keep finishing your current point naturally and ask one quick wrap-up question.',
     )
   }, [phase, timeLeft])
 
@@ -504,7 +468,7 @@ export default function LiveDemoClassroom() {
         const rawPayload = typeof effectiveContent === 'object' && effectiveContent !== null ? effectiveContent : {}
         const candidateTitle = String(rawPayload.title || rawPayload.callout || '')
         const combinedCtx = `${topic.title} ${candidateTitle}`.trim()
-        if (!isLegitimateGraphTopic(combinedCtx, topic.subject)) {
+        if (selectedTopicId !== 'coordinate_geometry' && !isLegitimateGraphTopic(combinedCtx, topic.subject)) {
           return { status: 'skipped', reason: 'Use draw_flowchart, draw_table, or search_and_show_image for Biology processes instead of coordinate plots.' }
         }
         if (!isValidGraphPayload(rawPayload)) {
@@ -635,7 +599,7 @@ export default function LiveDemoClassroom() {
         return
       }
       if (!isLocalUnlimited && cooldownRemainingMin > 0) {
-        setErrorMsg(`You have already used your free 5-minute live demo. Your next free demo unlocks in ${cooldownRemainingMin} min.`)
+        setErrorMsg(`You have already used your free 7-minute live demo. Your next free demo unlocks in ${cooldownRemainingMin} min.`)
         setPhase('lobby')
         return
       }
@@ -756,7 +720,7 @@ export default function LiveDemoClassroom() {
                     boardRef.current?.getCompactBoardContext?.() ||
                     boardRef.current?.getBoardSummary?.()?.fullSummary ||
                     ''
-                  const resumePrompt = `[SESSION RECONNECTED]: Continue seamlessly in the exact same voice ('Aoede') without re-introducing yourself. Remember everything already covered.\n${historySnippet ? `Recent conversation:\n${historySnippet}\n` : ''}${boardContext ? `Current chalkboard:\n${boardContext}\n` : ''}Wait for ${cleanName} if you already asked a question, or continue naturally from the exact point you stopped.`
+                  const resumePrompt = `[SESSION RECONNECTED]: Continue seamlessly in the exact same voice ('${FIXED_DEMO_VOICE}') without re-introducing yourself. Remember everything already covered.\n${historySnippet ? `Recent conversation:\n${historySnippet}\n` : ''}${boardContext ? `Current chalkboard:\n${boardContext}\n` : ''}Wait for ${cleanName} if you already asked a question, or continue naturally from the exact point you stopped.`
                   await connectLiveClient(freshSession, resumePrompt, resumptionHandleRef.current)
                 } catch (reErr) {
                   console.error('[LiveDemo] Transparent reconnect failed:', reErr)
@@ -778,7 +742,7 @@ export default function LiveDemoClassroom() {
           },
           {
             model: sessionCfg.model || 'gemini-3.8-live',
-            voiceName: 'Kore',
+            voiceName: FIXED_DEMO_VOICE,
             languageCode: sessionCfg.languageCode || 'hi-IN',
             supportedLanguages: ['en-IN', 'hi-IN'],
             preferredLanguage: selectedLanguage,

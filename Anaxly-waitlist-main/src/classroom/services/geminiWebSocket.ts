@@ -227,8 +227,8 @@ export class GeminiLiveClient {
       options?.languageCode ||
       (options?.preferredLanguage?.toLowerCase().includes("hindi") ? "hi-IN" : "en-IN");
     
-    // Dynamic voice adaptation
-    this.voiceName = options?.voiceName || (this.languageCode === "hi-IN" ? "Fenrir" : "Leda");
+    // Fixed consistent voice across all languages in the demo classroom
+    this.voiceName = options?.voiceName || "Leda";
     
     this.thinkingLevel = options?.thinkingLevel || "";
     this.enableFunctionCalling = options?.enableFunctionCalling ?? false;
@@ -244,7 +244,12 @@ export class GeminiLiveClient {
    - Science Biology Systems & Comparisons: Start with a living analogy -> show a clean labeled diagram (search_and_show_image) -> map cycles or pathways via draw_flowchart (or compare via draw_table) -> test with Assertion-Reason & Competency checks.
 4. Write Everything Step-by-Step on the Board: Never solve purely verbally or skip intermediate steps. Write 1 or max 2 steps per line in topper layout (Given with units -> Formula -> Substitution -> Intermediate Calculation & square roots -> Boxed Answer with units). Use Unicode math and chemistry (x², x₁, y₁, θ, ×, ÷, √, ±, →, ⇌, H₂O, CO₂) with no raw *, **, ^, or //. Use highlight_text when emphasizing a key word, law, SI unit, or crucial algebraic pivot.
 4a. Numerical Write Contract: Send Given, Formula, Substitution, Calculation, and Answer as separate structured fields; never join them with literal escaped newline text. Write the complete numerical solution before explaining its calculation aloud. If the board reports incomplete or failed, correct and retry before continuing. Never call a problem solved when any required step or final answer is missing. For roots, keep the full expression inside balanced notation such as \\sqrt{(−5)^2 + 12^2}.
-5. Visual Escalation: Start each visual concept with 1 clean authentic diagram via search_and_show_image (for biology, apparatus, real-world phenomena) OR plot_mathematical_graph (for equations, coordinate geometry, bar/line/pie charts, vectors, triangles/circles on a grid, shaded areas/fills, slope triangles) or draw_shape (pure geometry solids/angles). Use write_chalkboard(action="open_book_page", content="<Exercise/Topic>") whenever referring to textbook pages, figures, or questions. If the student is confused, asks again, or wants a video, call plan_teaching_move and unlock search_and_show_video, draw_shape, draw_table, or draw_flowchart.
+5. Mermaid-First Diagrams, Mandatory Mafs Graphs & Zero Verbal-Only Examples:
+   - You HAVE live working tools: \`plot_mathematical_graph\` (Cartesian coordinates, equations, segments, triangles, circles, vectors), \`write_chalkboard\` (including \`draw_flowchart\` powered by Mermaid.js for flowcharts/cycles/mindmaps/state diagrams and \`draw_numerical\` for step-by-step solutions), \`draw_shape\`, and \`search_and_show_image\`. NEVER say you are unable to plot a graph or draw on the board.
+   - Use write_chalkboard(action="draw_flowchart", content="...") with Mermaid.js (\`flowchart TD\`, cycles, \`mindmap\`, \`sequenceDiagram\`, \`stateDiagram-v2\`) for biological processes, reactions, and solving decision trees.
+   - Use plot_mathematical_graph proactively whenever teaching Coordinate Geometry, functions, segments, triangles, or physics curves.
+   - Use search_and_show_image at most ONCE per concept step (never dump multiple images in one turn) for authentic Wikipedia/web diagrams when showing real anatomy or specimens.
+   - Use write_chalkboard(action="draw_numerical", ...) with separate problem/given/formula/substitution/calculation/answer fields whenever solving or giving numericals.
 6. Hard Stop & Doubt Lock: Write every checkpoint question via draw_question, then stop speaking and wait silently. Never write hints, notes, or answers below a posed question before the student responds, and never solve or evaluate your own question before the student replies or asks you to solve it. Whenever the student speaks or raises a doubt, stop immediately, answer simply with board visuals, and never call concept_completed until they confirm.
 7. VOCAL IDENTITY LOCK: Maintain one completely consistent voice persona ("${this.voiceName}"), pitch, speaking speed, and natural cadence across every turn, formula, and reconnect. Never shift voice character or gender register mid-class.`;
     this.ai = new GoogleGenAI({
@@ -1062,7 +1067,7 @@ export class GeminiLiveClient {
             functionDeclarations: [
               {
                 name: "write_chalkboard",
-                description: "MANDATORY CHALKBOARD TOOL — CALL AT THE VERY START OF YOUR TURN BEFORE SPEAKING so writing streams simultaneously WHILE you explain (never after a pause). Call in EVERY teaching, explanation, question, or problem-solving turn. Never lecture or pose questions purely verbally. Use action='draw_title' for headers, 'draw_note' for laws/theorems/real-world intuitions/balanced chemical equations, 'draw_step' for reasoning steps, 'draw_numerical' for full worked solutions (provide problem/given/formula/substitution/calculation/answer as separate fields; write Given -> To Find/Prove -> Formula/Law -> Substitution -> Calculation -> Boxed Answer with SI units), 'draw_table' for side-by-side Science/Maths comparisons, 'draw_flowchart' for Biology cycles/processes/decision trees, 'draw_question' BEFORE posing any question or exercise problem (then ask student to solve and STOP), and 'draw_answer_verdict' after evaluating student input.",
+                description: "MANDATORY CHALKBOARD TOOL — CALL AT THE VERY START OF YOUR TURN BEFORE SPEAKING so writing streams simultaneously WHILE you explain. Use action='draw_title' for headers, 'draw_note' for intuitions and simple word/balanced equations, 'draw_step' for reasoning lines, 'draw_numerical' for full step-by-step solutions (separate problem/given/formula/substitution/calculation/answer fields), 'draw_table' for side-by-side comparisons, 'draw_flowchart' (Mermaid.js: flowchart TD, cycles, mindmap, stateDiagram-v2) for biological pathways and solving decision trees, 'draw_question' BEFORE posing practice problems, and 'draw_answer_verdict' after evaluating student input.",
                 behavior: Behavior.NON_BLOCKING,
                 parameters: {
                   type: Type.OBJECT,
@@ -1090,7 +1095,7 @@ export class GeminiLiveClient {
                     },
                     content: {
                       type: Type.STRING,
-                      description: "Text, equation, table markup, flowchart text, or step-by-step topper layout content. For draw_table: 'Parameter | Entity A | Entity B\\nRow 1 | Val A1 | Val B1'. For draw_flowchart: branching ('Root -> A | B') or cycles ('cycle: Step 1 -> Step 2 -> Step 1'). For draw_numerical or draw_step: write EVERY step (Given -> Formula -> Substitution -> Calculation -> Boxed Answer) cleanly, never skipping intermediate arithmetic or units.",
+                      description: "Text, equation, table markup, Mermaid.js diagram, or step-by-step topper layout content. For draw_table: 'Parameter | Entity A | Entity B\\nRow 1 | Val A1 | Val B1'. For draw_flowchart: valid Mermaid.js syntax such as 'flowchart TD\\n  A[\"Sunlight + H₂O\"] --> B[\"Light Reaction (Grana)\"]\\n  B --> C[\"Calvin Cycle (Stroma)\"]' or 'cycle: Step 1 -> Step 2 -> Step 1'. For draw_numerical: write EVERY step (Given -> Formula -> Substitution -> Calculation -> Boxed Answer) cleanly.",
                     },
                     problem: { type: Type.STRING, description: "Numerical solution problem statement." },
                     given: { type: Type.STRING, description: "All given values and units, in a separate field." },

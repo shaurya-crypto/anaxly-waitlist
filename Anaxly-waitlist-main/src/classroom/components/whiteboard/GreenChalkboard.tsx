@@ -16,6 +16,7 @@ import {
 import { evaluateMathExpression } from '@/lib/mathEvaluator'
 import { isLegitimateGraphTopic, isValidGraphPayload } from '@/lib/graphGating'
 import { BOARD_FONT_FAMILY, getRightDockedBounds, computeImagePlacement } from './boardLayout'
+import { renderMermaidToSvg } from '@/lib/mermaidRenderer'
 
 // Configure Excalidraw to serve local font subsets from public/excalidraw-assets/
 // so full Unicode math/handwriting subsets load deterministically without CDN latency or missing glyphs.
@@ -3568,14 +3569,42 @@ export const GreenChalkboard = forwardRef<GreenChalkboardRef, GreenChalkboardPro
       }
     }
 
-    // Universal Topic-Adaptive Flowchart on Board (Multi-Level Trees, Branching Decisions, Multi-Row Wrapping & Cycles)
+    // Universal Topic-Adaptive Flowchart & Structural Diagram Engine (Mermaid.js primary, Excalidraw fallback)
     const drawFlowchart = async (flowText: string, color?: string) => {
       const api = excalidrawAPIRef.current || excalidrawAPI
       if (!api || !flowText?.trim()) return
       if (shouldSkipDuplicate('draw_flowchart', flowText)) return
       const rawText = flowText.trim()
+
+      try {
+        const { svg, diagramKind } = await renderMermaidToSvg(rawText)
+        const kindTitle =
+          diagramKind === 'mindmap'
+            ? 'Concept Mindmap'
+            : diagramKind === 'erDiagram'
+              ? 'Entity-Relationship Diagram'
+              : diagramKind === 'timeline'
+                ? 'Timeline'
+                : diagramKind === 'sequenceDiagram'
+                  ? 'Sequence & Interaction Flow'
+                  : diagramKind.startsWith('stateDiagram')
+                    ? 'State Transition Diagram'
+                    : rawText.toLowerCase().startsWith('cycle:')
+                      ? 'Process Cycle'
+                      : 'Flowchart'
+        await drawSvgDiagram(kindTitle, svg, `mermaid:${diagramKind}`, false)
+        onNoteRecorded?.(`[Mermaid ${diagramKind}]: ${rawText.slice(0, 180)}`)
+        return
+      } catch (mermaidErr) {
+        console.warn('[drawFlowchart] Mermaid render failed, falling back to Excalidraw layout:', mermaidErr)
+      }
+
       const isCycle = rawText.toLowerCase().startsWith('cycle:') || rawText.toLowerCase().includes('[cycle]')
-      const cleanText = rawText.replace(/^cycle:\s*/i, '').replace(/\[cycle\]/gi, '').trim()
+      const cleanText = rawText
+        .replace(/^(?:flowchart|graph)\s+(?:TD|TB|BT|RL|LR)\s*/i, '')
+        .replace(/^cycle:\s*/i, '')
+        .replace(/\[cycle\]/gi, '')
+        .trim()
       if (!cleanText) return
 
       const hasMultiStatements = cleanText.includes(';') || cleanText.includes('\n')
@@ -5188,7 +5217,10 @@ export const GreenChalkboard = forwardRef<GreenChalkboardRef, GreenChalkboardPro
           return
         }
 
-        // Determine dimensions from viewBox or width/height
+        // Determine dimensions from viewBox or width/height (allow tall ultra-long Mermaid diagrams)
+        const isMermaidDiagram = /^mermaid:/i.test(caption) || cleanSvg.includes('id="mmd_')
+        const maxSvgW = isMermaidDiagram ? 760 : 520
+        const maxSvgH = isMermaidDiagram ? 880 : 340
         let svgWidth = 500
         let svgHeight = 260
         const viewBoxMatch = cleanSvg.match(/viewBox\s*=\s*["']([^"']+)["']/i)
@@ -5198,7 +5230,7 @@ export const GreenChalkboard = forwardRef<GreenChalkboardRef, GreenChalkboardPro
             const vbW = parts[2]
             const vbH = parts[3]
             const aspect = vbH / vbW
-            svgWidth = Math.min(520, Math.max(300, vbW))
+            svgWidth = isMermaidDiagram ? Math.min(maxSvgW, Math.round(vbW * 1.15)) : Math.min(maxSvgW, Math.max(300, vbW))
             svgHeight = Math.round(svgWidth * aspect)
           }
         } else {
@@ -5209,16 +5241,16 @@ export const GreenChalkboard = forwardRef<GreenChalkboardRef, GreenChalkboardPro
             const parsedH = parseInt(hMatch[1], 10)
             if (parsedW > 0 && parsedH > 0) {
               const aspect = parsedH / parsedW
-              svgWidth = Math.min(520, Math.max(300, parsedW))
+              svgWidth = isMermaidDiagram ? Math.min(maxSvgW, Math.round(parsedW * 1.15)) : Math.min(maxSvgW, Math.max(300, parsedW))
               svgHeight = Math.round(svgWidth * aspect)
             }
           }
         }
 
         // Clamp height for whiteboard balance
-        if (svgHeight > 340) {
-          const ratio = 340 / svgHeight
-          svgHeight = 340
+        if (svgHeight > maxSvgH) {
+          const ratio = maxSvgH / svgHeight
+          svgHeight = maxSvgH
           svgWidth = Math.round(svgWidth * ratio)
         }
         if (svgHeight < 140) svgHeight = 160
