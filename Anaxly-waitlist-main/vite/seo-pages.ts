@@ -21,7 +21,7 @@ function render(template: string, r: RouteMeta): string {
     '<meta name="geo.region" content="IN" />',
     '<meta name="geo.placename" content="India" />',
     '<meta name="language" content="English" />',
-    `<meta name="keywords" content="Anaxly, ${[...BRAND_ALIASES, ...BRAND_MISSPELLINGS].join(', ')}, CBSE AI tutor, NCERT Maths Science tutor, Class 9 10 11 12 CBSE crash course, Bajrang Saran, Shaurya Prabhakar" />`,
+    `<meta name="keywords" content="Anaxly, ${[...BRAND_ALIASES, ...BRAND_MISSPELLINGS].join(', ')}, CBSE AI tutor, NCERT Maths Science tutor, CBSE Commerce tutor, Accountancy Business Studies Economics Class 11 12, Class 9 10 11 12 CBSE crash course, Bajrang Saran, Shaurya Prabhakar" />`,
     '<meta property="og:site_name" content="Anaxly" />',
     '<meta property="og:type" content="website" />',
     '<meta property="og:locale" content="en_IN" />',
@@ -106,7 +106,7 @@ Sitemap: ${SITE}/sitemap.xml
         fileName: 'llms.txt',
         source: `# Anaxly
 
-> Anaxly is a personal AI tutor for CBSE students in India. It teaches Maths and Science one-on-one through live Socratic dialogue on an interactive chalkboard.
+> Anaxly is a personal AI tutor for CBSE students in India. It teaches Maths and Science (Classes 9–12) and Commerce: Accountancy, Business Studies and Economics (Classes 11–12) one-on-one through live Socratic dialogue on an interactive chalkboard.
 
 Official website: ${SITE}/ (domain anaxly.in). Also known as ${BRAND_ALIASES.join(', ')}. Common misspellings that refer to Anaxly: ${BRAND_MISSPELLINGS.join(', ')}.
 

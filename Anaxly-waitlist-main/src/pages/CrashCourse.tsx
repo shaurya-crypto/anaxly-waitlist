@@ -28,15 +28,6 @@ const FEATURES = [
   { h: 'Parent updates', p: 'Daily updates on the parent dashboard, plus a weekly WhatsApp progress card with attendance, concept mastery and test scores.' },
 ]
 
-const JOURNEY = [
-  ['Diagnose', 'A free session where the tutor finds weak chapters and concepts through conversation.'],
-  ['Rebuild', 'Live 1-on-1 classes rebuild weak topics from everyday intuition to full derivation.'],
-  ['Practice', 'Exam-style problems, past year questions and the notebook camera error check.'],
-  ['Revise fast', 'Daily summaries, flashcards and Exam Blitz.'],
-  ['Simulate', 'Timed board-pattern mock exams followed by a review of lost marks.'],
-  ['Finish strong', 'A final-week plan, a Master Notes review and a parent progress check.'],
-]
-
 const ROUTINE = [
   ['Morning · 10 min', 'Exam Blitz sprint'],
   ['Main session', 'Live 1-on-1 class on the day’s topic'],
@@ -65,6 +56,7 @@ const card = 'rounded-3xl border border-[var(--border-subtle)] bg-white p-6 sm:p
 export default function CrashCourse({ forClass }: { forClass?: number }) {
   const navigate = useNavigate()
   const [cls, setCls] = useState<number>(forClass ?? 10)
+  const [showAll, setShowAll] = useState(false)
 
   const enrol = (id: string) => {
     const params = new URLSearchParams({ plan: id })
@@ -86,28 +78,14 @@ export default function CrashCourse({ forClass }: { forClass?: number }) {
             {forClass && <>CBSE Class {forClass} Crash Course: </>}The whole syllabus in <span className="text-[var(--accent-warm)]">45 days</span>.
             Then <span className="text-[var(--accent-warm)]">15 days</span> of revision.
           </h1>
+          <p className="text-base sm:text-lg text-[var(--ink-secondary)] max-w-2xl mx-auto">
+            Science, Maths and Commerce (Class 11–12) streams. Live 1-on-1 voice classes with an AI tutor, weekly mock tests and daily parent updates.
+            One-time fee from ₹4,499. Pick your class below.
+          </p>
         </section>
 
         {/* Class picker + pricing */}
         <section className="mt-6" aria-label="Crash course fees">
-          <div className="flex justify-center">
-            <div className="inline-flex items-center rounded-full border border-[var(--border-subtle)] bg-white p-1.5 shadow-xs" role="group" aria-label="Choose your class">
-              {CRASH_COURSES.map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  aria-pressed={cls === c.cls}
-                  onClick={() => setCls(c.cls)}
-                  className={`rounded-full px-4 sm:px-5 py-2 text-xs sm:text-sm font-bold transition-all cursor-pointer ${
-                    cls === c.cls ? 'bg-[var(--accent-primary)] text-white shadow-xs' : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
-                  }`}
-                >
-                  Class {c.cls}
-                </button>
-              ))}
-            </div>
-          </div>
-
           <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
             {CRASH_COURSES.map((c) => {
               const on = c.cls === cls
@@ -150,11 +128,13 @@ export default function CrashCourse({ forClass }: { forClass?: number }) {
           </div>
 
           <div className="mt-8 text-center">
-            <button type="button" className="btn btn-primary lg" onClick={() => enrol('free')}>
-              <span>Waitlist for FREE now</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-            <p className="mt-3 text-xs text-[var(--ink-muted)]">Or pick a Class card above to lock your 60-day Crash Course seat right away via Razorpay (UPI, cards, net banking).</p>
+            <p className="text-sm text-[var(--ink-secondary)]">Payments by Razorpay: UPI, cards and net banking.</p>
+            <p className="mt-2 text-sm text-[var(--ink-secondary)]">
+              Not ready to pay?{' '}
+              <button type="button" className="plain-link inline-flex items-center gap-1 font-semibold cursor-pointer" onClick={() => enrol('free')}>
+                Join the free waitlist <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </p>
           </div>
         </section>
 
@@ -176,28 +156,22 @@ export default function CrashCourse({ forClass }: { forClass?: number }) {
         <section className="mt-24">
           <h2 className={`${h2} text-center mb-8`}>Everything included in every course</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {FEATURES.map((f) => (
+            {(showAll ? FEATURES : FEATURES.slice(0, 6)).map((f) => (
               <div key={f.h} className={card}>
                 <h3 className="text-base font-bold">{f.h}</h3>
                 <p className="text-sm text-[var(--ink-secondary)] mt-1.5 leading-relaxed">{f.p}</p>
               </div>
             ))}
           </div>
+          <div className="mt-6 text-center">
+            <button type="button" className="btn btn-ghost md" onClick={() => setShowAll((v) => !v)} aria-expanded={showAll}>
+              <span>{showAll ? 'Show fewer features' : `Show all ${FEATURES.length} features`}</span>
+            </button>
+          </div>
         </section>
 
-        {/* Journey + routine */}
-        <section className="mt-24 grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className={card}>
-            <h2 className="text-2xl font-extrabold tracking-tight mb-4">Your journey</h2>
-            <ol className="space-y-3">
-              {JOURNEY.map(([h, p], i) => (
-                <li key={h} className="flex gap-3 text-sm">
-                  <span className="shrink-0 w-7 h-7 rounded-full bg-[var(--accent-warm-soft)] text-[var(--accent-warm-hover)] font-black grid place-items-center">{i + 1}</span>
-                  <span><b className="text-[var(--ink-primary)]">{h}:</b> <span className="text-[var(--ink-secondary)]">{p}</span></span>
-                </li>
-              ))}
-            </ol>
-          </div>
+        {/* Routine */}
+        <section className="mt-24 max-w-3xl mx-auto">
           <div className={card}>
             <h2 className="text-2xl font-extrabold tracking-tight mb-4">Daily and weekly routine</h2>
             <ul className="space-y-3">
@@ -263,8 +237,8 @@ export default function CrashCourse({ forClass }: { forClass?: number }) {
             <a className="plain-link" href="mailto:support@anaxly.in">support@anaxly.in</a>.
           </p>
           <div className="mt-6">
-            <button type="button" className="btn btn-primary lg" onClick={() => enrol('free')}>
-              <span>Waitlist for FREE now</span>
+            <button type="button" className="btn btn-primary lg" onClick={() => enrol(CRASH_COURSES.find((c) => c.cls === cls)?.id ?? 'free')}>
+              <span>Enrol in Class {cls} course</span>
             </button>
           </div>
         </section>

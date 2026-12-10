@@ -174,6 +174,8 @@ main { position: relative; z-index: 1; }
   .orbit-card { transform: rotateY(calc(var(--i) * 60deg)) translateZ(162px); width: 138px; left: -69px; padding: 10px; border-radius: 14px; }
   .orbit-card b { font-size: 13px; }
   .orbit-card small { font-size: 11px; }
+  .orbit { display: none; } /* spinning 3D ring is too heavy for phones */
+  .stage { height: 200px; }
   .video-sec { padding: 18px 16px 48px; }
   .points { padding: 18px 16px 48px; gap: 16px; }
   .point-hl { padding: 20px 18px 24px; }
@@ -771,3 +773,9 @@ body.demo-class-active main { z-index: auto; }
   min-height: 46px;
   border-radius: 10px;
 }
+
+/* Landing: crash course teaser */
+.cc-teaser { padding: 72px 20px; }
+.cc-teaser-inner { max-width: 720px; margin: 0 auto; text-align: center; display: grid; gap: 14px; justify-items: center; }
+.cc-teaser-inner h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 800; letter-spacing: -0.02em; color: var(--ink); }
+.cc-teaser-inner p { color: var(--ink-muted); line-height: 1.6; }
