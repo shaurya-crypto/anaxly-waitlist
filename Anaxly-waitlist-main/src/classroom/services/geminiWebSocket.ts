@@ -642,10 +642,6 @@ export class GeminiLiveClient {
       const isPrematureSelfSolve =
         [
           'draw_step', 'step', 'board_step',
-          'draw_note', 'note', 'text', 'draw_text', 'board_note',
-          'draw_highlight_box', 'highlight_box', 'highlight', 'box',
-          'draw_table', 'table',
-          'draw_flowchart', 'flowchart',
           'draw_answer_verdict', 'answer_verdict', 'verdict',
           'draw_numerical', 'numerical', 'worked_example', 'solve', 'solve_step_by_step_numerical',
           'concept_completed', 'concept_done', 'next_concept', 'advance_concept', 'conclude_and_open_quiz',
@@ -1067,7 +1063,7 @@ export class GeminiLiveClient {
             functionDeclarations: [
               {
                 name: "write_chalkboard",
-                description: "MANDATORY CHALKBOARD TOOL — CALL AT THE VERY START OF YOUR TURN BEFORE SPEAKING so writing streams simultaneously WHILE you explain. Use action='draw_title' for headers, 'draw_note' for intuitions and simple word/balanced equations, 'draw_step' for reasoning lines, 'draw_numerical' for full step-by-step solutions (separate problem/given/formula/substitution/calculation/answer fields), 'draw_table' for side-by-side comparisons, 'draw_flowchart' (Mermaid.js: flowchart TD, cycles, mindmap, stateDiagram-v2) for biological pathways and solving decision trees, 'draw_question' BEFORE posing practice problems, and 'draw_answer_verdict' after evaluating student input.",
+                description: "MANDATORY CHALKBOARD TOOL — CALL AT THE VERY START OF YOUR TURN BEFORE SPEAKING so writing streams simultaneously WHILE you explain. You ALWAYS have full capability to draw flowcharts, tables, notes, numericals, and questions — NEVER say you cannot generate a flowchart or write on the board. Actions: 'draw_title' for headers, 'draw_note' for intuitions and simple equations, 'draw_step' for reasoning lines, 'draw_numerical' for full step-by-step solutions, 'draw_table' for comparisons, 'draw_flowchart' (Mermaid.js: flowchart TD, cycles, mindmap, stateDiagram-v2) for biological pathways and solving trees, 'draw_question' BEFORE posing practice problems, and 'draw_answer_verdict' after evaluating student input.",
                 behavior: Behavior.NON_BLOCKING,
                 parameters: {
                   type: Type.OBJECT,
@@ -1652,7 +1648,7 @@ export class GeminiLiveClient {
                console.log(`[GeminiLive] Ignored echo/filler user ASR while awaiting student answer: "${userSpoken}"`);
                return;
              }
-             if (!isWaitOrMoreTimeRequest(userSpoken) && !isBoardOrGraphAdjustmentRequest(userSpoken)) {
+             if (!isWaitOrMoreTimeRequest(userSpoken)) {
                this.awaitingStudentAnswer = false;
                this.solvedProblemsInTurn = [];
              }

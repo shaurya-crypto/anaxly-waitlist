@@ -8,9 +8,9 @@ const VALID_TOPICS = new Set(['photosynthesis', 'coordinate_geometry'])
 const VALID_LANGUAGES = new Set(['Hinglish', 'English', 'Hindi'])
 
 const LANGUAGE_DEFAULTS: Record<string, { voiceName: string; languageCode: string }> = {
-  Hinglish: { voiceName: 'Kore', languageCode: 'hi-IN' },
-  English: { voiceName: 'Kore', languageCode: 'en-IN' },
-  Hindi: { voiceName: 'Kore', languageCode: 'hi-IN' },
+  Hinglish: { voiceName: 'Leda', languageCode: 'hi-IN' },
+  English: { voiceName: 'Leda', languageCode: 'en-IN' },
+  Hindi: { voiceName: 'Leda', languageCode: 'hi-IN' },
 }
 
 // Per-IP and global caps on demo token minting (1 demo per IP per hour).
@@ -71,7 +71,7 @@ Deno.serve(withCors(async (req) => {
       language,
       voiceName: langCfg.voiceName,
       languageCode: langCfg.languageCode,
-      expiresInSeconds: 300,
+      expiresInSeconds: 420,
     })
   } catch (err) {
     console.error('demo-session error:', err)

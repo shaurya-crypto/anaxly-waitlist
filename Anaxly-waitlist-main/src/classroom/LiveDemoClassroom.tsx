@@ -800,7 +800,16 @@ export default function LiveDemoClassroom() {
     const clean = promptText.trim()
     if (!clean || !geminiRef.current) return
     playerRef.current?.stopAndClear()
-    geminiRef.current.sendTextMessage(clean)
+    const toolCue = /\b(?:flow\s*chart|diagram|cycle|mind\s*map)\b/i.test(clean)
+      ? "\n[TOOL REQUIRED: Call write_chalkboard(action='draw_flowchart', content='flowchart TD\\n ...') RIGHT NOW — never refuse.]"
+      : /\b(?:graph|plot|triangle|coordinates?)\b/i.test(clean)
+        ? "\n[TOOL REQUIRED: Call plot_mathematical_graph RIGHT NOW — never refuse.]"
+        : /\b(?:table|compare|comparison)\b/i.test(clean)
+          ? "\n[TOOL REQUIRED: Call write_chalkboard(action='draw_table', ...) RIGHT NOW — never refuse.]"
+          : /\b(?:numerical|problem|question)\b/i.test(clean)
+            ? "\n[TOOL REQUIRED: Call write_chalkboard(action='draw_numerical' or 'draw_question') RIGHT NOW.]"
+            : ''
+    geminiRef.current.sendTextMessage(`${clean}${toolCue}`)
     setRecentMessages((prev) => [...prev.slice(-14), { sender: 'user', text: displayLabel || clean }])
   }, [])
 
