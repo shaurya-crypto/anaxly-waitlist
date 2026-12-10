@@ -169,7 +169,8 @@ main { position: relative; z-index: 1; }
   .hero-inner { gap: 18px; }
   .hero-title { font-size: clamp(2.35rem, 11vw, 3.2rem); }
   .hero-countdown-pill { padding: 10px 14px; gap: 6px 12px; width: 100%; max-width: 340px; }
-  .stage { height: 280px; margin-top: 16px; overflow: hidden; }
+  .stage { height: 200px; margin-top: 16px; overflow: hidden; }
+  .orbit { display: none; }
   .stage-board { width: min(250px, 68vw); border-width: 7px; }
   .orbit-card { transform: rotateY(calc(var(--i) * 60deg)) translateZ(162px); width: 138px; left: -69px; padding: 10px; border-radius: 14px; }
   .orbit-card b { font-size: 13px; }
@@ -771,3 +772,9 @@ body.demo-class-active main { z-index: auto; }
   min-height: 46px;
   border-radius: 10px;
 }
+
+/* Landing: crash course teaser */
+.cc-teaser { padding: 56px 20px; }
+.cc-teaser-inner { max-width: 720px; margin: 0 auto; text-align: center; display: grid; gap: 14px; justify-items: center; }
+.cc-teaser-inner h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 800; letter-spacing: -0.02em; color: var(--ink); }
+.cc-teaser-inner p { color: var(--ink-muted); line-height: 1.6; }

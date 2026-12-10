@@ -31,7 +31,7 @@ export const SITE_JSON_LD = {
       url: `${SITE}/`,
       logo: `${SITE}/icon-512.png`,
       description:
-        'Anaxly is a personal AI tutor for CBSE students in India (Classes 9–12) that teaches Maths and Science one-on-one, live on an interactive chalkboard.',
+        'Anaxly is a personal AI tutor for CBSE students in India (Classes 9–12) that teaches Maths, Science and Commerce (Accountancy, Business Studies, Economics for Classes 11–12) one-on-one, live on an interactive chalkboard.',
       areaServed: { '@type': 'Country', name: 'India' },
       address: { '@type': 'PostalAddress', addressCountry: 'IN' },
       knowsAbout: [
@@ -122,7 +122,7 @@ const demoVideoJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'VideoObject',
   name: 'Anaxly explainer for parents',
-  description: 'A one-minute explainer of how Anaxly, a personal AI tutor for CBSE Maths and Science, teaches students one-on-one on a live chalkboard.',
+  description: 'A one-minute explainer of how Anaxly, a personal AI tutor for CBSE Maths, Science and Commerce, teaches students one-on-one on a live chalkboard.',
   thumbnailUrl: [`${SITE}/demo-poster.jpg`],
   uploadDate: '2026-11-27T19:09:04+05:30',
   duration: 'PT59S',
@@ -138,9 +138,9 @@ const BOARD_CRUMB: [string, string] = ['CBSE board exam', '/cbse-board-exam']
 export const ROUTES: RouteMeta[] = [
   {
     path: '/',
-    title: 'Anaxly – AI Tutor for CBSE Maths & Science | Join the Waitlist',
+    title: 'Anaxly – AI Tutor for CBSE Maths, Science & Commerce | Join the Waitlist',
     description:
-      'Anaxly is a personal AI tutor that teaches CBSE Maths and Science one-on-one, live on a chalkboard, at a fraction of the cost of a private tutor. Reserve your seat.',
+      'Anaxly is a personal AI tutor that teaches CBSE Maths, Science and Commerce one-on-one, live on a chalkboard, at a fraction of the cost of a private tutor. Reserve your seat.',
     jsonLd: [demoVideoJsonLd],
   },
   {
@@ -162,7 +162,7 @@ export const ROUTES: RouteMeta[] = [
   {
     path: '/how-it-works',
     title: 'How Anaxly Works – Live AI Tutoring on a Chalkboard | Anaxly',
-    description: 'How Anaxly teaches CBSE Maths and Science: live one-on-one Socratic voice lessons, step-by-step chalkboard derivations, diagrams, notebook checks and saved notes.',
+    description: 'How Anaxly teaches CBSE Maths, Science and Commerce: live one-on-one Socratic voice lessons, step-by-step chalkboard derivations, diagrams, notebook checks and saved notes.',
     jsonLd: [breadcrumbs(HOME_CRUMB, ['How it works', '/how-it-works'])],
   },
   {
@@ -187,7 +187,7 @@ export const ROUTES: RouteMeta[] = [
     path: '/pricing',
     title: 'Pricing – Anaxly AI Tutor Plans | Scholar, Topper Pro, Mastery',
     description:
-      'Compare Anaxly plans: Chalkboard Free, Scholar, Topper Pro and Mastery Infinity. Live AI tutoring for CBSE Maths and Science, billed monthly or yearly.',
+      'Compare Anaxly plans: Chalkboard Free, Scholar, Topper Pro and Mastery Infinity. Live AI tutoring for CBSE Maths, Science and Commerce, billed monthly or yearly.',
   },
   {
     path: '/demo',

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
+import { Link } from 'react-router-dom'
 import {
   Activity,
   CheckSquare,
@@ -7,6 +8,7 @@ import {
   HelpCircle,
   Layers,
   PenTool,
+  Play,
   Volume2,
   VolumeX,
 } from 'lucide-react'
@@ -75,6 +77,7 @@ export default function Landing({ onReserve }: { onReserve: () => void }) {
   const video = useRef<HTMLVideoElement>(null)
   const [videoMuted, setVideoMuted] = useState(true)
   const [videoSoundError, setVideoSoundError] = useState(false)
+  const [videoStarted, setVideoStarted] = useState(false)
 
   const toggleVideoSound = async () => {
     const el = video.current
@@ -96,6 +99,7 @@ export default function Landing({ onReserve }: { onReserve: () => void }) {
     el.volume = 1
     try {
       await el.play()
+      setVideoStarted(true)
       setVideoMuted(false)
       setVideoSoundError(false)
     } catch {
@@ -106,23 +110,9 @@ export default function Landing({ onReserve }: { onReserve: () => void }) {
   }
 
   useEffect(() => {
-    const el = video.current
-    if (!el) return
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return
-        io.disconnect()
-        el.src = '/demo.mp4'
-        el.play().catch(() => { /* autoplay blocked: poster stays */ })
-      },
-      { rootMargin: '200px' },
-    )
-    io.observe(el)
-    return () => io.disconnect()
-  }, [])
-
-  useEffect(() => {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const reduce =
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      window.matchMedia('(max-width: 640px)').matches
     const ctx = gsap.context(() => {
       if (reduce) return
 
@@ -179,11 +169,6 @@ export default function Landing({ onReserve }: { onReserve: () => void }) {
           <p className="hero-sub hero-in">Waitlist open — batches filled in order of registration</p>
         </div>
 
-        <svg className="hero-curves" viewBox="0 0 1200 700" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M190 420 C 210 550, 380 570, 520 570" />
-          <path d="M1010 450 C 1000 570, 840 600, 690 595" />
-        </svg>
-
         <aside className="float-card fc-left hero-in" aria-hidden="true">
           <span className="fc-icon wave"><i /><i /><i /><i /><i /></span>
           <strong>It asks.<br />You think.</strong>
@@ -191,9 +176,9 @@ export default function Landing({ onReserve }: { onReserve: () => void }) {
         </aside>
 
         <aside className="float-card fc-right hero-in" aria-hidden="true">
-          <span className="fc-subjects"><b>∑</b><b>⚛</b><b>⚗</b><b>+</b></span>
+          <span className="fc-subjects"><b>∑</b><b>⚛</b><b>⚗</b><b>₹</b></span>
           <strong>Your syllabus,<br />covered.</strong>
-          <span>Maths and Science for your board.</span>
+          <span>Maths, Science and Commerce for your board.</span>
         </aside>
 
         <div className="stage" aria-hidden="true">
@@ -213,9 +198,6 @@ export default function Landing({ onReserve }: { onReserve: () => void }) {
             <small>derived live, step by step</small>
           </div>
         </div>
-
-        <p className="corner corner-left">Seats open in batches.<br />Early members go first.</p>
-        <p className="corner corner-right">Less memorising.<br />More understanding.</p>
       </section>
 
       <section className="video-sec" aria-label="Anaxly demo">
@@ -223,7 +205,6 @@ export default function Landing({ onReserve }: { onReserve: () => void }) {
           <video
             ref={video}
             poster="/demo-poster.jpg"
-            autoPlay
             muted={videoMuted}
             loop
             playsInline
@@ -238,11 +219,11 @@ export default function Landing({ onReserve }: { onReserve: () => void }) {
             type="button"
             className="video-sound-toggle"
             onClick={toggleVideoSound}
-            aria-label={videoMuted ? 'Turn video sound on' : 'Mute video sound'}
+            aria-label={!videoStarted ? 'Play video with sound' : videoMuted ? 'Turn video sound on' : 'Mute video sound'}
             aria-pressed={!videoMuted}
           >
-            {videoMuted ? <Volume2 size={17} aria-hidden="true" /> : <VolumeX size={17} aria-hidden="true" />}
-            <span>{videoMuted ? 'Turn sound on' : 'Mute sound'}</span>
+            {!videoStarted ? <Play size={17} aria-hidden="true" /> : videoMuted ? <Volume2 size={17} aria-hidden="true" /> : <VolumeX size={17} aria-hidden="true" />}
+            <span>{!videoStarted ? 'Play video' : videoMuted ? 'Turn sound on' : 'Mute sound'}</span>
           </button>
           {videoSoundError && (
             <p className="video-sound-message" role="status">
@@ -268,6 +249,15 @@ export default function Landing({ onReserve }: { onReserve: () => void }) {
             <p>{x.p}</p>
           </article>
         ))}
+      </section>
+
+      <section className="cc-teaser" aria-label="60-day crash course">
+        <div className="cc-teaser-inner">
+          <p className="eyebrow">New · CBSE Crash Course</p>
+          <h2>Finish the full syllabus in 60 days.</h2>
+          <p>45 days of 1 on 1 live classes, then 15 days of revision and board-pattern mock tests. Classes 9–12, from ₹4,499 one-time.</p>
+          <Link to="/crash-course" className="btn btn-ghost md"><span>See the crash course</span></Link>
+        </div>
       </section>
 
       <section className="closing">

@@ -20,9 +20,9 @@ export default function HowItWorks() {
         <Breadcrumbs items={[{ name: 'Home', path: '/' }, { name: 'How it works', path: '/how-it-works' }]} />
         <section className="text-center max-w-3xl mx-auto space-y-4">
           <p className="eyebrow">How Anaxly works</p>
-          <h1 className="font-sans text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.12]">How does an AI tutor teach CBSE Maths and Science?</h1>
+          <h1 className="font-sans text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.12]">How does an AI tutor teach CBSE Maths, Science and Commerce?</h1>
           <p className="text-base sm:text-lg font-medium text-[var(--ink-secondary)] leading-relaxed">
-            Anaxly is a personal AI tutor for CBSE Maths and Science. Instead of playing a recorded lecture, it holds a live
+            Anaxly is a personal AI tutor for CBSE Maths, Science and Commerce. Instead of playing a recorded lecture, it holds a live
             one-on-one voice lesson: it explains a little, asks you a question, and works through each problem with you on an
             interactive chalkboard. You do the thinking; the tutor guides it.
           </p>
