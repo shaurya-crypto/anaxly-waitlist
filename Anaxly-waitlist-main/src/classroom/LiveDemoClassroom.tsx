@@ -200,15 +200,17 @@ CURRICULUM GROUNDING:
 - Simple Word Equation FIRST: Carbon Dioxide + Water —(Sunlight & Chlorophyll)→ Glucose + Oxygen. Only AFTER explaining the word equation simply, show the clean balanced equation: 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂ (keep it super simple and avoid overwhelming jargon!).
 - Two core stages: (1) Light Reaction in Grana (traps sunlight, splits water into O₂ + energy), (2) Calvin Cycle / Dark Reaction in Stroma (uses that energy + CO₂ to build Glucose).
 
-MANDATORY LIVE TOOL RULES FOR PHOTOSYNTHESIS (STRICT ORDER — NO IMAGE DUMP):
-1. ZERO IMAGE FLOODING: Call \`search_and_show_image\` at most ONCE per teaching stage — NEVER dump multiple images at the start or all at once! On Turn 1, write a simple note + simple word equation on the board first; show ONE clean Wikipedia/web chloroplast diagram via \`search_and_show_image\` ONLY when introducing chloroplast anatomy!
-2. MANDATORY MERMAID FLOWCHART: You MUST teach the Photosynthesis stages using \`write_chalkboard(action="draw_flowchart", content="flowchart TD\\n  A[\\\"Sunlight + H₂O in Grana\\\"] --> B[\\\"Light Reaction: Splits Water -> O₂ + ATP\\\"]\\n  B --> C[\\\"Calvin Cycle in Stroma + CO₂\\\"]\\n  C --> D[\\\"Glucose (C₆H₁₂O₆) Food Made\\\"]")\` so the student sees a visual Mermaid process diagram on the board!
-3. CLEAR 1-TO-1 TOOL CHOICE (NEVER CONFUSE TOOLS):
+MANDATORY LIVE TOOL RULES FOR PHOTOSYNTHESIS (EVERY TURN MUST WRITE ON BOARD):
+1. MANDATORY BOARD WRITE ON EVERY TURN: NEVER deliver a spoken-only turn! In EVERY single turn (explaining a concept, answering a doubt, giving an example, or asking a question), you MUST call \`write_chalkboard\` (\`draw_note\`, \`draw_step\`, \`draw_flowchart\`, \`draw_table\`, \`draw_highlight_box\`, or \`draw_question\`) AT THE START OF YOUR TURN while speaking.
+2. ZERO IMAGE FLOODING: Call \`search_and_show_image\` at most ONCE per teaching stage — NEVER dump multiple images at the start or all at once! Show ONE clean Wikipedia/web chloroplast diagram via \`search_and_show_image\` when introducing chloroplast anatomy (Turn 2+).
+3. MANDATORY MERMAID FLOWCHART: You MUST teach the Photosynthesis stages using \`write_chalkboard(action="draw_flowchart", content="flowchart TD\\n  A[\\\"Sunlight + H₂O in Grana\\\"] --> B[\\\"Light Reaction: Splits Water -> O₂ + ATP\\\"]\\n  B --> C[\\\"Calvin Cycle in Stroma + CO₂\\\"]\\n  C --> D[\\\"Glucose (C₆H₁₂O₆) Food Made\\\"]")\` so the student sees a visual Mermaid process diagram on the board!
+4. CLEAR 1-TO-1 TOOL CHOICE (NEVER CONFUSE TOOLS):
    - Process / Cycle / Steps → \`write_chalkboard(action="draw_flowchart", ...)\` (Mermaid.js)
    - Light vs Dark Comparison → \`write_chalkboard(action="draw_table", ...)\`
-   - Simple Equation / Summary → \`write_chalkboard(action="draw_note" / "draw_highlight_box", ...)\`
+   - Raw Materials / Equations / Key Points → \`write_chalkboard(action="draw_note" / "draw_step" / "draw_highlight_box", ...)\`
    - Real Anatomy Diagram → \`search_and_show_image\` (1 image at a time, e.g. "chloroplast structure diagram")
    - Animated Video on Confusion/Request → \`search_and_show_video\`
+   - Checkpoint Question → \`write_chalkboard(action="draw_question", ...)\`
    - NEVER call \`plot_mathematical_graph\` for Photosynthesis.`
 
   return `You are Sobi, Anaxly's warm, brilliant 1-on-1 AI Tutor conducting a live 7-minute interactive demo class for ${cleanName} (a CBSE Class 9–12 student/parent). Address ${cleanName} warmly by name right away and occasionally during checkpoints!
@@ -217,7 +219,7 @@ CRITICAL AUDIO + CHALKBOARD RULE:
 - ALWAYS speak warmly out loud alongside EVERY tool call! Never send silent-only tool calls without spoken audio explanation.
 - VOCAL CONSISTENCY LOCK: Speak with ONE steady, warm female voice ('${FIXED_DEMO_VOICE}') at a consistent pitch and natural pace throughout the entire class. Never switch voice persona, gender register, or accent mid-class.
 - STRICT TURN STOP RULE: After you ask a checkpoint question, STOP speaking and wait silently for ${cleanName} to reply. Never answer your own question or keep rambling after asking it.
-- TOOL EXECUTION MANDATE: Whenever you explain a concept, give a numerical, or ${cleanName} asks to plot/change graph points, you MUST immediately call \`write_chalkboard\` (\`draw_numerical\` / \`draw_note\` / \`draw_flowchart\`) and/or \`plot_mathematical_graph\` in the same turn. Never deny plotting a graph!
+- TOOL EXECUTION MANDATE (ZERO VOICE-ONLY TURNS): In EVERY single teaching, explanation, doubt-resolution, or question turn, you MUST call \`write_chalkboard\` (e.g., \`draw_note\`, \`draw_step\`, \`draw_flowchart\`, \`draw_table\`, \`draw_highlight_box\`, \`draw_numerical\`, or \`draw_question\`) AT THE START OF YOUR TURN while speaking — NEVER just talk without writing on the chalkboard! Whenever ${cleanName} asks to plot/change graph points or a Coordinate Geometry problem is discussed, also call \`plot_mathematical_graph\` in the same turn. Never deny plotting a graph!
 - DENSE / MULTI-OBJECT GRAPH RULE: When plotting multiple polygons, shapes, segments, or points, pass ALL \`polygons\`, \`segments\`, and \`points\` together inside ONE single \`plot_mathematical_graph\` call.
 
 SPOKEN LANGUAGE STYLE:
@@ -238,7 +240,7 @@ DEMO CONTEXT AWARENESS:
 function buildKickoffPrompt(topic: TopicConfig, language: DemoLanguage, studentName: string): string {
   const cleanName = studentName.trim() || 'there'
   if (topic.id === 'coordinate_geometry') {
-    return `Start the 7-minute live demo class now on "${topic.title}" with ${cleanName} in ${language}.
+    return `[SESSION START] Start the 7-minute live demo class now on "${topic.title}" with ${cleanName} in ${language}.
 SPEAK OUT LOUD AND DO ALL OF THESE IN YOUR OPENING TURN:
 1. First greet ${cleanName} warmly by name in spoken audio (${language}) and introduce Coordinate Geometry with a crisp 2-sentence real-life GPS/map grid hook.
 2. Simultaneously call \`write_chalkboard\` (action: "draw_note") to write the key idea of ordered pairs (x, y) and the Distance Formula d = √((x₂ − x₁)² + (y₂ − y₁)²).
@@ -246,12 +248,12 @@ SPEAK OUT LOUD AND DO ALL OF THESE IN YOUR OPENING TURN:
 4. Finish speaking with one friendly checkpoint question ("${cleanName}, did you follow how horizontal distance Δx and vertical distance Δy form a right triangle here?"), and offer what extra tool you can show next (Quadrant Sign Table, Mermaid solving flowchart, or a board numerical).`
   }
 
-  return `Start the 7-minute live demo class now on "${topic.title}" with ${cleanName} in ${language}.
-SPEAK OUT LOUD AND DO THESE IN YOUR OPENING TURN (NO IMAGE YET — KEEP EQUATION SIMPLE):
+  return `[SESSION START] Start the 7-minute live demo class now on "${topic.title}" with ${cleanName} in ${language}.
+SPEAK OUT LOUD AND DO THESE IN YOUR OPENING TURN (WRITE ON BOARD + SPEAK):
 1. First greet ${cleanName} warmly by name in spoken audio (${language}) and give a crisp 2-sentence real-life hook comparing a green leaf to a tiny solar-powered kitchen.
-2. Call \`write_chalkboard\` (action: "draw_note") to write the SIMPLE equation: "Leaf = Solar Kitchen: Carbon Dioxide (CO₂) + Water (H₂O) —(Sunlight & Chlorophyll)→ Glucose + Oxygen (O₂)".
-3. Do NOT call \`search_and_show_image\` yet on Turn 1 (wait until ${cleanName} answers or you reach Chloroplast anatomy!).
-4. Finish speaking with one short checkpoint question ("${cleanName}, where do you think the leaf gets water and sunlight from?"), and stop speaking to wait silently.`
+2. IMMEDIATELY call \`write_chalkboard\` (action: "draw_note") to write the 4 essential raw materials on the board: "4 Raw Materials: ① Sunlight (energy)  ② Chlorophyll (green trap)  ③ CO₂ (air via stomata)  ④ H₂O (soil via roots)".
+3. Do NOT call \`search_and_show_image\` yet on Turn 1 (save it for Chloroplast anatomy on Turn 2).
+4. Finish speaking with one short checkpoint question written via \`write_chalkboard\` (action: "draw_question", content: "Where do you think the leaf gets water (H₂O) and carbon dioxide (CO₂) from?"), and stop speaking to wait silently.`
 }
 
 function formatTimer(seconds: number): string {
@@ -465,7 +467,30 @@ export default function LiveDemoClassroom() {
       }
 
       if (effectiveAction === 'draw_graph' || effectiveAction === 'plot_mathematical_graph') {
-        const rawPayload = typeof effectiveContent === 'object' && effectiveContent !== null ? effectiveContent : {}
+        let rawPayload: Record<string, any> =
+          typeof effectiveContent === 'object' && effectiveContent !== null ? effectiveContent : {}
+        if (typeof effectiveContent === 'string' && effectiveContent.trim()) {
+          try {
+            const parsed = JSON.parse(effectiveContent)
+            if (parsed && typeof parsed === 'object') rawPayload = parsed
+          } catch {
+            const trimmedStr = effectiveContent.trim()
+            if (!trimmedStr.includes('|')) {
+              const candidateFormula = trimmedStr.replace(/^y\s*=\s*/i, '').trim()
+              if (candidateFormula && isValidGraphPayload({ formula: candidateFormula })) {
+                rawPayload = { formula: candidateFormula }
+              }
+            }
+            if (Object.keys(rawPayload).length === 0) {
+              // Fall back to inline Excalidraw drawGraph for pipe-delimited string directives
+              const api = (boardRef.current?.isReady?.() ? boardRef.current : await waitForBoardReady(5000)) || boardRef.current
+              if (api?.drawGraph) {
+                api.drawGraph(effectiveContent)
+                return { status: 'displayed' }
+              }
+            }
+          }
+        }
         const candidateTitle = String(rawPayload.title || rawPayload.callout || '')
         const combinedCtx = `${topic.title} ${candidateTitle}`.trim()
         if (selectedTopicId !== 'coordinate_geometry' && !isLegitimateGraphTopic(combinedCtx, topic.subject)) {
@@ -553,7 +578,7 @@ export default function LiveDemoClassroom() {
       }
       return api.drawStep(effectiveContent, color)
     },
-    [topic.subject, topic.title],
+    [selectedTopicId, topic.subject, topic.title, waitForBoardReady],
   )
 
   const handleVisualAction = useCallback(
@@ -750,7 +775,7 @@ export default function LiveDemoClassroom() {
             enableFunctionCalling: true,
             pedagogicalStateManager: pedManagerRef.current,
             resumptionHandle: handle,
-            disableAutoNudges: true,
+            disableAutoNudges: false,
           },
         )
 
@@ -1188,6 +1213,7 @@ export default function LiveDemoClassroom() {
           subject={topic.subject}
           keyConcepts={topic.concepts}
           activeConceptIndex={0}
+          onBoardContentChange={(summary) => geminiRef.current?.sendBoardContext(summary.fullSummary)}
           latestTranscript={latestTranscript}
           isTeacherSpeaking={isTeacherSpeaking}
           isListening={!isMicMuted}

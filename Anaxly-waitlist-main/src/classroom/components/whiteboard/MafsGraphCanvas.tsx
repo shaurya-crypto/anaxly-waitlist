@@ -699,8 +699,26 @@ export function MafsGraphCanvas({
       ? `Annotated Coordinate Plane`
       : `Mathematical Graph: ${rawFormulaTitle || 'Functions'}`)
 
-  const resolvedHeight =
+  const viewportRef = React.useRef<HTMLDivElement | null>(null)
+  const [measuredViewportHeight, setMeasuredViewportHeight] = useState<number>(0)
+
+  React.useEffect(() => {
+    const el = viewportRef.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const update = () => {
+      const h = Math.floor(el.clientHeight)
+      if (h > 100) setMeasuredViewportHeight(h)
+    }
+    update()
+    const ro = new ResizeObserver(update)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+
+  const fallbackHeight =
     height || (displayMode === 'maximized' ? 640 : displayMode === 'docked' ? 500 : 400)
+  const resolvedHeight =
+    height || (measuredViewportHeight > 0 ? Math.max(240, measuredViewportHeight) : fallbackHeight)
   const yLabelOffset = Math.max(0.35, (viewRange[1] - viewRange[0]) * 0.045)
 
   const placedLabels = useMemo(() => {
@@ -1066,7 +1084,7 @@ export function MafsGraphCanvas({
       )}
 
       {/* 3. High-Precision Interactive Vector Graph / Pie Chart Viewport (Pure White Chalkboard Theme) */}
-      <div className="flex-1 w-full bg-[#FFFFFF] relative flex justify-center items-center overflow-hidden mafs-white-viewport">
+      <div ref={viewportRef} className="flex-1 w-full min-h-0 bg-[#FFFFFF] relative flex justify-center items-center overflow-hidden mafs-white-viewport">
         {isPieOnlyChart ? (
           <div className="w-full h-full flex flex-col sm:flex-row items-center justify-center gap-6 p-5 overflow-y-auto bg-white">
             {pieTotal <= 0 ? (
@@ -1195,7 +1213,7 @@ export function MafsGraphCanvas({
         
         <Mafs
           viewBox={{ x: viewDomain, y: viewRange }}
-          preserveAspectRatio={false}
+          preserveAspectRatio={parsedCircles.length > 0 || parsedPolygons.length > 0 ? 'contain' : false}
           height={resolvedHeight}
           pan={true}
           zoom={{ min: 0.1, max: 10 }}

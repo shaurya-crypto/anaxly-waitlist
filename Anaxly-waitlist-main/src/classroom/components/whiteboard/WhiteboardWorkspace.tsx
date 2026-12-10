@@ -346,9 +346,9 @@ export const WhiteboardWorkspace = forwardRef<GreenChalkboardRef, WhiteboardWork
           )}
         </div>
 
-        {/* MODE A: Docked Side-Panel Inside the Chalkboard (Right 45% of workspace) */}
+        {/* MODE A: Docked Side-Panel Inside the Chalkboard (Right side of workspace) */}
         {hasDockedGraph && activeGraph && isValidGraphPayload(activeGraph) && (
-          <div className="relative w-full sm:w-[460px] md:w-[480px] lg:w-[520px] h-full shrink-0 border-l-2 border-[#E2E8F0] bg-[#FFFFFF] shadow-2xl flex flex-col z-20 animate-in slide-in-from-right duration-300">
+          <div className="max-sm:absolute max-sm:inset-0 max-sm:z-40 sm:relative sm:w-[420px] md:w-[460px] lg:w-[500px] h-full shrink-0 border-l-2 border-[#E2E8F0] bg-[#FFFFFF] shadow-2xl flex flex-col z-20 animate-in slide-in-from-right duration-300">
             <Suspense fallback={null}>
               <MafsGraphCanvas
                 {...activeGraph}
@@ -378,9 +378,10 @@ export const WhiteboardWorkspace = forwardRef<GreenChalkboardRef, WhiteboardWork
         {activeGraph && isValidGraphPayload(activeGraph) && graphMode === 'floating' && (
           <motion.div
             drag
+            dragConstraints={workspaceContainerRef}
             dragMomentum={false}
             dragElastic={0.05}
-            className="absolute top-12 right-6 z-30 w-[92vw] max-w-[520px] h-[480px] shadow-[0_25px_60px_rgba(15,23,42,0.18)] cursor-default animate-in fade-in zoom-in-95 duration-200"
+            className="absolute top-12 right-6 z-30 w-[92vw] max-w-[520px] h-[min(480px,calc(100%-3.5rem))] shadow-[0_25px_60px_rgba(15,23,42,0.18)] cursor-default animate-in fade-in zoom-in-95 duration-200"
           >
             <Suspense fallback={null}>
               <MafsGraphCanvas
