@@ -1783,40 +1783,36 @@ export class GeminiLiveClient {
                !this.turnHasSolutionOrStepWrite &&
                (hasExplicitProblemPrompt || endsWithNonCheckQuestion);
 
-             if (spokeQuestionWithoutBoardWrite && !suppressSilenceNudge && !this.isStudentMicMuted) {
+             if (spokeQuestionWithoutBoardWrite && !suppressSilenceNudge) {
                this.awaitingStudentAnswer = true;
                this.questionAskedAt = Date.now();
-               if (this.isSocketOpen() && this.silentBoardNudgeCount < 2) {
-                 this.silentBoardNudgeCount++;
-                 console.log(`[GeminiLive] Tutor spoke a question (${spokenWordCount} words) without draw_question. Locking Answer Gate & requesting silent board write...`);
-                 try {
-                   this.session?.sendClientContent({
-                     turns: [{
-                       role: "user",
-                       parts: [{
-                         text: "[SILENT QUESTION BOARD SYNC — ZERO AUDIO]: You just asked a question verbally without writing it on the board. Immediately call write_chalkboard(action='draw_question', content='<concise exact question>') (and plot_mathematical_graph if geometry/coordinates apply). Do NOT speak aloud, do NOT reveal hints or steps, and wait silently for the student.",
-                       }],
-                     }],
-                     turnComplete: true,
-                   });
-                 } catch {}
-               }
+               this.callbacks.onChalkboardToolCall?.("draw_question", spokenLower);
+               this.turnHasQuestionWrite = true;
              } else {
              const spokeSolutionStepsOrFormula =
                /[=√∛→⇌]/.test(spokenLower) ||
                /\b(?:given\s+that|formula|substitute|substituting|therefore|hence|step\s+\d|square\s+root|squared|cubed|equals|is\s+equal\s+to|divided\s+by|multiplied\s+by|theorem|law\s+of|equation|si\s+unit|barabar|sutra)\b/i.test(spokenLower);
              if (
                this.turnEmittedAudio &&
+               !isSilentStateTransition &&
+               !this.turnHasSolutionOrStepWrite &&
+               !this.turnHasQuestionWrite &&
+               spokenWordCount >= 6 &&
+               !(isPureUnderstandingCheck && spokenWordCount < 10)
+             ) {
+               // Guarantee the chalkboard mirrors what Sobi just spoke even when Live audio omits write_chalkboard
+               this.callbacks.onChalkboardToolCall?.("draw_note", spokenLower);
+               this.turnHasSolutionOrStepWrite = true;
+             } else if (
+               this.turnEmittedAudio &&
                !suppressSilenceNudge &&
                this.isSocketOpen() &&
                this.silentBoardNudgeCount < 2 &&
-               !this.isStudentMicMuted &&
                !this.awaitingStudentAnswer &&
                !this.turnHasQuestionWrite &&
-               (
-                 (this.turnToolCallsExecuted === 0 && spokenWordCount >= 10) || (!this.turnHasSolutionOrStepWrite && !this.turnHasQuestionWrite && spokenWordCount >= 14) ||
-                 (spokeSolutionStepsOrFormula && !this.turnHasFormulaBoardWrite && !this.turnHasQuestionWrite && spokenWordCount >= 10)
-               )
+               spokeSolutionStepsOrFormula &&
+               !this.turnHasFormulaBoardWrite &&
+               spokenWordCount >= 10
              ) {
                this.silentBoardNudgeCount++;
                const reminderText =
