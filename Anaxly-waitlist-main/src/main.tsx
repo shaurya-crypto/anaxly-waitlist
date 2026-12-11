@@ -51,3 +51,24 @@ if (canHydrate) {
   if (container.firstElementChild) container.innerHTML = ''
   createRoot(container).render(app)
 }
+
+// Fade out the boot loader from index.html once the app is painted and fonts are ready
+// (shown at least 600 ms so it never flashes, at most ~4 s so it never blocks).
+const loader = document.getElementById('app-loader')
+if (loader) {
+  const started = performance.now()
+  let hidden = false
+  const hide = () => {
+    if (hidden) return
+    hidden = true
+    const wait = Math.max(0, 600 - (performance.now() - started))
+    window.setTimeout(() => {
+      loader.classList.add('done')
+      window.setTimeout(() => loader.remove(), 600)
+    }, wait)
+  }
+  requestAnimationFrame(() => {
+    Promise.race([document.fonts.ready, new Promise((r) => window.setTimeout(r, 2500))]).then(hide)
+  })
+  window.setTimeout(hide, 4000)
+}
