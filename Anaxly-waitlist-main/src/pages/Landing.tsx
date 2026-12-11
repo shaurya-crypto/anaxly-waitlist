@@ -394,7 +394,7 @@ export default function Landing({ onReserve }: { onReserve: () => void }) {
         <div className="cc-teaser-inner">
           <p className="eyebrow">New · CBSE Crash Course</p>
           <h2>Finish the full syllabus in 60 days.</h2>
-          <p>45 days of live 1-on-1 teaching, then 15 days of revision and board-pattern mock tests. Classes 9–12, from ₹4,499 one-time.</p>
+          <p>45 days of 1 on 1 live classes, then 15 days of revision and board-pattern mock tests. Classes 9–12, from ₹4,499 one-time.</p>
           <Link to="/crash-course" className="btn btn-ghost md"><span>See the crash course</span></Link>
         </div>
       </section>

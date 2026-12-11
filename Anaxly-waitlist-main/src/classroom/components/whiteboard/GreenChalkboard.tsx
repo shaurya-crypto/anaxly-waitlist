@@ -4300,7 +4300,8 @@ export const GreenChalkboard = forwardRef<GreenChalkboardRef, GreenChalkboardPro
 
     // Dynamic Mathematical & Scientific Graph Plotter (Cartesian Coordinates, Arbitrary Formulas, Custom Domain/Range, Discrete Points)
     const drawGraph = async (query = 'linear') => {
-      if (!excalidrawAPI) return
+      const api = excalidrawAPIRef.current || excalidrawAPI
+      if (!api) return
       const q = (query || '').trim()
       if (q && !isLegitimateGraphTopic(q, subject || '')) {
         console.log(`[GreenChalkboard] Denied Cartesian graph for non-mathematical query "${q}" in subject "${subject}". Routing to SVG diagram.`)

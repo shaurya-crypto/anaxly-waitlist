@@ -104,7 +104,7 @@ export function isBoardOrGraphAdjustmentRequest(txt: string): boolean {
   const solveAsk = /\b(?:solve|answer|explain\s+how|tell\s+me\s+(?:the\s+)?answer|you\s+do\s+it|give\s+(?:me\s+)?hint)\b/i.test(clean);
   if (solveAsk) return false;
   const boardAdjustPatterns = [
-    /\b(?:graph|plot|join\s+them|connect\s+(?:them|the\s+points?|vertices|lines?|dots?)|draw\s+(?:the\s+)?(?:graph|triangle|polygon|line|circle|diagram|figure)|make\s+(?:the\s+)?graph\s+(?:better|clearer|bigger)|zoom\s*(?:in|out)|scroll|open\s+(?:the\s+)?(?:book|textbook|pdf|graph)|show\s+(?:on\s+)?(?:the\s+)?graph)\b/i,
+    /\b(?:zoom\s*(?:in|out)|scroll|join\s+them|connect\s+(?:them|the\s+points?|vertices|lines?|dots?)|make\s+(?:the\s+)?graph\s+(?:better|clearer|bigger)|open\s+(?:the\s+)?(?:book|textbook|pdf)|show\s+(?:on\s+)?(?:the\s+)?graph|plot\s+(?:it|this|these|them)\s+on\s+(?:the\s+)?graph)\b/i,
   ];
   return boardAdjustPatterns.some((p) => p.test(clean));
 }
@@ -1814,14 +1814,14 @@ export class GeminiLiveClient {
                !this.awaitingStudentAnswer &&
                !this.turnHasQuestionWrite &&
                (
-                 (this.turnToolCallsExecuted === 0 && spokenWordCount >= 18) || (!this.turnHasSolutionOrStepWrite && !this.turnHasQuestionWrite && spokenWordCount >= 24) ||
+                 (this.turnToolCallsExecuted === 0 && spokenWordCount >= 10) || (!this.turnHasSolutionOrStepWrite && !this.turnHasQuestionWrite && spokenWordCount >= 14) ||
                  (spokeSolutionStepsOrFormula && !this.turnHasFormulaBoardWrite && !this.turnHasQuestionWrite && spokenWordCount >= 10)
                )
              ) {
                this.silentBoardNudgeCount++;
                const reminderText =
                  this.turnToolCallsExecuted === 0
-                   ? "[SILENT BOARD SYNC]: Call write_chalkboard RIGHT NOW to mirror what you just explained (and plot_mathematical_graph / search_and_show_image if visual). Do NOT repeat your full spoken explanation aloud unless asking a brief check question."
+                   ? "[SILENT BOARD SYNC]: Call write_chalkboard RIGHT NOW to mirror what you just explained (and search_and_show_image / plot_mathematical_graph if appropriate for the subject). Do NOT repeat your full spoken explanation aloud unless asking a brief check question."
                    : "[SILENT BOARD SYNC]: Call write_chalkboard(action='draw_step' or 'draw_numerical') RIGHT NOW to write Given -> Formula -> Substitution -> Calculation -> Boxed Answer clearly on the board without repeating the whole speech aloud.";
                console.log(`[GeminiLive] Turn (${spokenWordCount} words, tools=${this.turnToolCallsExecuted}, formulaWrite=${this.turnHasFormulaBoardWrite}) missed board step sync. Triggering reminder...`);
                try {
@@ -1968,7 +1968,7 @@ export class GeminiLiveClient {
 
     // Use sendClientContent with a user-role turn to trigger the model to respond with audio speech.
     // If reconnecting after a dropped handle, inject compact recent conversation + board state so tutor never forgets context.
-    let kickoffInstruction = (text.includes('[SESSION START') || text.includes('[SESSION RECONNECTED]') || text.includes('Speak FIRST'))
+    let kickoffInstruction = (text.includes('[SESSION START') || text.includes('[SESSION RECONNECTED]') || text.includes('Speak FIRST') || text.includes('write_chalkboard'))
       ? text
       : `The student has just joined the class. The topic is: ${text}. Begin the class NOW by warmly greeting the student and immediately starting to teach. You MUST speak your greeting and explanation aloud (produce audio) AND write key points on the chalkboard simultaneously. Start speaking immediately.`;
 

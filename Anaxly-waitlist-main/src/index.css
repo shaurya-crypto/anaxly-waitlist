@@ -775,7 +775,7 @@ body.demo-class-active main { z-index: auto; }
 }
 
 /* Landing: crash course teaser */
-.cc-teaser { padding: 72px 20px; }
+.cc-teaser { padding: 56px 20px; }
 .cc-teaser-inner { max-width: 720px; margin: 0 auto; text-align: center; display: grid; gap: 14px; justify-items: center; }
 .cc-teaser-inner h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 800; letter-spacing: -0.02em; color: var(--ink); }
 .cc-teaser-inner p { color: var(--ink-muted); line-height: 1.6; }
