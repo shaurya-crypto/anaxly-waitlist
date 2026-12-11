@@ -58,11 +58,12 @@ export default function App() {
 
   // "Reserve my seat" opens the Crash Course pricing page.
   const reserve = () => navigate('/crash-course')
+  const isDemoRoute = pathname === '/demo' || pathname === '/demo/'
 
   return (
     <>
-      <LineField />
-      <Nav onReserve={reserve} />
+      {!isDemoRoute && <LineField />}
+      {!isDemoRoute && <Nav onReserve={reserve} />}
       <main>
         <Suspense fallback={null}>
         <Routes>
@@ -89,7 +90,7 @@ export default function App() {
         </Routes>
         </Suspense>
       </main>
-      <Footer onReserve={reserve} />
+      {!isDemoRoute && <Footer onReserve={reserve} />}
     </>
   )
 }

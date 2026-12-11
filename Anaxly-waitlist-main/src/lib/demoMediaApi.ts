@@ -36,7 +36,10 @@ export async function postDemoMedia<T = Record<string, unknown>>(
   return res.json() as Promise<T>
 }
 
-export async function requestDemoSession(topic: 'photosynthesis' | 'coordinate_geometry', language: 'Hinglish' | 'English' | 'Hindi') {
+export async function requestDemoSession(
+  topic: 'exploration_session_1' | 'photosynthesis' | 'coordinate_geometry',
+  language: 'Hinglish' | 'English' | 'Hindi',
+) {
   const base = SUPABASE_URL.replace(/\/+$/, '')
   let res: Response | null = null
   let data: Record<string, any> | null = null
