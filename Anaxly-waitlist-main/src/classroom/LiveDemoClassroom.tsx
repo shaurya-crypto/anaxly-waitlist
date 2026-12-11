@@ -64,17 +64,27 @@ export default function LiveDemoClassroom() {
   const [micWarning, setMicWarning] = useState<string | null>(null)
   const [timeLeft, setTimeLeft] = useState<number>(DEMO_DURATION_SECONDS)
 
-  const isLocalUnlimited =
-    import.meta.env.DEV ||
-    (typeof window !== 'undefined' &&
-      (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'))
   const [cooldownRemainingMin, setCooldownRemainingMin] = useState<number>(() => {
-    if (typeof window === 'undefined' || isLocalUnlimited) return 0
+    if (typeof window === 'undefined') return 0
     const raw = Number(localStorage.getItem('anaxly_demo_last_used_at') || 0)
     if (!raw) return 0
     const remainingMs = 60 * 60 * 1000 - (Date.now() - raw)
     return remainingMs > 0 ? Math.ceil(remainingMs / 60000) : 0
   })
+
+  useEffect(() => {
+    if (cooldownRemainingMin <= 0 || typeof window === 'undefined') return
+    const id = window.setInterval(() => {
+      const raw = Number(localStorage.getItem('anaxly_demo_last_used_at') || 0)
+      if (!raw) {
+        setCooldownRemainingMin(0)
+        return
+      }
+      const remainingMs = 60 * 60 * 1000 - (Date.now() - raw)
+      setCooldownRemainingMin(remainingMs > 0 ? Math.ceil(remainingMs / 60000) : 0)
+    }, 30000)
+    return () => window.clearInterval(id)
+  }, [cooldownRemainingMin])
 
   // Classroom stage state (matching Crash Course UI)
   const [currentConceptIndex, setCurrentConceptIndex] = useState<number>(0)
@@ -423,15 +433,13 @@ export default function LiveDemoClassroom() {
     isReconnectingRef.current = false
     pedManagerRef.current = new PedagogicalStateManager()
 
-    if (!isLocalUnlimited) {
-      const lastRaw = Number(localStorage.getItem('anaxly_demo_last_used_at') || 0)
-      if (lastRaw && Date.now() - lastRaw < 60 * 60 * 1000) {
-        const mins = Math.ceil((60 * 60 * 1000 - (Date.now() - lastRaw)) / 60000)
-        setCooldownRemainingMin(mins)
-        setErrorMsg(`Free demo can be used once per hour. Please try again in ~${mins} min.`)
-        setPhase('lobby')
-        return
-      }
+    const lastRaw = Number(localStorage.getItem('anaxly_demo_last_used_at') || 0)
+    if (lastRaw && Date.now() - lastRaw < 60 * 60 * 1000) {
+      const mins = Math.ceil((60 * 60 * 1000 - (Date.now() - lastRaw)) / 60000)
+      setCooldownRemainingMin(mins)
+      setErrorMsg(`Free demo can be used once per hour. Please try again in ~${mins} min.`)
+      setPhase('lobby')
+      return
     }
 
     try {
@@ -598,10 +606,8 @@ export default function LiveDemoClassroom() {
 
       await connectLiveClient(initialSessionInfo, kickoffPrompt, null)
 
-      if (!isLocalUnlimited) {
-        localStorage.setItem('anaxly_demo_last_used_at', String(Date.now()))
-        setCooldownRemainingMin(60)
-      }
+      localStorage.setItem('anaxly_demo_last_used_at', String(Date.now()))
+      setCooldownRemainingMin(60)
     } catch (err) {
       console.error('[LiveDemo] Start failed:', err)
       await cleanupSession()
@@ -609,7 +615,7 @@ export default function LiveDemoClassroom() {
       setErrorMsg(msg)
       setPhase('lobby')
     }
-  }, [cleanupSession, handleChalkboardToolCall, handleVisualAction, isLocalUnlimited, selectedLanguage, studentName])
+  }, [cleanupSession, handleChalkboardToolCall, handleVisualAction, selectedLanguage, studentName])
 
   const toggleMic = () => {
     const next = !isMicMuted
@@ -775,9 +781,9 @@ export default function LiveDemoClassroom() {
                   </div>
                 )}
 
-                {cooldownRemainingMin > 0 && !isLocalUnlimited && (
+                {cooldownRemainingMin > 0 && (
                   <div className="rounded-xl border border-amber-300/40 bg-amber-950/50 px-4 py-2.5 text-xs text-amber-100">
-                    Next free demo unlocks in ~{cooldownRemainingMin} min.
+                    Free demo is limited to 1 session per hour. Next demo unlocks in ~{cooldownRemainingMin} min.
                   </div>
                 )}
 
@@ -834,7 +840,7 @@ export default function LiveDemoClassroom() {
                 <div className="pt-1">
                   <button
                     type="button"
-                    disabled={phase === 'connecting'}
+                    disabled={phase === 'connecting' || cooldownRemainingMin > 0}
                     onClick={() => void startDemo()}
                     className="inline-flex min-h-12 w-full sm:w-auto items-center justify-center gap-2.5 rounded-lg bg-white px-6 py-3 text-base font-semibold text-[#1F3852] shadow-xs transition-colors hover:bg-white/90 disabled:opacity-60 cursor-pointer"
                   >
@@ -842,6 +848,11 @@ export default function LiveDemoClassroom() {
                       <>
                         <Loader2 className="h-5 w-5 animate-spin" />
                         <span>Starting lesson…</span>
+                      </>
+                    ) : cooldownRemainingMin > 0 ? (
+                      <>
+                        <Clock className="h-5 w-5" />
+                        <span>Unlocks in ~{cooldownRemainingMin} min</span>
                       </>
                     ) : (
                       <>
@@ -880,11 +891,12 @@ export default function LiveDemoClassroom() {
                   </button>
                   <button
                     type="button"
+                    disabled={cooldownRemainingMin > 0}
                     onClick={() => setPhase('lobby')}
-                    className="inline-flex h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                    className="inline-flex h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60 cursor-pointer"
                   >
                     <RotateCcw className="h-4 w-4" />
-                    <span>Restart Demo</span>
+                    <span>{cooldownRemainingMin > 0 ? `Unlocks in ~${cooldownRemainingMin} min` : 'Restart Demo'}</span>
                   </button>
                 </div>
               </div>
