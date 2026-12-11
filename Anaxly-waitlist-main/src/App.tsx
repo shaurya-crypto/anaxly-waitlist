@@ -24,6 +24,7 @@ const Cookies = lazy(() => import('./pages/Legal').then((m) => ({ default: m.Coo
 import NotFound from './pages/NotFound'
 import { rememberReferral } from './lib/referral'
 import { useRouteMeta } from './seo/useRouteMeta'
+import { usePageReveal } from './components/usePageReveal'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -31,6 +32,7 @@ export default function App() {
   const navigate = useNavigate()
   const { pathname, search } = useLocation()
   useRouteMeta(pathname)
+  usePageReveal(pathname)
 
   // Keep a ?ref= code from any page so it is prefilled on the join step.
   useEffect(() => {
