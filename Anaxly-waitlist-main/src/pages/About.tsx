@@ -3,7 +3,7 @@ import Breadcrumbs from '../components/Breadcrumbs'
 import { BRAND_MISSPELLINGS, CO_FOUNDER, FOUNDER, SOCIAL_PROFILES } from '../seo/content'
 
 const h2 = 'font-sans text-3xl sm:text-4xl font-extrabold text-[var(--ink-primary)] tracking-tight'
-const card = 'rounded-3xl border border-[var(--border-subtle)] bg-white p-6 sm:p-8 shadow-xs'
+const card = 'lift-card rounded-3xl border border-[var(--border-subtle)] bg-white p-6 sm:p-8 shadow-xs'
 
 const NEEDS = [
   { h: 'Cover the syllabus', p: 'Someone who helps you finish the whole syllabus on time, at your pace.' },

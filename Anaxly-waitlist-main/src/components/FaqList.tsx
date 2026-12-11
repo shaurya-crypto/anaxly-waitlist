@@ -1,6 +1,6 @@
 import type { Faq } from '../seo/content'
 
-const card = 'rounded-3xl border border-[var(--border-subtle)] bg-white p-6 sm:p-7 shadow-xs'
+const card = 'lift-card rounded-3xl border border-[var(--border-subtle)] bg-white p-6 sm:p-7 shadow-xs'
 
 /** Plain-HTML question and answer list (no FAQPage schema: no Google rich result since May 2026). */
 export default function FaqList({ title, items }: { title: string; items: Faq[] }) {

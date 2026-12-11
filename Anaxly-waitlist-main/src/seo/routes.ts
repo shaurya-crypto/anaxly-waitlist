@@ -117,7 +117,7 @@ const classCourseJsonLd = (c: (typeof CRASH_COURSES)[number]) => ({
   },
 })
 
-/** The landing demo. The <video> src is attached lazily, so contentUrl tells crawlers where the file is. */
+/** The landing demo video (autoplays muted on the home page). */
 const demoVideoJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'VideoObject',
@@ -138,14 +138,14 @@ const BOARD_CRUMB: [string, string] = ['CBSE board exam', '/cbse-board-exam']
 export const ROUTES: RouteMeta[] = [
   {
     path: '/',
-    title: 'Anaxly – AI Tutor for CBSE Maths, Science & Commerce | Join the Waitlist',
+    title: 'Anaxly – Live 1-on-1 AI Tutor for CBSE Class 9–12',
     description:
-      'Anaxly is a personal AI tutor that teaches CBSE Maths, Science and Commerce one-on-one, live on a chalkboard, at a fraction of the cost of a private tutor. Reserve your seat.',
+      'Understand every chapter and score higher in your boards. Anaxly is a live 1-on-1 AI voice tutor for CBSE Class 9–12 Maths, Science and Commerce, at half the cost of a private tutor.',
     jsonLd: [demoVideoJsonLd],
   },
   {
     path: '/crash-course',
-    title: 'CBSE Crash Course for Class 9–12 | 45-Day Syllabus + Revision | Anaxly',
+    title: 'CBSE Crash Course Class 9–12 | Full Syllabus in 60 Days | Anaxly',
     description: `Live 1-on-1 AI tutoring for CBSE Classes 9–12: the whole syllabus in 45 days, then 15 days of revision, with weekly and monthly mock tests. From ${inr(
       Math.min(...CRASH_COURSES.map((c) => c.price)),
     )}.`,
@@ -154,7 +154,7 @@ export const ROUTES: RouteMeta[] = [
   ...CRASH_COURSES.map(
     (c): RouteMeta => ({
       path: `/crash-course/class-${c.cls}`,
-      title: `CBSE Class ${c.cls} Crash Course | 45 Days + 15-Day Revision | ${inr(c.price)} | Anaxly`,
+      title: `CBSE Class ${c.cls} Crash Course – 60 Days, ${inr(c.price)} | Anaxly`,
       description: `CBSE Class ${c.cls} crash course: the whole syllabus in 45 days of live 1-on-1 AI tutoring, then 15 days of revision with board-pattern mock tests. One fee of ${inr(c.price)}.`,
       jsonLd: [classCourseJsonLd(c), breadcrumbs(HOME_CRUMB, ['Crash Course', '/crash-course'], [`Class ${c.cls}`, `/crash-course/class-${c.cls}`])],
     }),
@@ -197,7 +197,7 @@ export const ROUTES: RouteMeta[] = [
   },
   {
     path: '/about',
-    title: 'About Anaxly – Bajrang Saran (Founder & CEO) & Shaurya Prabhakar (Co-Founder & CTO) | Anaxly',
+    title: 'About Anaxly – Founders Bajrang Saran & Shaurya Prabhakar',
     description: 'Meet Anaxly’s leadership: Founder & CEO Bajrang Saran and Co-Founder & CTO Shaurya Prabhakar, building a 1-on-1 Socratic AI tutor for CBSE Classes 9–12.',
     jsonLd: [
       {
