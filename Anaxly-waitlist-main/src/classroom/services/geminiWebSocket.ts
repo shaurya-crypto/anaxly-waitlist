@@ -1014,9 +1014,9 @@ export class GeminiLiveClient {
           automaticActivityDetection: {
             disabled: false,
             startOfSpeechSensitivity: StartSensitivity.START_SENSITIVITY_LOW,
-            endOfSpeechSensitivity: EndSensitivity.END_SENSITIVITY_LOW,
-            prefixPaddingMs: 200,
-            silenceDurationMs: 1100,
+            endOfSpeechSensitivity: EndSensitivity.END_SENSITIVITY_HIGH,
+            prefixPaddingMs: 120,
+            silenceDurationMs: 550,
           },
         },
         contextWindowCompression: {

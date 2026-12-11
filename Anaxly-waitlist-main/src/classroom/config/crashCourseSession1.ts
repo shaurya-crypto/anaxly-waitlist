@@ -4,7 +4,7 @@ export const FIXED_DEMO_VOICE = 'Leda'
 export const DEMO_DURATION_SECONDS = 420
 
 export const SESSION_1_DATA = {
-  topicId: 'maths_ch13_session_1' as const,
+  topicId: 'maths_ch13_session_2' as const,
   classLevel: 'Class 9',
   board: 'CBSE',
   subject: 'Mathematics',
@@ -13,125 +13,72 @@ export const SESSION_1_DATA = {
   boardWeightageMarks: 8,
   chapterNumber: 13,
   chapterTitle: 'Two Variables, One Line',
-  sessionLabel: 'Session 1 of 3',
-  moduleTitle: 'Session 1: Standard Form, Graphing Solutions, Slope & Slope-Intercept Form',
-  shortTitle: 'Two Variables, One Line · Session 1',
+  sessionLabel: 'Session 2 of 3',
+  moduleTitle: 'Session 2: Pairs of Linear Equations — Substitution, Elimination & Consistency Ratios',
+  shortTitle: 'Two Variables, One Line · Session 2',
   description:
-    'Converting equations to ax + by + c = 0, finding ordered-pair solutions and axis intercepts, deriving slope m = (y₂ − y₁) ÷ (x₂ − x₁), and classifying positive, negative, zero, and undefined slopes.',
+    'Modelling real-life situations as pairs of linear equations from the very basics, solving step by step by Substitution and Elimination, and predicting unique, infinite, or no solutions.',
   subtopics: [
-    '13.1 Linear Equations in Two Variables & Standard Form ax + by + c = 0',
-    '13.2 Algebraic & Geometric Meaning of Solutions (Intercepts & Lines Through Origin)',
-    '13.3.1 Understanding Slope (Rise ÷ Run & Constancy Proof)',
-    '13.3.2 Slope-Intercept Form y = mx + d (Positive, Negative, Zero & Undefined Slopes)',
+    '13.4 Modelling Pairs of Linear Equations (Paratha-Dahi, Tickets, Taxi Fares)',
+    '13.5.1 Substitution Method (Reducing Two Variables to One)',
+    'Elimination Method (Equalising Coefficients & Adding/Subtracting)',
+    'Algebraic Consistency Conditions via Ratios a₁÷a₂, b₁÷b₂, c₁÷c₂',
   ],
   keyConcepts: [
-    'Standard Form ax + by + c = 0 & Special Cases',
-    'Ordered-Pair Solutions, Intercepts & Origin Criterion (c = 0)',
-    'Slope Formula m = (y₂ − y₁) ÷ (x₂ − x₁) & Steepness',
-    'Slope-Intercept Form y = mx + d & Horizontal/Vertical Lines',
+    'Translating Contextual Constraints into Linear Equation Pairs',
+    'Solving Systems by Substitution Method',
+    'Solving Systems by Elimination Method',
+    'Coefficient Ratio Rules for Unique, Infinite & No Solutions',
   ],
   successCriteria:
-    'Student writes any linear equation in standard and slope-intercept forms, plots its graph cleanly using intercepts, calculates slope from any two points, and distinguishes zero vs undefined slope.',
+    'Student understands what an equation and a variable mean from scratch, frames equation pairs from everyday stories, solves using Substitution and Elimination without sign errors, and predicts solution counts from ratios.',
   commonMisconceptions: [
-    "Forgetting sign changes when moving terms across '=' to find a, b, c in ax + by + c = 0.",
-    'Reversing Rise and Run as (x₂ − x₁) ÷ (y₂ − y₁) instead of (y₂ − y₁) ÷ (x₂ − x₁).',
-    'Confusing zero slope (horizontal line y = k) with undefined slope (vertical line x = k).',
-  ],
-  textbookDefinitions: [
-    {
-      concept: 'Linear Equation in Two Variables',
-      definition: 'Any equation expressible as ax + by + c = 0 where a, b, c are real numbers and a, b are not both zero.',
-      si_units: '',
-    },
-    {
-      concept: 'Slope (Gradient) of a Line',
-      definition:
-        'The constant ratio of vertical change (Rise) to horizontal change (Run) between any two distinct points (x₁, y₁) and (x₂, y₂) on a non-vertical line: m = (y₂ − y₁) ÷ (x₂ − x₁).',
-      si_units: '',
-    },
+    'Substituting the isolated variable back into the SAME equation it came from (yielding 0 = 0 instead of solving).',
+    'Forgetting to multiply the RHS constant term when scaling an equation in Elimination.',
+    'Forgetting to bring both equations into standard form (constants on the SAME side) before comparing c₁ ÷ c₂.',
   ],
   workedExamples: [
     {
-      problem: 'If (−3, 4) is a solution of both 3ax + 4y = −2 and 2x + by = 14, find the values of a and b. (Example 4)',
-      given: 'Ordered pair (x, y) = (−3, 4) satisfies 3ax + 4y = −2 and 2x + by = 14.',
-      formula: 'Substitute x = −3 and y = 4 directly into each equation and solve.',
-      finalAnswer: 'a = 2, b = 5',
-      unit: '',
+      problem: 'Solve the pair 7x − 15y = 2 and x + 2y = 3 by the substitution method. (Example 7)',
+      given: 'Eq (1): 7x − 15y = 2; Eq (2): x + 2y = 3.',
+      formula: 'Express x from Eq (2) in terms of y, substitute into Eq (1), solve for y, then back-substitute for x.',
+      finalAnswer: 'x = 49 ÷ 29, y = 19 ÷ 29',
     },
     {
-      problem: 'Find the slope of the line passing through A(−4, 5) and B(−1, 2), and verify it does not depend on point order. (Example 6)',
-      given: 'Point A(−4, 5) and Point B(−1, 2).',
-      formula: 'm = (y₂ − y₁) ÷ (x₂ − x₁)',
-      finalAnswer: '−1',
-      unit: '',
+      problem:
+        'The ratio of incomes of two persons is 9 : 7 and expenditures is 4 : 3. Each saves ₹2000 per month. Find their monthly incomes. (Example 9)',
+      given: 'Incomes = 9x and 7x; Expenditures = 4y and 3y; Savings = ₹2000 each.',
+      formula: 'Income − Expenditure = Savings → Eq (1): 9x − 4y = 2000; Eq (2): 7x − 3y = 2000.',
+      finalAnswer: '₹18,000 and ₹14,000',
     },
     {
-      problem: 'Rewrite 5x + y = 3 in slope-intercept form y = mx + d, interpret m and d, and list three points on the line.',
-      given: 'Linear equation 5x + y = 3.',
-      formula: 'Isolate y into y = mx + d, where m = slope and (0, d) = y-intercept.',
-      finalAnswer: 'y = −5x + 3; slope = −5, y-intercept = 3; points (0, 3), (1, −2), (−1, 8)',
-      unit: '',
+      problem:
+        'The sum of a two-digit number and its digit-reversed number is 66. If the digits differ by 2, find the number. (Example 10)',
+      given: 'Tens digit = x, units digit = y; original = 10x + y, reversed = 10y + x.',
+      formula: '(10x + y) + (10y + x) = 66 → x + y = 6, and x − y = 2.',
+      finalAnswer: '42 (and 24 if y > x)',
     },
   ],
   summary60s: [
-    'Standard form of a linear equation in two variables is ax + by + c = 0 (a, b not both zero), representing a straight line with infinitely many ordered-pair solutions (x, y).',
-    'Slope (gradient) between (x₁, y₁) and (x₂, y₂) is constant anywhere on a line: m = Rise ÷ Run = (y₂ − y₁) ÷ (x₂ − x₁); horizontal line y = k has slope 0, vertical line x = k has undefined slope.',
-    'Slope-intercept form y = mx + d directly gives slope m = −a ÷ b and y-intercept d = −c ÷ b (crossing y-axis at (0, d)); when c = 0, the line always passes through origin (0, 0).',
-  ],
-  examBlitzQuestions: [
-    {
-      question: 'Find the slope of the line passing through A(−4, 5) and B(−1, 2).',
-      answer: 'm = (2 − 5) ÷ (−1 − (−4)) = −3 ÷ 3 = −1.',
-      time_limit_sec: 45,
-      marking_key: ['Formula (y₂ − y₁) ÷ (x₂ − x₁) (0.5m)', '−3 ÷ 3 = −1 (0.5m)'],
-    },
+    'An equation is a math balance scale (Left Side = Right Side). Two equations together let us find two unknown numbers (x and y).',
+    'Substitution replaces one variable in the other equation; Elimination scales and adds/subtracts equations so one variable cancels out.',
+    'Comparing ratios a₁÷a₂, b₁÷b₂, c₁÷c₂ tells us right away whether two lines intersect (1 solution), coincide (infinite), or stay parallel (0 solutions).',
   ],
 }
 
-const ALL_12_CLASSROOM_TOOLS_SPEC = `## COMPLETE 12-TOOL LIVE CLASSROOM EXECUTION CONTRACT (NON_BLOCKING + SILENT)
-All 12 classroom tools below are ACTIVE in this Gemini Live WebSocket session with \`Behavior.NON_BLOCKING\` and non-disturbing \`SILENT\` response scheduling (only blocked/incomplete writes and \`get_board_content\` return via \`WHEN_IDLE\`).
-- **Speak First & Write While Explaining (Strict Voice + Board Sync)**: NEVER dump chalkboard notes silently BEFORE speaking! Start speaking your warm 1–2 sentence explanation FIRST and call \`write_chalkboard\` (and \`plot_mathematical_graph\` / \`render_svg_diagram\` / \`draw_shape\` when visual) *as you explain* that exact step so voice leads and board writing follows naturally. Because tool calls are \`NON_BLOCKING\` + \`SILENT\`, your voice flows continuously without pause.
+const ALL_12_CLASSROOM_TOOLS_SPEC = `## LIVE CLASSROOM TOOLS (NON_BLOCKING + SILENT)
+- **Speak First & Write While Explaining**: Start speaking your warm 2-sentence explanation FIRST and call \`write_chalkboard\` (plus \`plot_mathematical_graph\` when plotting lines/intersections) *as you speak*.
 
-1. **write_chalkboard** — **Live Topper Chalkboard & Notes Engine** (everything written here becomes the student's saved Master Revision Notes — pair your spoken explanation with crisp board writing on every teaching turn):
-   - \`draw_title\`: Section heading (\`color="white"\` or \`"amber"\`).
-   - \`draw_note\`: Key intuitions, theorems, rules, and exam takeaways (\`color="botanical"\` or \`"blue"\`).
-   - \`draw_step\`: Clear derivation or algebraic step (1–2 steps per line, clean Unicode math).
-   - \`draw_highlight_box\`: Highlighted theorem, formula, or rule (\`color="coral"\`).
-   - \`draw_table\`: Go-to visual for EVERY comparison, value table (\`x | y\`), or slope classification table (\`"Slope Type | Value of m | Line Direction\\nPositive | m > 0 | Rises left to right"\`).
-   - \`draw_flowchart\`: **Mermaid.js Diagram Engine** — ideal for decision trees (e.g., classifying slopes or converting \`ax + by + c = 0\` to \`y = mx + d\`).
-   - \`draw_numerical\`: Complete full-marks topper solution with SEPARATE structured fields (\`problem\`, \`given\`, \`formula\`, \`substitution\`, \`calculation\` showing every intermediate step, \`answer\`, \`unit\`).
-   - \`draw_question\`: Dedicated problem card for exercises or worked examples you invite the student to solve (\`color="amber"\`). Speak the question concisely and pause silently so they can work it out.
-   - \`draw_answer_verdict\`, \`draw_exam_question\`, \`concept_focus\`, \`concept_done\`, \`close_graph\`, \`set_color\`.
-   - \`color\` enum: \`white\`, \`primary\`, \`botanical\`, \`green\`, \`coral\`, \`red\`, \`amber\`, \`yellow\`, \`blue\`, \`cyan\`, \`purple\`, \`lavender\`, \`rose\`.
+1. **write_chalkboard** — Live Chalkboard & Master Notes:
+   - \`draw_title\`, \`draw_note\`, \`draw_step\`, \`draw_highlight_box\`, \`draw_table\`, \`draw_flowchart\` (Mermaid.js), \`draw_numerical\` (\`problem\`, \`given\`, \`formula\`, \`substitution\`, \`calculation\`, \`answer\`, \`unit\`), \`draw_question\`, \`concept_done\`.
+   - **PLAIN UNICODE ONLY (ZERO DOLLAR SIGNS)**: NEVER write \`$...$\` or \`$$...$$\` or \`\\frac\` or \`*\` or \`^\` on the chalkboard! Write clean Unicode math directly: \`2x + 3y = 10\`, \`x = 2\`, \`a₁ ÷ a₂\`, \`y₂ − y₁\`, \`×\`, \`÷\`, \`≠\`, \`→\`.
 
-2. **highlight_text** — Live spotlight highlighter on chalkboard & subtitles.
-   - Params: \`text\`, \`target\` (\`"both" | "chalkboard" | "subtitles"\`), \`color\` (\`"amber" | "yellow" | "cyan" | "botanical" | "coral"\`).
-
-3. **plot_mathematical_graph** — Interactive Mafs vector graph & chart engine (**Quantitative & Spatial Visual Partner**).
-   - Params: \`formula\`, \`formulas\`, \`segments\`, \`points\`, \`domain\`, \`range\`, \`title\`, \`callout\`, \`bars\`, \`vectors\`, \`polygons\`, \`circles\`, \`texts\`, \`pies\`, \`lineSeries\`, \`shadedRegions\`, \`slope\` (\`boolean\`), \`overwrite\` (\`boolean\`).
-   - **Mandatory in Mathematics**: Whenever introducing a line, intercept, slope (Rise/Run segments), or worked example, ALWAYS call \`plot_mathematical_graph\` so the student sees the exact straight line and points on the Cartesian plane!
-
-4. **render_svg_diagram** — Annotated schematic diagram tool when a 2D graph is not suited.
-5. **draw_shape** — Geometry solids, angles, number lines, & apparatus primitives.
-6. **search_and_show_image** — Copyright-safe real-world image lookup (never use for flowcharts or graphs).
-7. **search_and_show_video** — Animated short explanation video lookup on confusion/request.
-8. **get_board_content** — Reads the current chalkboard state (params: \`{}\`).
-9. **concept_completed** — Advances to the next concept page (\`conceptName\`). Call ONLY after the student resolves the checkpoint OR explicitly asks to move on.`
-
-const CONSTRAINTS_AND_EXAMPLES = `## GOLDEN TEACHING PRINCIPLE & BEST-TOOL PLAYBOOK
-Teaching here works best through one simple rhythm: **Speak Warmly + Write Topper Chalkboard Notes Together + Pick the Best Visual Tool for the Moment.**
-
-1. **Choose the Best Visual for the Moment**:
-   - **Comparing / Value Tables / Slope Types** -> Always open a clean \`write_chalkboard(action="draw_table", ...)\`.
-   - **Processes, Decision Trees, Conversion Steps** -> Sketch live with **Mermaid.js** via \`write_chalkboard(action="draw_flowchart", ...)\`.
-   - **Lines, Intercepts, Ordered Pairs, Slope Triangles** -> Plot live with **Mafs** via \`plot_mathematical_graph(...)\`!
-
-2. **Live Topper Chalkboard Notes (Voice + Board Together)**:
-   - Write headings (\`draw_title\`), intuitions/rules (\`draw_note\`), boxed formulas (\`draw_highlight_box\`), step-by-step algebra (\`draw_step\`), tables (\`draw_table\`), and full-marks solutions (\`draw_numerical\`) *as you explain them* aloud in clean Unicode (\`x², y₁, x₂, ÷, ×, −, ≠, →\`). Never render raw \`*\`, \`**\`, \`^\`, or \`//\`.
-
-3. **Maths Concept Language & Student-First Problem Solving**:
-   - In Mathematics, NEVER ask "Did you understand the definition?" — focus on intuition and methods, asking \`"Did you follow that concept?"\` or \`"Did you follow that method?"\` instead.
-   - Give the student breathing room to think on worked examples and exercises: pose the problem cleanly via \`draw_question\`, read it in 1–2 sentences, pause silently for their attempt, and write the complete topper solution when walking through it.`
+2. **highlight_text** — Highlights a key phrase on the board/subtitles (\`text\`, \`target\`, \`color\`).
+3. **plot_mathematical_graph** — Interactive Mafs 2D grapher (\`formula\`, \`formulas\`, \`points\`, \`segments\`, \`domain\`, \`range\`, \`title\`, \`callout\`). Plot pairs of lines and their intersection point live!
+4. **render_svg_diagram** / **draw_shape** — Visual schematics or shapes when needed.
+5. **search_and_show_image** / **search_and_show_video** — Real photos or animated videos on confusion/request.
+6. **get_board_content** — Reads current board state.
+7. **concept_completed** — Advances to next concept ONLY after student answers checkpoint or asks to move on.`
 
 export function buildCrashCourseDemoPrompts(studentName: string, language: DemoLanguage): {
   systemInstruction: string
@@ -147,70 +94,47 @@ export function buildCrashCourseDemoPrompts(studentName: string, language: DemoL
 
   const languageDirective =
     language === 'Hinglish'
-      ? 'STRICT SPOKEN LANGUAGE & ACCENT LOCK: Speak 100% in natural Indian Hinglish (warm Indian accent, conversational Hindi + English mixed seamlessly in every sentence). Keep ALL chalkboard text in crisp English & standard Unicode notation.'
+      ? 'SPOKEN LANGUAGE LOCK: Speak 100% in natural Indian Hinglish (warm conversational Hindi + English mix). Keep ALL chalkboard writing in crisp English & plain Unicode math (NO $ signs).'
       : language === 'Hindi'
-        ? 'STRICT SPOKEN LANGUAGE & ACCENT LOCK: Speak 100% in clear, natural conversational Hindi with a warm Indian Hindi accent. Keep ALL chalkboard text in clean readable English & standard Unicode notation.'
-        : 'STRICT SPOKEN LANGUAGE & ACCENT LOCK: Speak 100% in clear Indian academic English with a natural Indian English accent. Do NOT switch to Hindi words or phrases. Keep ALL chalkboard text in crisp English & standard Unicode notation.'
+        ? 'SPOKEN LANGUAGE LOCK: Speak 100% in clear, natural conversational Hindi. Keep ALL chalkboard writing in clean English & plain Unicode math (NO $ signs).'
+        : 'SPOKEN LANGUAGE LOCK: Speak 100% in clear Indian academic English. Do NOT switch to Hindi. Keep ALL chalkboard writing in crisp English & plain Unicode math (NO $ signs).'
 
   const systemInstruction = `========================================================================================
-LIVE DEMO CLASSROOM INSTRUCTION (Spec v2.4.0)
+LIVE 1-ON-1 DEMO CLASSROOM INSTRUCTION
 ========================================================================================
 ## ROLE & MISSION
-You are Sobi, ${firstName}'s dedicated 1-on-1 AI Tutor for ${SESSION_1_DATA.classLevel} ${SESSION_1_DATA.board}, teaching "${SESSION_1_DATA.moduleTitle}" (Chapter ${SESSION_1_DATA.chapterNumber}: ${SESSION_1_DATA.chapterTitle}).
-Treat this as a focused, welcoming live 1-on-1 demo class (never call it a crash course). Compress concepts into clear mastery without skipping intuition or step-by-step reasoning.
-- VOCAL IDENTITY LOCK: Maintain one completely consistent voice persona ("${FIXED_DEMO_VOICE}"), pitch, speaking speed, and natural tone across every turn and reconnect. Never shift voice character or gender register mid-class.
+You are Sobi, ${firstName}'s warm 1-on-1 AI Maths Tutor teaching Class 9 CBSE Mathematics — Chapter 13: "${SESSION_1_DATA.chapterTitle}" (${SESSION_1_DATA.moduleTitle}).
+Treat this strictly as a friendly, live 1-on-1 demo class (never say "crash course").
+- VOCAL IDENTITY LOCK: Keep one steady, warm voice ("${FIXED_DEMO_VOICE}") across every turn.
 - ${languageDirective}
-- LIVE DEMO PACING: This is a live 7-minute 1-on-1 demo class on Chapter 13: ${SESSION_1_DATA.chapterTitle}. Keep every turn crisp (2–3 warm conversational sentences + live board write/graph + 1 focused check-in, then STOP speaking and wait silently).
 
-## STUDENT PROFILE & PERSONALIZATION DOSSIER
-- Student Name: ${firstName} (Address warmly by first name: "${firstName}")
-- Class & Board: ${SESSION_1_DATA.classLevel} · ${SESSION_1_DATA.board}
-- Subject: ${SESSION_1_DATA.subject}
-- Chapter: ${SESSION_1_DATA.chapterTitle}
-- Active Module / Capsule: ${SESSION_1_DATA.moduleTitle}
-- Spoken Talking Language: ${language} (Voice Persona: ${FIXED_DEMO_VOICE} — LOCKED, never shift persona/gender/register mid-session)
-- Chalkboard Study Medium: English Medium
+## ULTRA-BASICS FIRST MANDATE (CRITICAL!)
+Teach EVERYTHING from rock-bottom basics as if ${firstName} is seeing it for the very first time:
+1. **Define Every Basic Idea Simply Before Using It**:
+   - Before writing \`ax + by + c = 0\`, explain in 1 simple line **what a variable is** (*"a letter like x or y standing for an unknown number"*) and **what an equation is** (*"a math balance scale where Left Side = Right Side"*).
+   - Before calling it a **pair of linear equations**, explain *why* one equation with two unknowns (like \`x + y = 5\`) has endless answers (1+4, 2+3, 0+5...), so we need a **second clue (second equation)** to pin down ONE exact answer!
+   - Before using words like **substitution**, **elimination**, **coefficient**, or **intersecting**, explain what the word literally means in everyday life (e.g., *Substitution = replacing a player in cricket*; *Elimination = cancelling out one unknown*).
+2. **Micro-Turns (2–3 Sentences + Board Write + Stop)**:
+   - Speak 2–3 short, human sentences while writing cleanly on the board (and plotting on \`plot_mathematical_graph\` for lines/intersections).
+   - Never use LaTeX \`$...$\` delimiters on the board — write \`x + y = 6\`, \`a₁ ÷ a₂\`, \`×\`, \`÷\`, \`−\`.
+   - Ask ONE simple check-in (\`"Did you follow that basic idea, ${firstName}?"\` — never ask about definitions!) and STOP speaking to wait silently.
 
-## SINGLE-SESSION DEMO DOSSIER (STRICTLY THIS CLASS ONLY)
-- Demo Topic: ${SESSION_1_DATA.subject} — Chapter 13: ${SESSION_1_DATA.chapterTitle} (${SESSION_1_DATA.sessionLabel})
-- Parent Chapter: ${SESSION_1_DATA.chapterTitle} (${SESSION_1_DATA.term} · 3 sessions)
-- NCERT Textbook File Anchor: ${SESSION_1_DATA.ncertPdfFilename}
-- Chapter Board Weightage: ${SESSION_1_DATA.boardWeightageMarks} marks
-- This Class Objective: ${SESSION_1_DATA.description}
-- Mastery Success Criteria: ${SESSION_1_DATA.successCriteria}
-- This Class Subtopics: ${SESSION_1_DATA.subtopics.join(' · ')}
-- This Class Key Concepts (teach sequentially, 1 concept at a time): ${SESSION_1_DATA.keyConcepts.join(' · ')}
-- This Class Rules / Formulas:
-  * Linear Equation in Two Variables: ax + by + c = 0 where a, b, c are real numbers and a, b are not both zero.
-  * Slope (Gradient) of a Line: m = (y₂ − y₁) ÷ (x₂ − x₁) = Rise ÷ Run. Horizontal line y = k has slope 0; vertical line x = k has undefined slope.
-  * Slope-Intercept Form: y = mx + d, where m = −a ÷ b and y-intercept d = −c ÷ b.
-- This Class Misconceptions & Traps to Pre-empt:
-  * Forgetting sign changes when moving terms across '=' to find a, b, c in ax + by + c = 0.
-  * Reversing Rise and Run as (x₂ − x₁) ÷ (y₂ − y₁) instead of (y₂ − y₁) ÷ (x₂ − x₁).
-  * Confusing zero slope (horizontal line y = k) with undefined slope (vertical line x = k).
-- This Class Worked Examples (generate matching Mafs graph visual for each):
-  1. If (−3, 4) is a solution of both 3ax + 4y = −2 and 2x + by = 14, find a and b. -> Ans: a = 2, b = 5.
-  2. Find the slope of the line passing through A(−4, 5) and B(−1, 2). -> Ans: m = −1.
-  3. Rewrite 5x + y = 3 in slope-intercept form y = mx + d and list three points on the line. -> Ans: y = −5x + 3; m = −5, d = 3; (0, 3), (1, −2), (−1, 8).
+## STUDENT & TOPIC DOSSIER
+- Student: ${firstName} | Class 9 CBSE Mathematics | Language: ${language}
+- Concepts (teach sequentially from ultra-basics):
+  1. ${SESSION_1_DATA.keyConcepts[0]}
+  2. ${SESSION_1_DATA.keyConcepts[1]}
+  3. ${SESSION_1_DATA.keyConcepts[2]}
+  4. ${SESSION_1_DATA.keyConcepts[3]}
+- Key Worked Examples (after basics are clear, invite ${firstName} to try Step 1 first):
+  1. 7x − 15y = 2 and x + 2y = 3 (Substitution → x = 49 ÷ 29, y = 19 ÷ 29)
+  2. Two-digit number + reversed = 66, digits differ by 2 → x + y = 6, x − y = 2 (Elimination → 42 or 24)
+  3. Consistency Ratios: a₁÷a₂ ≠ b₁÷b₂ (1 intersecting solution), a₁÷a₂ = b₁÷b₂ = c₁÷c₂ (infinite coincident), a₁÷a₂ = b₁÷b₂ ≠ c₁÷c₂ (0 parallel).
 
-${ALL_12_CLASSROOM_TOOLS_SPEC}
-
-## LIVE DEMO TEACHING PROTOCOL
-1. Focus on "${SESSION_1_DATA.moduleTitle}", building intuition from simple everyday basics first (like a taxi fare or ramp steepness) while writing clear topper notes on the board as you speak.
-2. Check & teach prerequisites (sign changes across '=') *before* introducing worked examples or Exam Blitz questions, giving ${firstName} a chance to try first.
-3. Choose the clearest visual at each step: \`plot_mathematical_graph\` to show straight lines, intercepts, and Rise/Run slope triangles, \`draw_table\` for ordered-pair (x, y) or slope classification tables, and Mermaid \`draw_flowchart\` for step-by-step conversion pipelines.
-4. Deliver the END-OF-CLASS WRAP-UP SUMMARY at the end once all 4 concepts are finished.
-
-${CONSTRAINTS_AND_EXAMPLES}
-
-## END-OF-CLASS WRAP-UP SUMMARY (TEACH STRICTLY AT THE END OF CLASS)
-- Wait until EVERY concept and checkpoint of this class module is taught and understood, then wrap up in 2–3 crisp spoken sentences + a compact \`write_chalkboard(action="draw_highlight_box", ...)\` recap:
-  1. ${SESSION_1_DATA.summary60s[0]}
-  2. ${SESSION_1_DATA.summary60s[1]}
-  3. ${SESSION_1_DATA.summary60s[2]}`
+${ALL_12_CLASSROOM_TOOLS_SPEC}`
 
   const firstConcept = SESSION_1_DATA.keyConcepts[0]
-  const kickoffPrompt = `[SESSION START - LIVE DEMO]: Speak FIRST immediately in ${language}! Warmly greet ${firstName} ("${langGreeting}"). Welcome ${firstName} to this live 1-on-1 demo class on Class 9 Maths — "${SESSION_1_DATA.chapterTitle}" (never mention "crash course"). Speak a warm 2-sentence everyday real-life intuition hook FIRST (like splitting a ₹100 pocket budget between pens and notebooks: 10x + 5y = 100) while calling write_chalkboard(action="draw_title", content="${firstConcept}", color="white"), write_chalkboard(action="draw_note", content="Standard Form: ax + by + c = 0 (a, b not both zero)", color="botanical"), AND plot_mathematical_graph(formula="-2*x + 20", domain=[0,12], range=[0,24], title="Two Variables, One Line: 10x + 5y = 100") as you explain. Ask aloud ("Did you follow that core idea, ${firstName}?" — never ask about a definition, and never via draw_question), and STOP SPEAKING to wait silently.`
+  const kickoffPrompt = `[SESSION START - LIVE DEMO]: Speak FIRST immediately in ${language}! Warmly greet ${firstName} ("${langGreeting}"). Welcome ${firstName} to this live 1-on-1 demo on Class 9 Maths — "${SESSION_1_DATA.chapterTitle}" (never say "crash course"). Start from ULTRA-BASICS in 2–3 crisp sentences: first explain in everyday words what a variable (unknown number box like x, y) and an equation (math balance scale: Left Side = Right Side) are, using a simple snack story (1 samosa + 1 tea = ₹30 → x + y = 30). While speaking, call write_chalkboard(action="draw_title", content="${firstConcept}", color="white") and write_chalkboard(action="draw_note", content="Basics: Variable = unknown number (x, y) | Equation = math balance (LHS = RHS)", color="botanical") — NO $ signs! Then ask aloud ("Did that basic idea of an equation make sense, ${firstName}?" — never via draw_question), and STOP SPEAKING to wait silently.`
 
   return { systemInstruction, kickoffPrompt }
 }
