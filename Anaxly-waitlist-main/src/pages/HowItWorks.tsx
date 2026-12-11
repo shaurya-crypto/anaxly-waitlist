@@ -11,7 +11,7 @@ const STEPS = [
 ]
 
 const h2 = 'font-sans text-3xl sm:text-4xl font-extrabold text-[var(--ink-primary)] tracking-tight'
-const card = 'rounded-3xl border border-[var(--border-subtle)] bg-white p-6 sm:p-7 shadow-xs'
+const card = 'lift-card rounded-3xl border border-[var(--border-subtle)] bg-white p-6 sm:p-7 shadow-xs'
 
 export default function HowItWorks() {
   return (

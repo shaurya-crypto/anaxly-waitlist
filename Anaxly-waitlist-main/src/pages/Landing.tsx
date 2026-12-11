@@ -3,6 +3,7 @@ import { gsap } from 'gsap'
 import { Link } from 'react-router-dom'
 import {
   Activity,
+  Check,
   CheckSquare,
   FileText,
   HelpCircle,
@@ -20,6 +21,7 @@ import {
   HairlineSocratic,
   HairlineSyllabus,
 } from '../components/HairlineIllustrations'
+import { BlurFade, BorderBeam, GradientText, Marquee, NumberTicker, ShinyText, StaggerText, TiltCard } from '../components/magic/Magic'
 
 const POINTS = [
   {
@@ -37,6 +39,45 @@ const POINTS = [
     h: 'Built for board marks',
     p: 'Step-by-step derivations, NCERT practice, and past-year marking schemes — everything scored in the exam.',
   },
+] as const
+
+const HEADLINES = [
+  ['Understand every chapter.', 'Score higher in your boards.'],
+  ['Stuck on a doubt at 11 pm?', 'Ask your tutor, right now.'],
+  ['Stop memorising formulas.', 'Learn why they are true.'],
+  ['A personal tutor for you.', 'At half the usual cost.'],
+  ['Maths, Science, Commerce.', 'Taught live, one-on-one.'],
+] as const
+
+const TOPICS_A = ['Quadratic Equations', 'Laws of Motion', 'Chemical Reactions', 'Trigonometry', 'Electricity', 'Accountancy Basics', 'Light & Reflection', 'Probability'] as const
+const TOPICS_B = ['Integration', 'Photosynthesis', 'Partnership Accounts', 'Carbon Compounds', 'Matrices', 'Gravitation', 'Demand & Supply', 'Heredity'] as const
+
+const STATS = [
+  { v: 4, suffix: '', label: 'classes covered, 9 to 12' },
+  { v: 60, suffix: ' days', label: 'to finish the full syllabus' },
+  { v: 50, suffix: '%', label: 'less than a private tutor' },
+  { v: 24, suffix: '×7', label: 'doubt solving, any hour' },
+] as const
+
+const PAINS = [
+  { h: 'You read the chapter, but it does not click.', p: 'Textbooks state the law. Nobody shows you why it is true, so it does not stick.' },
+  { h: 'Too shy to ask in a class of 40.', p: 'Doubts pile up quietly until the exam, when it is too late.' },
+  { h: 'A good private tutor costs a fortune.', p: 'And even they cannot be there at 11 pm, the night before a test.' },
+] as const
+
+const STEPS = [
+  { n: '01', h: 'Pick a chapter', p: 'Choose your class, subject and topic. Anaxly follows the CBSE syllabus exactly.' },
+  { n: '02', h: 'Learn it live, out loud', p: 'Your tutor talks with you, draws each step on a chalkboard and stops to check you understood.' },
+  { n: '03', h: 'Practise and remember', p: 'Get notes, flashcards and past-year questions with marking keys for that same chapter.' },
+] as const
+
+const OUTCOMES = [
+  'Understand the "why" behind every formula, not just the formula',
+  'Write derivations and answers the way board examiners give marks',
+  'Clear every doubt the moment it comes up, any time of day',
+  'Clean notes and flashcards after each class, ready for revision',
+  'Practise with real past-year papers and marking schemes',
+  'All for about half the cost of a private home tutor',
 ] as const
 
 const ORBIT = [
@@ -74,10 +115,24 @@ export default function Landing({ onReserve }: { onReserve: () => void }) {
     return () => window.clearInterval(id)
   }, [])
 
+  const [headline, setHeadline] = useState(0)
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const id = window.setInterval(() => setHeadline((h) => (h + 1) % HEADLINES.length), 3500)
+    return () => window.clearInterval(id)
+  }, [])
+
   const video = useRef<HTMLVideoElement>(null)
   const [videoMuted, setVideoMuted] = useState(true)
   const [videoSoundError, setVideoSoundError] = useState(false)
   const [videoStarted, setVideoStarted] = useState(false)
+
+  useEffect(() => {
+    const el = video.current
+    if (!el) return
+    el.muted = true
+    el.play().catch(() => {})
+  }, [])
 
   const toggleVideoSound = async () => {
     const el = video.current
@@ -110,9 +165,8 @@ export default function Landing({ onReserve }: { onReserve: () => void }) {
   }
 
   useEffect(() => {
-    const reduce =
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-      window.matchMedia('(max-width: 640px)').matches
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      || window.matchMedia('(max-width: 640px)').matches
     const ctx = gsap.context(() => {
       if (reduce) return
 
@@ -159,15 +213,24 @@ export default function Landing({ onReserve }: { onReserve: () => void }) {
             </span>
           </div>
           <h1 className="hero-title hero-in">
-            <span>A personal tutor</span>{' '}
-            <em>that thinks with you.</em>
+            <span key={headline} className="headline-swap">
+              <span>{HEADLINES[headline][0]}</span>{' '}
+              <em><GradientText>{HEADLINES[headline][1]}</GradientText></em>
+            </span>
           </h1>
           <p className="lede hero-in">
-            At half the cost of a private tutor, with the next generation of tutoring.
+            Anaxly is your own AI tutor that teaches you live, 1-on-1, by voice. It explains each step on a
+            chalkboard, asks you questions until it clicks, and prepares you for exactly what CBSE marks.
           </p>
+          <ul className="hero-facts hero-in" aria-label="Quick facts">
+            <li>CBSE Class 9–12</li>
+            <li>Maths · Science · Commerce</li>
+            <li>Half the cost of a tutor</li>
+          </ul>
           <div className="hero-in"><CtaPair onReserve={onReserve} size="lg" /></div>
           <p className="hero-sub hero-in">Waitlist open — batches filled in order of registration</p>
         </div>
+
 
         <aside className="float-card fc-left hero-in" aria-hidden="true">
           <span className="fc-icon wave"><i /><i /><i /><i /><i /></span>
@@ -198,19 +261,55 @@ export default function Landing({ onReserve }: { onReserve: () => void }) {
             <small>derived live, step by step</small>
           </div>
         </div>
+
+      </section>
+
+      <section className="lp-stats" aria-label="Anaxly in numbers">
+        {STATS.map((x) => (
+          <div key={x.label} className="lp-stat">
+            <strong><NumberTicker value={x.v} suffix={x.suffix} /></strong>
+            <span>{x.label}</span>
+          </div>
+        ))}
+      </section>
+
+      <section className="lp-topics" aria-label="Topics Anaxly teaches">
+        <Marquee duration={45}>{TOPICS_A.map((t) => <span key={t} className="lp-chip">{t}</span>)}</Marquee>
+        <Marquee duration={50} reverse>{TOPICS_B.map((t) => <span key={t} className="lp-chip">{t}</span>)}</Marquee>
+      </section>
+
+      <section className="lp-sec" aria-labelledby="pain-h">
+        <div className="lp-head">
+          <p className="eyebrow"><ShinyText>Why students come to Anaxly</ShinyText></p>
+          <h2 id="pain-h"><StaggerText text="Sound familiar?" /></h2>
+        </div>
+        <div className="lp-grid">
+          {PAINS.map((x, i) => (
+            <BlurFade key={x.h} delay={i * 0.1}>
+              <TiltCard className="lp-card">
+                <h3>{x.h}</h3>
+                <p>{x.p}</p>
+              </TiltCard>
+            </BlurFade>
+          ))}
+        </div>
+        <p className="lp-bridge">Anaxly fixes all three: a patient tutor, just for you, whenever you need it.</p>
       </section>
 
       <section className="video-sec" aria-label="Anaxly demo">
         <div className="video-frame">
           <video
             ref={video}
+            src="/demo.mp4"
             poster="/demo-poster.jpg"
+            autoPlay
             muted={videoMuted}
+            onPlaying={() => setVideoStarted(true)}
             loop
             playsInline
             disablePictureInPicture
             controlsList="nodownload nofullscreen noremoteplayback"
-            preload="none"
+            preload="metadata"
             width={1280}
             height={720}
             aria-label="Anaxly explainer for parents"
@@ -251,6 +350,46 @@ export default function Landing({ onReserve }: { onReserve: () => void }) {
         ))}
       </section>
 
+      <section className="lp-sec" aria-labelledby="how-h">
+        <div className="lp-head">
+          <p className="eyebrow"><ShinyText>How a class works</ShinyText></p>
+          <h2 id="how-h"><StaggerText text="Three steps. Every chapter." /></h2>
+        </div>
+        <ol className="lp-steps">
+          {STEPS.map((x, i) => (
+            <li key={x.n}>
+              <BlurFade delay={i * 0.12} className="lp-step">
+                <TiltCard className="lp-card">
+                  <span className="lp-num">{x.n}</span>
+                  <h3>{x.h}</h3>
+                  <p>{x.p}</p>
+                </TiltCard>
+              </BlurFade>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="lp-sec" aria-labelledby="out-h">
+        <div className="lp-outcome">
+          <BorderBeam duration={9} />
+          <div className="lp-head left">
+            <p className="eyebrow"><ShinyText>What you walk away with</ShinyText></p>
+            <h2 id="out-h"><StaggerText text="Walk into the exam hall ready." /></h2>
+            <p>This is what every student gets from Anaxly, chapter after chapter.</p>
+          </div>
+          <ul className="lp-checks">
+            {OUTCOMES.map((o, i) => (
+              <li key={o}>
+                <BlurFade delay={i * 0.07} className="lp-check-row">
+                  <span><Check size={16} strokeWidth={2.4} aria-hidden="true" /></span>{o}
+                </BlurFade>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
       <section className="cc-teaser" aria-label="60-day crash course">
         <div className="cc-teaser-inner">
           <p className="eyebrow">New · CBSE Crash Course</p>
@@ -266,7 +405,8 @@ export default function Landing({ onReserve }: { onReserve: () => void }) {
             <HairlinePassDesk activeSeal={2} />
           </div>
           <div className="closing-copy">
-            <h2>Crash course seats are limited. Reserve yours today.</h2>
+            <h2>Ready to finally get it? Reserve your seat.</h2>
+            <p className="closing-sub">Batch starts 16 December. Seats are given in order of sign-up.</p>
             <CtaPair onReserve={onReserve} size="lg" />
           </div>
         </div>

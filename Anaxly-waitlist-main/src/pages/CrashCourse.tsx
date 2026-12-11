@@ -50,7 +50,7 @@ const CHECKING = [
 ]
 
 const h2 = 'font-sans text-3xl sm:text-4xl font-extrabold text-[var(--ink-primary)] tracking-tight'
-const card = 'rounded-3xl border border-[var(--border-subtle)] bg-white p-6 sm:p-7 shadow-xs'
+const card = 'lift-card rounded-3xl border border-[var(--border-subtle)] bg-white p-6 sm:p-7 shadow-xs'
 
 /** Hub at /crash-course, or a single-class page at /crash-course/class-N when `forClass` is set. */
 export default function CrashCourse({ forClass }: { forClass?: number }) {
