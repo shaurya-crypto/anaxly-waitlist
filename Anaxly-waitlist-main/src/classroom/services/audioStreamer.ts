@@ -170,10 +170,10 @@ export class AudioStreamer {
     // false server-side VAD interruptions.
     if (this.isTeacherSpeaking) {
       // Strict barge-in threshold so speaker echo & background room noise never prematurely stop Sobi.
-      const bargeInThreshold = Math.max(0.075, this.noiseFloor * 4.2);
+      const bargeInThreshold = Math.max(0.16, this.noiseFloor * 6.5);
       if (rms >= bargeInThreshold) {
         this.consecutiveBargeInFrames++;
-        if (this.consecutiveBargeInFrames >= 5) {
+        if (this.consecutiveBargeInFrames >= 8) {
           console.log(`[AudioStreamer] Sustained student speech detected during teacher speech (RMS: ${rms.toFixed(4)}). Triggering barge-in.`);
           this.isTeacherSpeaking = false;
           this.consecutiveBargeInFrames = 0;
