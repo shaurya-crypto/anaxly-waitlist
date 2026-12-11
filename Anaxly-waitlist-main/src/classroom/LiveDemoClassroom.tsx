@@ -223,7 +223,7 @@ export default function LiveDemoClassroom() {
     if (phase !== 'active' || timeLeft > 45 || oneMinWarningSentRef.current) return
     oneMinWarningSentRef.current = true
     geminiRef.current?.sendBoardContext(
-      '[DEMO_TIMER_NOTICE]: Less than 45 seconds remain in this live Crash Course Session 1 demo. Wrap up cleanly and deliver a short summary.',
+      '[DEMO_TIMER_NOTICE]: Less than 45 seconds remain in this live demo class. Wrap up cleanly and deliver a short summary.',
     )
   }, [phase, timeLeft])
 
@@ -749,14 +749,14 @@ export default function LiveDemoClassroom() {
             </div>
           )}
 
-          {/* Pre-start Crash Course card (ONLY Name + Language) */}
+          {/* Pre-start Live Demo card (ONLY Name + Language) */}
           {(phase === 'lobby' || phase === 'connecting') && (
             <div className="absolute inset-0 z-30 flex items-center justify-center overflow-y-auto bg-[#FAF8F4] p-4 sm:p-6">
               <div className="my-auto w-full max-w-xl rounded-2xl bg-[#1F3852] p-6 sm:p-8 text-white shadow-xl space-y-5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-medium text-white/80">Crash Course Demo</span>
+                  <span className="text-xs font-medium text-white/80">Live 1-on-1 Demo</span>
                   <span className="rounded-full bg-white/10 px-3 py-0.5 text-xs font-medium text-white ring-1 ring-white/25">
-                    Class 9 Maths · Ch 13 · Session 1
+                    Class 9 Maths · Ch 13
                   </span>
                 </div>
 
@@ -861,10 +861,10 @@ export default function LiveDemoClassroom() {
               <div className="w-full max-w-xl rounded-2xl border border-[#E5E3DB] bg-white p-6 sm:p-8 shadow-sm text-center space-y-5">
                 <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold uppercase tracking-wider text-emerald-800">
                   <Clock className="h-3.5 w-3.5" />
-                  <span>Session 1 Demo Complete</span>
+                  <span>Live Demo Complete</span>
                 </div>
                 <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0F172A]">
-                  Loved the Crash Course Class?
+                  Loved the Live AI Chalkboard Class?
                 </h2>
                 <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
                   Join the 60-day CBSE Crash Course starting 16 December for full 1-on-1 Socratic lessons, saved chalkboard notes, and board-pattern mock tests.
