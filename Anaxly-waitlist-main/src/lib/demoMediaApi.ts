@@ -37,7 +37,7 @@ export async function postDemoMedia<T = Record<string, unknown>>(
 }
 
 export async function requestDemoSession(
-  topic: 'exploration_session_1' | 'photosynthesis' | 'coordinate_geometry',
+  topic: 'maths_ch13_session_1' | 'exploration_session_1' | 'photosynthesis' | 'coordinate_geometry',
   language: 'Hinglish' | 'English' | 'Hindi',
 ) {
   const base = SUPABASE_URL.replace(/\/+$/, '')

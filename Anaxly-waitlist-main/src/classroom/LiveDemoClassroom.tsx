@@ -157,7 +157,7 @@ export default function LiveDemoClassroom() {
       try {
         await boardApi.drawTitle?.(SESSION_1_DATA.moduleTitle)
         await boardApi.drawNote?.(
-          'Scientific Model: Simplified representation keeping essential variables & omitting minor details first.',
+          'Standard Form: ax + by + c = 0 (a, b not both zero) | Slope m = (y₂ − y₁) ÷ (x₂ − x₁)',
         )
       } catch {
         // Ignore initial board write race
@@ -449,6 +449,7 @@ export default function LiveDemoClassroom() {
         setIsTeacherSpeaking(speaking)
         streamerRef.current?.setTeacherSpeaking(speaking)
       })
+      await player.init(undefined, 24000)
       playerRef.current = player
 
       const streamer = new AudioStreamer(
@@ -755,7 +756,7 @@ export default function LiveDemoClassroom() {
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-xs font-medium text-white/80">Crash Course Demo</span>
                   <span className="rounded-full bg-white/10 px-3 py-0.5 text-xs font-medium text-white ring-1 ring-white/25">
-                    Class 9 Science · Session 1
+                    Class 9 Maths · Ch 13 · Session 1
                   </span>
                 </div>
 

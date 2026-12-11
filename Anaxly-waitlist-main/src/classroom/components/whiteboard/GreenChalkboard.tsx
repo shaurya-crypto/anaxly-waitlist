@@ -6,7 +6,6 @@ import '@excalidraw/excalidraw/index.css'
 import './whiteboard.css'
 import {
   Plus,
-  Trash2,
   X,
   ZoomIn,
   ZoomOut,
@@ -6736,24 +6735,6 @@ export const GreenChalkboard = forwardRef<GreenChalkboardRef, GreenChalkboardPro
               </div>
             )
           })()}
-        </div>
-
-        {/* Floating Top-Right Whiteboard Controls: Clear Board Action */}
-        <div className="absolute top-3 right-32 sm:right-36 z-30 flex items-center gap-2 pointer-events-auto">
-          <button
-            type="button"
-            onClick={() => {
-              if (typeof window !== 'undefined' && window.confirm('Clear all notes and drawings from the whiteboard?')) {
-                clearBoard()
-              }
-            }}
-            className="group flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[#E5E3DB] bg-white/95 backdrop-blur-md text-[#555852] hover:text-[#DC2626] hover:border-[#DC2626]/40 hover:bg-[#FEF2F2] transition-all shadow-xs hover:shadow-sm cursor-pointer active:scale-95 text-xs font-mono select-none"
-            title="Clear all board notes & drawings"
-            aria-label="Clear all board"
-          >
-            <Trash2 className="w-3.5 h-3.5 text-[#7A7C75] group-hover:text-[#DC2626] transition-colors" />
-            <span className="hidden sm:inline font-medium">Clear Board</span>
-          </button>
         </div>
 
         {/* Minimalist Bottom Bar: Multi-Page Navigation, Chalk Swatches, and Page Counter */}

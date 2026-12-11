@@ -4,7 +4,7 @@ import { GoogleGenAI } from 'npm:@google/genai@1.30.0'
 import { json, withCors } from '../_shared/cors.ts'
 import { clientIp, withinRateLimit } from '../_shared/rateLimit.ts'
 
-const VALID_TOPICS = new Set(['exploration_session_1', 'photosynthesis', 'coordinate_geometry'])
+const VALID_TOPICS = new Set(['maths_ch13_session_1', 'exploration_session_1', 'photosynthesis', 'coordinate_geometry'])
 const VALID_LANGUAGES = new Set(['Hinglish', 'English', 'Hindi'])
 
 const LANGUAGE_DEFAULTS: Record<string, { voiceName: string; languageCode: string }> = {
@@ -36,7 +36,7 @@ Deno.serve(withCors(async (req) => {
   }
 
   const body = await req.json().catch(() => ({}))
-  const topic = typeof body?.topic === 'string' && VALID_TOPICS.has(body.topic) ? body.topic : 'exploration_session_1'
+  const topic = typeof body?.topic === 'string' && VALID_TOPICS.has(body.topic) ? body.topic : 'maths_ch13_session_1'
   const language = typeof body?.language === 'string' && VALID_LANGUAGES.has(body.language) ? body.language : 'Hinglish'
   const langCfg = LANGUAGE_DEFAULTS[language] || LANGUAGE_DEFAULTS.Hinglish
   const model = Deno.env.get('GEMINI_LIVE_MODEL') || 'gemini-3.8-live'
