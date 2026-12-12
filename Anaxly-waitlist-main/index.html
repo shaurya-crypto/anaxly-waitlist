@@ -38,7 +38,7 @@
   <body>
     <script>
       try {
-        if (!sessionStorage.getItem('anaxly-intro-seen') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        if (!sessionStorage.getItem('anaxly-intro-seen') && !matchMedia('(prefers-reduced-motion: reduce)').matches && !matchMedia('(max-width: 760px)').matches) {
           document.documentElement.classList.add('intro')
         }
       } catch (e) {}
