@@ -79,12 +79,13 @@ export default function CrashCourse({ forClass }: { forClass?: number }) {
             Then <span className="text-[var(--accent-warm)]">15 days</span> of revision.
           </h1>
           <p className="text-base sm:text-lg text-[var(--ink-secondary)] max-w-2xl mx-auto">
-            Science, Maths and Commerce (Class 11–12) streams. Live 1-on-1 voice classes with an AI tutor, weekly mock tests and daily parent updates.
+            Science, Maths and Commerce (Class 11–12) streams. Live 1-on-1 interactive classes with an AI tutor, weekly mock tests and daily parent updates.
             One-time fee from ₹4,499. Pick your class below.
           </p>
         </section>
 
         {/* Class picker + pricing */}
+        <div className="free-first-day"><strong>16 December · First day FREE</strong><span>The first day is free for everyone. Full course fees are listed below.</span></div>
         <section className="mt-6" aria-label="Crash course fees">
           <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
             {CRASH_COURSES.map((c) => {
@@ -106,12 +107,15 @@ export default function CrashCourse({ forClass }: { forClass?: number }) {
                   )}
                   <h3 className="text-2xl font-bold tracking-tight">Class {c.cls}</h3>
                   <p className="text-sm text-[var(--ink-secondary)] mt-1">Anaxly Crash Course · CBSE</p>
+                  <div className="mt-4 text-sm leading-relaxed space-y-2">
+                    {c.cls <= 10 ? <p><strong>Subjects:</strong> Science &amp; Maths</p> : <><p><strong>Science stream:</strong> Physics, Chemistry, Maths &amp; Biology</p><p><strong>Commerce stream:</strong> Economics, Business Studies &amp; Accountancy</p><p className="text-xs text-[var(--ink-muted)]">Choose your stream at checkout.</p></>}
+                  </div>
                   <div className="pt-4 flex items-baseline gap-1.5">
                     <span className="text-4xl font-black tracking-tight">₹{c.price.toLocaleString('en-IN')}</span>
                     <span className="text-xs text-[var(--ink-muted)] font-semibold">one-time</span>
                   </div>
                   <ul className="flex-1 py-5 space-y-2.5 text-sm text-[var(--ink-secondary)]">
-                    {['60 days: 45 teaching + 15 revision', 'Live 1-on-1 voice classes', 'Weekly, monthly & final mock tests', 'Every feature unlocked on enrolment', 'Daily parent dashboard + weekly WhatsApp'].map((f) => (
+                    {['60 days: 45 teaching + 15 revision', 'Live 1-on-1 interactive classes', 'Weekly, monthly & final mock tests', 'Every feature unlocked on enrolment', 'Daily parent dashboard + weekly WhatsApp'].map((f) => (
                       <li key={f} className="flex items-start gap-2"><Check className="w-4 h-4 mt-0.5 shrink-0 text-[var(--accent-primary)]" />{f}</li>
                     ))}
                   </ul>
