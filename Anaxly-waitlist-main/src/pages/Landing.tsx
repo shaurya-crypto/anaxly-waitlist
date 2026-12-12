@@ -342,11 +342,9 @@ export default function Landing({ onReserve }: { onReserve: () => void }) {
       <section className="closing">
         <div className="closing-inner closing-split">
           <div className="closing-copy">
-            <p className="closing-label">YOUR NEXT CHAPTER STARTS HERE</p>
             <h2>Ready to finally get it? Reserve your seat.</h2>
             <p className="closing-sub"><strong>16 December: First day free for everyone.</strong><br />Seats are given in order of sign-up.</p>
             <CtaPair onReserve={onReserve} size="lg" />
-            <p className="closing-note">Your pace. Your questions. Your own AI tutor.</p>
           </div>
         </div>
       </section>
