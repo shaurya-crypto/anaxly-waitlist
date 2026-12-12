@@ -21,7 +21,7 @@ export default function About() {
           <p className="eyebrow">About Anaxly</p>
           <h1 className="font-sans text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.12]">Built by students, for students</h1>
           <p className="text-base sm:text-lg font-medium text-[var(--ink-secondary)] leading-relaxed">
-            Anaxly is a personal AI tutor for CBSE Maths, Science and Commerce (Accountancy, Business Studies and Economics for Classes 11–12), led by {FOUNDER.name} ({FOUNDER.jobTitle}) and{' '}
+            Anaxly is a personal AI tutor for CBSE Classes 9–12, led by {FOUNDER.name} ({FOUNDER.jobTitle}) and{' '}
             {CO_FOUNDER.name} ({CO_FOUNDER.jobTitle}) to replace one-sided video lectures with live 1-on-1 Socratic teaching.
           </p>
           <p className="text-sm text-[var(--ink-secondary)]">
