@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
-import { Link } from 'react-router-dom'
 import {
   Activity,
   Check,
@@ -15,25 +14,7 @@ import {
 } from 'lucide-react'
 import { CtaPair } from '../components/Buttons'
 import Counter from '../components/Counter'
-import { BlurFade, BorderBeam, GradientText, Marquee, NumberTicker, ShinyText, StaggerText, TiltCard } from '../components/magic/Magic'
-
-const POINTS = [
-  {
-    key: 'chalkboard',
-    h: 'Reasons alongside you',
-    p: 'A personal tutor that derives every law live on your chalkboard, step by step.',
-  },
-  {
-    key: 'socratic',
-    h: 'Socratic, not a lecture',
-    p: 'It asks, listens and adapts, so you understand instead of memorising.',
-  },
-  {
-    key: 'syllabus',
-    h: 'Built for board marks',
-    p: 'Step-by-step derivations, NCERT practice, and past-year marking schemes — everything scored in the exam.',
-  },
-] as const
+import { BlurFade, BorderBeam, GradientText, Marquee, NumberTicker, StaggerText, TiltCard } from '../components/magic/Magic'
 
 const HEADLINES = [
   ['Understand every chapter.', 'Score higher in your boards.'],
@@ -82,12 +63,6 @@ const ORBIT = [
   { h: 'Past papers', p: 'Practise with marking keys.', Icon: CheckSquare },
   { h: 'Graphs', p: 'See the maths move.', Icon: Activity },
 ] as const
-
-function spot(e: React.PointerEvent<HTMLElement>) {
-  const r = e.currentTarget.getBoundingClientRect()
-  e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`)
-  e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`)
-}
 
 export default function Landing({ onReserve }: { onReserve: () => void }) {
   const root = useRef<HTMLDivElement>(null)
@@ -220,16 +195,10 @@ export default function Landing({ onReserve }: { onReserve: () => void }) {
               <em><GradientText>{HEADLINES[headline][1]}</GradientText></em>
             </span>
           </h1>
-          <p className="free-first-day hero-in"><strong>16 December · First day FREE</strong><span>Free for everyone. Come experience an interactive class.</span></p>
           <p className="lede hero-in">
             Anaxly is your own AI tutor that teaches you live through 1-on-1 interactive classes. It explains each step on a
             chalkboard, asks you questions until it clicks, and prepares you for exactly what CBSE marks.
           </p>
-          <ul className="hero-facts hero-in" aria-label="Quick facts">
-            <li>CBSE 9–10: Maths &amp; Science</li>
-            <li>CBSE 11–12: Science &amp; Commerce</li>
-            <li>Half the cost of a tutor</li>
-          </ul>
           <div className="hero-in"><CtaPair onReserve={onReserve} size="lg" /></div>
           <p className="hero-sub hero-in">Waitlist open — batches filled in order of registration</p>
         </div>
@@ -283,7 +252,6 @@ export default function Landing({ onReserve }: { onReserve: () => void }) {
 
       <section className="lp-sec" aria-labelledby="pain-h">
         <div className="lp-head">
-          <p className="eyebrow"><ShinyText>Why students come to Anaxly</ShinyText></p>
           <h2 id="pain-h"><StaggerText text="Sound familiar?" /></h2>
         </div>
         <div className="lp-grid">
@@ -334,20 +302,8 @@ export default function Landing({ onReserve }: { onReserve: () => void }) {
         </div>
       </section>
 
-      <section className="points" aria-label="Core study architecture">
-        {POINTS.map((x, i) => (
-          <article className="point point-hl" key={x.h} data-spot onPointerMove={spot}>
-            <div className="point-heading"><span className="point-number">0{i + 1}</span><span>{['Understand the why', 'Ask. Think. Understand.', 'Turn learning into marks'][i]}</span></div>
-            <div className="point-symbol" aria-hidden="true">{x.key === 'chalkboard' ? <PenTool size={30} /> : x.key === 'socratic' ? <HelpCircle size={30} /> : <CheckSquare size={30} />}</div>
-            <h2>{x.h}</h2>
-            <p>{x.p}</p>
-          </article>
-        ))}
-      </section>
-
       <section className="lp-sec" aria-labelledby="how-h">
         <div className="lp-head">
-          <p className="eyebrow"><ShinyText>How a class works</ShinyText></p>
           <h2 id="how-h"><StaggerText text="Three steps. Every chapter." /></h2>
         </div>
         <ol className="lp-steps">
@@ -369,9 +325,7 @@ export default function Landing({ onReserve }: { onReserve: () => void }) {
         <div className="lp-outcome">
           <BorderBeam duration={9} />
           <div className="lp-head left">
-            <p className="eyebrow"><ShinyText>What you walk away with</ShinyText></p>
             <h2 id="out-h"><StaggerText text="Walk into the exam hall ready." /></h2>
-            <p>This is what every student gets from Anaxly, chapter after chapter.</p>
           </div>
           <ul className="lp-checks">
             {OUTCOMES.map((o, i) => (
@@ -382,15 +336,6 @@ export default function Landing({ onReserve }: { onReserve: () => void }) {
               </li>
             ))}
           </ul>
-        </div>
-      </section>
-
-      <section className="cc-teaser" aria-label="60-day crash course">
-        <div className="cc-teaser-inner">
-          <p className="eyebrow">New · CBSE Crash Course</p>
-          <h2>Finish the full syllabus in 60 days.</h2>
-          <p>45 days of 1 on 1 live classes, then 15 days of revision and board-pattern mock tests. Classes 9–12, from ₹4,499 one-time.</p>
-          <Link to="/crash-course" className="btn btn-primary md"><span>See the crash course</span></Link>
         </div>
       </section>
 

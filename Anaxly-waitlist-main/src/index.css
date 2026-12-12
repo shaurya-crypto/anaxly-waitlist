@@ -613,16 +613,16 @@ body.demo-class-active main { z-index: auto; }
 .point-heading { display: flex; align-items: center; gap: 12px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #43574f; }
 .point-number { font-size: 22px; font-weight: 800; opacity: .6; }
 .point-symbol { width: 62px; height: 62px; display: grid; place-items: center; border-radius: 18px; background: #ffffffb3; color: #244e43; margin: 8px 0; }
-.closing .closing-split { grid-template-columns: minmax(0, 1fr); max-width: 1100px; padding: clamp(30px, 6vw, 72px); background: #173e35; background-image: radial-gradient(ellipse at top right, #326450 0%, transparent 65%); border: 1px solid #416d59; box-shadow: 0 22px 50px #173e3526; text-align: center; }
+.closing .closing-split { grid-template-columns: minmax(0, 1fr); max-width: 1100px; padding: clamp(30px, 6vw, 72px); background: linear-gradient(135deg, #0f172a 0%, #1f3852 55%, #255d88 100%); background-image: radial-gradient(ellipse at top right, rgba(138, 180, 248, 0.25) 0%, transparent 65%), linear-gradient(135deg, #0f172a 0%, #1f3852 55%, #255d88 100%); border: 1px solid rgba(138, 180, 248, 0.3); box-shadow: 0 22px 50px rgba(15, 23, 42, 0.28); text-align: center; }
 .closing .closing-copy { justify-items: center; gap: 24px; max-width: 730px; margin: 0 auto; }
-.closing .closing-copy h2 { color: #fffdf4; }
-.closing .closing-label { color: #cee6a3; font-size: 12px; font-weight: 700; letter-spacing: .16em; }
-.closing .closing-sub { color: #d8e6df; margin: 0; }
-.closing .btn-primary { background: #d8ecad; color: #173e35; }
-.closing .btn-primary:hover { background: #e9f6cd; }
-.closing .btn-ghost { color: #fffdf4; border-color: #9db8aa; background: transparent; }
+.closing .closing-copy h2 { color: #ffffff; }
+.closing .closing-label { color: #93c5fd; font-size: 12px; font-weight: 700; letter-spacing: .16em; }
+.closing .closing-sub { color: #dbeafe; margin: 0; }
+.closing .btn-primary { background: #ffffff; color: #1f3852; }
+.closing .btn-primary:hover { background: #eff6ff; }
+.closing .btn-ghost { color: #ffffff; border-color: rgba(191, 219, 254, 0.55); background: transparent; }
 .closing .btn-ghost:hover { background: #ffffff18; }
-.closing .closing-note { color: #bdd0c6; font-size: 13px; line-height: 1.5; }
+.closing .closing-note { color: #bfdbfe; font-size: 13px; line-height: 1.5; }
 .closing-copy {
   display: grid;
   gap: 32px;
