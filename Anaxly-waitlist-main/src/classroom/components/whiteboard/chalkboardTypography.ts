@@ -140,8 +140,12 @@ export function cleanChalkboardTypography(text: string): string {
     return `###URLHOLDER${urls.length - 1}###`
   })
 
-  // 2. Remove markdown code backticks, collapse double-escaped LaTeX backslashes, and heal mojibake square-root glyphs
+  // 2. Remove markdown code backticks, LaTeX $...$ / $$...$$ wrappers, collapse double-escaped LaTeX backslashes, and heal mojibake square-root glyphs
   out = out.replace(/`([^`]+)`/g, '$1')
+  out = out.replace(/\$\$([\s\S]*?)\$\$/g, '$1')
+  out = out.replace(/\$(?!\d+(?:[.,]\d+)?\s)([^\s$][^\n$]{0,140}?)\$/g, (m, inner) =>
+    /^\d+(?:[.,]\d+)?$/.test(inner.trim()) ? m : inner
+  )
   out = out.replace(/\\\\(?=[A-Za-z])/g, '\\')
   out = out.replace(/âˆ›/g, '∛').replace(/âˆš/g, '√')
   out = out.replace(/\u00C3\s*(?=[\(\[\{\dA-Za-z√+\-])/g, '√')
