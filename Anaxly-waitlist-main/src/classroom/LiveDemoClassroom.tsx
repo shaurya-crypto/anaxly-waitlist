@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './classroom.css'
+import './demo.css'
 import {
   Activity,
   ArrowRight,
@@ -828,21 +829,43 @@ export default function LiveDemoClassroom() {
   // ---------------------------------------------------------------------------
   if (phase === 'lobby' || phase === 'connecting') {
     return (
-      <div className="demo-port min-h-screen bg-[#FAF8F4] text-[#0F172A] pt-24 pb-20 px-4 sm:px-6 font-sans antialiased">
+      <div className="demo-port demo-lobby min-h-screen bg-[#FAF8F4] text-[#0F172A] pt-24 pb-20 px-4 sm:px-6 font-sans antialiased">
         <div className="max-w-5xl mx-auto space-y-8">
           {/* Header */}
-          <div className="text-center space-y-3 max-w-2xl mx-auto">
+          <div className="demo-intro">
+          <div className="demo-intro-copy">
             <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold uppercase tracking-wider">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>5-Minute Live Interactive Demo</span>
+              <span>Step inside your classroom</span>
             </div>
             <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#0F172A]">
-              Try a Live 1-on-1 Class Right Now
+              Less memorising.<br /><em>More “I get it.”</em>
             </h1>
             <p className="text-slate-600 text-base sm:text-lg leading-relaxed">
-              For students and parents in Classes 9–12. Pick your speaking language and a topic below — Sobi will teach live with chalkboard notes, graphs, diagrams, flowcharts, tables, and animated videos.
+              Meet Sobi, your personal AI tutor. Ask a question, see the working, and try it yourself in a short interactive class.
             </p>
+            <div className="demo-intro-facts"><span>Speak or type</span><span>English · Hindi · Hinglish</span><span>No payment needed</span></div>
+            <a href="#demo-setup" className="btn btn-primary md"><span>Choose your lesson</span><ArrowRight size={16} /></a>
           </div>
+          <aside className="demo-preview" aria-label="Illustrative lesson preview">
+            <div className="demo-preview-top"><span>ANAXLY / CLASSROOM</span><span>Lesson preview</span></div>
+            <p className="demo-preview-kicker">Maths · Coordinate geometry</p>
+            <h2>Why does the distance<br />formula work?</h2>
+            <div className="demo-preview-equation">d² = Δx² + Δy²</div>
+            <p>Draw a right triangle. Find its two sides.<br />Let Pythagoras do the rest.</p>
+            <div className="demo-preview-question"><span>SOBI ASKS</span>“If we move 3 across and 4 up, how far apart are the points?”</div>
+            <div className="demo-preview-bottom"><PenTool size={15} /> Every step explained, every doubt welcome.</div>
+          </aside>
+          </div>
+
+          <section className="demo-capabilities" aria-label="What you can try">
+            {[
+              { Icon: PenTool, title: 'See the working', text: 'Follow each step on a live chalkboard.' },
+              { Icon: Activity, title: 'Make it visual', text: 'Explore graphs, diagrams, tables and flowcharts.' },
+              { Icon: Mic, title: 'Ask your own question', text: 'Interrupt, ask for an example, or type a doubt.' },
+              { Icon: Play, title: 'Go a little deeper', text: 'Request a concept video when you need another explanation.' },
+            ].map(({ Icon, title, text }) => <article key={title}><Icon size={22} aria-hidden="true" /><h2>{title}</h2><p>{text}</p></article>)}
+          </section>
 
           {errorMsg && (
             <div className="rounded-2xl border border-rose-200 bg-rose-50 px-5 py-4 text-sm text-rose-800 font-medium text-center">
@@ -851,7 +874,8 @@ export default function LiveDemoClassroom() {
           )}
 
           {/* Setup Card */}
-          <div className="rounded-3xl border border-[#E5E3DB] bg-white p-6 sm:p-8 shadow-sm space-y-8">
+          <div id="demo-setup" className="demo-setup rounded-3xl border border-[#E5E3DB] bg-white p-6 sm:p-8 shadow-sm space-y-8">
+            <div className="demo-setup-heading"><span>MAKE IT YOUR CLASS</span><h2>What shall we learn today?</h2><p>Choose a topic and language. Sobi will take it from there.</p></div>
             {/* Step 1: Student / Parent Name */}
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
@@ -893,6 +917,7 @@ export default function LiveDemoClassroom() {
                       key={opt.id}
                       type="button"
                       onClick={() => setSelectedLanguage(opt.id)}
+                      aria-pressed={active}
                       className={`text-left p-4 rounded-2xl border-2 transition-all cursor-pointer ${
                         active
                           ? 'border-[#1B3A2B] bg-emerald-50/70 shadow-xs'
@@ -932,6 +957,7 @@ export default function LiveDemoClassroom() {
                       key={tid}
                       type="button"
                       onClick={() => setSelectedTopicId(tid)}
+                      aria-pressed={active}
                       className={`text-left p-5 rounded-2xl border-2 transition-all cursor-pointer flex flex-col justify-between gap-4 ${
                         active
                           ? 'border-[#1B3A2B] bg-emerald-50/60 shadow-sm'
@@ -1096,7 +1122,7 @@ export default function LiveDemoClassroom() {
   // 3. ACTIVE LIVE CLASSROOM (Full-screen Workspace + Whiteboard + Tools)
   // ---------------------------------------------------------------------------
   return (
-    <div className="demo-port fixed inset-0 z-[9999] flex flex-col bg-[#FAF8F4] text-[#0F172A] font-sans antialiased">
+    <div className="demo-port demo-classroom fixed inset-0 z-[9999] flex flex-col bg-[#FAF8F4] text-[#0F172A] font-sans antialiased">
       {/* Top Classroom HUD Bar */}
       <header className="h-14 shrink-0 px-3 sm:px-5 bg-white border-b border-[#E5E3DB] flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
@@ -1280,6 +1306,7 @@ export default function LiveDemoClassroom() {
             value={typedPrompt}
             onChange={(e) => setTypedPrompt(e.target.value)}
             placeholder={`Ask Sobi a doubt, say "I didn't understand", or request a graph / flowchart / video (${selectedLanguage})…`}
+            aria-label="Ask Sobi a question"
             className="flex-1 h-9 px-3.5 rounded-xl border border-slate-300 bg-[#FAF8F4] text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#1B3A2B]"
           />
           <button
