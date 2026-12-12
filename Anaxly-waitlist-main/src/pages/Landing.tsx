@@ -15,12 +15,6 @@ import {
 } from 'lucide-react'
 import { CtaPair } from '../components/Buttons'
 import Counter from '../components/Counter'
-import {
-  HairlineChalkboard,
-  HairlinePassDesk,
-  HairlineSocratic,
-  HairlineSyllabus,
-} from '../components/HairlineIllustrations'
 import { BlurFade, BorderBeam, GradientText, Marquee, NumberTicker, ShinyText, StaggerText, TiltCard } from '../components/magic/Magic'
 
 const POINTS = [
@@ -131,7 +125,15 @@ export default function Landing({ onReserve }: { onReserve: () => void }) {
     const el = video.current
     if (!el) return
     el.muted = true
-    el.play().catch(() => {})
+    let visible = false
+    const sync = () => { if (visible && !document.hidden) el.play().catch(() => {}); else el.pause() }
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting && entry.intersectionRatio >= 0.5
+      sync()
+    }, { threshold: [0, 0.5] })
+    observer.observe(el)
+    document.addEventListener('visibilitychange', sync)
+    return () => { observer.disconnect(); document.removeEventListener('visibilitychange', sync); el.pause() }
   }, [])
 
   const toggleVideoSound = async () => {
@@ -218,13 +220,14 @@ export default function Landing({ onReserve }: { onReserve: () => void }) {
               <em><GradientText>{HEADLINES[headline][1]}</GradientText></em>
             </span>
           </h1>
+          <p className="free-first-day hero-in"><strong>16 December · First day FREE</strong><span>Free for everyone. Come experience an interactive class.</span></p>
           <p className="lede hero-in">
-            Anaxly is your own AI tutor that teaches you live, 1-on-1, by voice. It explains each step on a
+            Anaxly is your own AI tutor that teaches you live through 1-on-1 interactive classes. It explains each step on a
             chalkboard, asks you questions until it clicks, and prepares you for exactly what CBSE marks.
           </p>
           <ul className="hero-facts hero-in" aria-label="Quick facts">
-            <li>CBSE Class 9–12</li>
-            <li>Maths · Science · Commerce</li>
+            <li>CBSE 9–10: Maths &amp; Science</li>
+            <li>CBSE 11–12: Science &amp; Commerce</li>
             <li>Half the cost of a tutor</li>
           </ul>
           <div className="hero-in"><CtaPair onReserve={onReserve} size="lg" /></div>
@@ -302,7 +305,6 @@ export default function Landing({ onReserve }: { onReserve: () => void }) {
             ref={video}
             src="/demo.mp4"
             poster="/demo-poster.jpg"
-            autoPlay
             muted={videoMuted}
             onPlaying={() => setVideoStarted(true)}
             loop
@@ -333,17 +335,10 @@ export default function Landing({ onReserve }: { onReserve: () => void }) {
       </section>
 
       <section className="points" aria-label="Core study architecture">
-        {POINTS.map((x) => (
+        {POINTS.map((x, i) => (
           <article className="point point-hl" key={x.h} data-spot onPointerMove={spot}>
-            <div className="point-figure">
-              {x.key === 'chalkboard' ? (
-                <HairlineChalkboard />
-              ) : x.key === 'socratic' ? (
-                <HairlineSocratic />
-              ) : (
-                <HairlineSyllabus />
-              )}
-            </div>
+            <div className="point-heading"><span className="point-number">0{i + 1}</span><span>{['Understand the why', 'Ask. Think. Understand.', 'Turn learning into marks'][i]}</span></div>
+            <div className="point-symbol" aria-hidden="true">{x.key === 'chalkboard' ? <PenTool size={30} /> : x.key === 'socratic' ? <HelpCircle size={30} /> : <CheckSquare size={30} />}</div>
             <h2>{x.h}</h2>
             <p>{x.p}</p>
           </article>
@@ -395,19 +390,18 @@ export default function Landing({ onReserve }: { onReserve: () => void }) {
           <p className="eyebrow">New · CBSE Crash Course</p>
           <h2>Finish the full syllabus in 60 days.</h2>
           <p>45 days of 1 on 1 live classes, then 15 days of revision and board-pattern mock tests. Classes 9–12, from ₹4,499 one-time.</p>
-          <Link to="/crash-course" className="btn btn-ghost md"><span>See the crash course</span></Link>
+          <Link to="/crash-course" className="btn btn-primary md"><span>See the crash course</span></Link>
         </div>
       </section>
 
       <section className="closing">
         <div className="closing-inner closing-split">
-          <div className="closing-figure">
-            <HairlinePassDesk activeSeal={2} />
-          </div>
           <div className="closing-copy">
+            <p className="closing-label">YOUR NEXT CHAPTER STARTS HERE</p>
             <h2>Ready to finally get it? Reserve your seat.</h2>
-            <p className="closing-sub">Batch starts 16 December. Seats are given in order of sign-up.</p>
+            <p className="closing-sub"><strong>16 December: First day free for everyone.</strong><br />Seats are given in order of sign-up.</p>
             <CtaPair onReserve={onReserve} size="lg" />
+            <p className="closing-note">Your pace. Your questions. Your own AI tutor.</p>
           </div>
         </div>
       </section>

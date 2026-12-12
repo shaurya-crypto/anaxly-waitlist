@@ -30,19 +30,68 @@
         color: #334155; background: rgba(255,255,255,.85); border: 1px solid #CBD5E1; border-radius: 999px; padding: 9px 16px; cursor: pointer; }
       html.intro #app-loader { background: #ECECEA; }
       html.intro .ld-intro, html.intro .ld-skip { display: block; }
-      html.intro .ld-inner { display: none; }
+      html.intro .ld-intro { opacity: 0; transition: opacity .35s ease; }
+      html.intro #app-loader.playing .ld-intro { opacity: 1; }
+      html.intro #app-loader.playing .ld-inner { display: none; }
     </style>
   </head>
   <body>
     <script>
       try {
-        if (!sessionStorage.getItem('anaxly-intro-seen') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        if (!sessionStorage.getItem('anaxly-intro-seen') && !matchMedia('(prefers-reduced-motion: reduce)').matches && !matchMedia('(max-width: 760px)').matches) {
           document.documentElement.classList.add('intro')
         }
       } catch (e) {}
     </script>
     <div id="app-loader" role="status" aria-label="Loading Anaxly">
-      <video class="ld-intro" src="/intro.mp4" muted playsinline autoplay preload="auto" aria-hidden="true"></video>
+      <video class="ld-intro" muted playsinline preload="auto" poster="/intro-poster.jpg" aria-hidden="true"></video>
+      <script>
+        // Intro splash, kept inline so it does not wait for the app bundle on slow networks.
+        (function () {
+          var html = document.documentElement
+          if (!html.classList.contains('intro')) return
+          var v = document.currentScript.previousElementSibling
+          var loader = v.parentNode
+          var c = navigator.connection || {}
+          var slow = c.saveData || /(^|-)2g|3g/.test(c.effectiveType || '')
+          // Small file for phones and slow networks (125 KB), sharper one for larger screens (150 KB).
+          v.src = Math.min(screen.width, screen.height) < 600 || slow ? '/intro-480.mp4' : '/intro-720.mp4'
+          var playing = false, done = false
+          function finish() {
+            if (done) return
+            done = true
+            loader.classList.add('done')
+            setTimeout(function () { loader.remove() }, 600)
+          }
+          // Start only once the clip can play to the end without stalling, so slow networks
+          // see the wordmark loader while it buffers instead of a stuttering video.
+          function start() {
+            if (playing || done) return
+            playing = true
+            try { sessionStorage.setItem('anaxly-intro-seen', '1') } catch (e) {}
+            v.currentTime = 0
+            loader.classList.add('playing')
+            var p = v.play()
+            if (p && p.catch) p.catch(finish)
+            setTimeout(finish, 7000)
+          }
+          v.addEventListener('canplaythrough', start)
+          // Some phones never fire canplaythrough for muted preload: fall back to fully buffered.
+          v.addEventListener('progress', function () {
+            var b = v.buffered
+            if (v.duration && b.length && b.end(b.length - 1) >= v.duration - 0.1) start()
+          })
+          // The clip ends on black frames: fade out just before them.
+          v.addEventListener('timeupdate', function () {
+            if (v.duration && v.currentTime >= v.duration - 0.45) finish()
+          })
+          v.addEventListener('ended', finish)
+          v.addEventListener('error', finish)
+          loader.querySelector('.ld-skip').addEventListener('click', finish)
+          // Very slow connection: stop waiting after 12 s and open the site.
+          setTimeout(function () { if (!playing) finish() }, 12000)
+        })()
+      </script>
       <button type="button" class="ld-skip">Skip intro</button>
       <div class="ld-inner" aria-hidden="true">
         <div class="ld-word"><span style="--i:0">A</span><span style="--i:1">n</span><span style="--i:2">a</span><span style="--i:3">x</span><span style="--i:4">l</span><span style="--i:5">y</span></div>

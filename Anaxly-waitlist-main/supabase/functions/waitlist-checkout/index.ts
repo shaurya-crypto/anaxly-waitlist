@@ -289,6 +289,11 @@ Deno.serve(withCors(async (req) => {
     return json({ ok: false, error: 'email_not_verified', message: 'Please verify your email with the 6-digit OTP first.' }, 401)
   }
 
+  if (action === 'check_reservation') {
+    const { data, error } = await db.from('waitlist').select('plan, payment_status').eq('email', email).maybeSingle()
+    if (error) return json({ ok: false, message: 'Unable to check your seat. Please try again.' }, 500)
+    return json({ ok: true, message: data ? `Your seat is already reserved. Plan: ${data.plan}. Payment status: ${data.payment_status ?? 'unpaid'}.` : 'No reservation found for this verified email.' })
+  }
   if (action === 'reserve_waitlist') {
     if (!isPlanId(body?.plan) || !isBillingCycle(body?.billingCycle)) {
       return json({ ok: false, error: 'invalid_plan', message: 'Invalid plan selection.' }, 400)
@@ -308,6 +313,7 @@ Deno.serve(withCors(async (req) => {
       }, 409)
     }
 
+    if (existing) return json({ ok: false, error: 'already_reserved', message: 'Your seat is already reserved with this email.' }, 409)
     let referredBy: string | null = existing?.referred_by ?? null
     const rawCode = typeof body?.code === 'string' ? body.code.trim().toUpperCase() : ''
     if (rawCode && referredBy && rawCode !== referredBy) {
@@ -424,6 +430,11 @@ Deno.serve(withCors(async (req) => {
   }
 
   if (action === 'create_order') {
+    const needsStream = body?.plan === 'crash11' || body?.plan === 'crash12'
+    if (needsStream && body?.stream !== 'science' && body?.stream !== 'commerce') {
+      return json({ ok: false, error: 'invalid_stream', message: 'Choose your Science or Commerce stream.' }, 400)
+    }
+    const stream = needsStream ? body.stream : null
     if (!isPaidPlanId(body?.plan) || !isBillingCycle(body?.billingCycle)) {
       return json({ ok: false, error: 'invalid_plan', message: 'Choose a paid plan (Scholar, Topper Pro, Mastery, or a Crash Course).' }, 400)
     }
@@ -475,6 +486,7 @@ Deno.serve(withCors(async (req) => {
       const freePaymentId = `pay_promo_${crypto.randomUUID().replace(/-/g, '').slice(0, 14)}`
       const { error: freeInsertErr } = await db.from('waitlist_orders').insert({
         order_id: freeOrderId,
+        metadata: { stream },
         email,
         product_type: isCrashPlanId(body.plan) ? 'crash_course' : 'subscription',
         plan: body.plan,
@@ -571,7 +583,7 @@ Deno.serve(withCors(async (req) => {
       applied_code: resolved.code,
       applied_code_type: resolved.codeType,
       status: 'created',
-      metadata: { receipt },
+      metadata: { receipt, stream },
     })
 
     if (orderInsertErr) {

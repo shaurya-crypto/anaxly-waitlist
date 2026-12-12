@@ -98,6 +98,10 @@ export function sendEmailOtp(email: string) {
   })
 }
 
+export function checkReservation(email: string, verificationToken: string) {
+  return callEdgeFn<{ ok: boolean; message?: string }>('waitlist-checkout', { action: 'check_reservation', email, verificationToken })
+}
+
 export function verifyEmailOtp(email: string, otp: string) {
   return callEdgeFn<{ ok: boolean; verificationToken?: string; message?: string }>('waitlist-otp', {
     action: 'verify',
@@ -140,6 +144,7 @@ export function createCheckoutOrder(
   plan: Exclude<PlanId, 'free'>,
   billingCycle: Cycle,
   code?: string,
+  stream?: 'science' | 'commerce',
 ) {
   return callEdgeFn<{
     ok: boolean
@@ -157,6 +162,7 @@ export function createCheckoutOrder(
     message?: string
   }>('waitlist-checkout', {
     action: 'create_order',
+    stream,
     email,
     verificationToken,
     plan,

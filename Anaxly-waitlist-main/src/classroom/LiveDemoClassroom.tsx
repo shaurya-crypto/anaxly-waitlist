@@ -1,16 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './classroom.css'
+import './demo.css'
 import {
   ArrowLeft,
   ArrowRight,
   Check,
   ChevronRight,
   Clock,
-  Loader2,
   Mic,
   MicOff,
-  Play,
   RotateCcw,
   X,
 } from 'lucide-react'
@@ -655,18 +654,58 @@ export default function LiveDemoClassroom() {
     setSidePanel((prev) => (prev === panel ? null : panel))
   }
 
+  if (phase === 'lobby' || phase === 'connecting') {
+    return <div className="demo-port demo-lobby min-h-screen pt-28 pb-20 px-4 sm:px-6">
+      <div className="max-w-5xl mx-auto space-y-8">
+        <div className="demo-intro">
+          <div className="demo-intro-copy">
+            <p className="eyebrow">Step inside your classroom</p>
+            <h1>Less memorising.<br /><em>More “I get it.”</em></h1>
+            <p>Meet Sobi, your personal AI tutor. Ask a question, see the working, and try it yourself in a short interactive class.</p>
+            <div className="demo-intro-facts"><span>Speak or type</span><span>English · Hindi · Hinglish</span><span>No payment needed</span></div>
+            <a href="#demo-setup" className="btn btn-primary md"><span>Choose your language</span><ArrowRight size={16} /></a>
+          </div>
+          <aside className="demo-preview" aria-label="Lesson overview">
+            <div className="demo-preview-top"><span>ANAXLY / CLASSROOM</span><span>Live demo</span></div>
+            <p className="demo-preview-kicker">{SESSION_1_DATA.classLevel} · {SESSION_1_DATA.subject}</p>
+            <h2>{SESSION_1_DATA.moduleTitle}</h2>
+            <div className="demo-preview-equation">Ask. Think. Understand.</div>
+            <p>Follow the working on your chalkboard. Ask Sobi to slow down, explain again, or try an example.</p>
+            <div className="demo-preview-question"><span>YOUR LESSON</span>{keyConceptsList.slice(0, 3).join(' · ')}</div>
+            <div className="demo-preview-bottom">Every step explained, every doubt welcome.</div>
+          </aside>
+        </div>
+        <section className="demo-capabilities" aria-label="What you can try">
+          {[['See the working', 'Follow each step on a live chalkboard.'], ['Make it visual', 'Ask for diagrams, tables, flowcharts or a graph when relevant.'], ['Ask your own question', 'Interrupt, ask for an example, or type a doubt.'], ['Track your lesson', 'Open concepts and chat from the classroom controls.']].map(([title, text]) => <article key={title}><h2>{title}</h2><p>{text}</p></article>)}
+        </section>
+        <div id="demo-setup" className="demo-setup rounded-3xl border border-[#E5E3DB] bg-white p-6 sm:p-8 space-y-6">
+          <div className="demo-setup-heading"><span>MAKE IT YOUR CLASS</span><h2>Ready to learn something?</h2><p>Enter your name and choose your speaking language. You can also type during class.</p></div>
+          <label className="block text-sm font-semibold" htmlFor="demo-student-name">Your name</label>
+          <input id="demo-student-name" value={studentName} maxLength={60} disabled={phase === 'connecting'} onChange={(e) => { setStudentName(e.target.value); setErrorMsg(null) }} placeholder="Enter your name" className="w-full rounded-xl border border-slate-300 p-3" />
+          <div role="group" aria-label="Speaking language" className="flex flex-wrap gap-3">
+            {LANGUAGE_OPTIONS.map((opt) => <button key={opt.id} type="button" aria-pressed={selectedLanguage === opt.id} disabled={phase === 'connecting'} onClick={() => setSelectedLanguage(opt.id)} className={`btn md ${selectedLanguage === opt.id ? 'btn-primary' : 'btn-ghost'}`}>{opt.label}</button>)}
+          </div>
+          {errorMsg && <p role="alert" className="text-sm text-rose-700">{errorMsg}</p>}
+          <button type="button" disabled={phase === 'connecting' || cooldownRemainingMin > 0} onClick={() => void startDemo()} className="btn btn-primary lg">
+            <span>{phase === 'connecting' ? 'Starting lesson…' : cooldownRemainingMin > 0 ? `Unlocks in ~${cooldownRemainingMin} min` : 'Start live lesson'}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
   const inSession = phase === 'active'
   const statusDot =
-    phase === 'connecting'
-      ? 'bg-amber-400 animate-pulse'
+    !inSession
+      ? 'bg-slate-400'
       : isTeacherSpeaking
         ? 'bg-emerald-400 animate-pulse'
         : inSession
           ? 'bg-emerald-400'
           : 'bg-slate-400'
   const statusLabel =
-    phase === 'connecting'
-      ? 'Connecting…'
+    !inSession
+      ? 'Ready'
       : isPaused
         ? 'Paused'
         : isTeacherSpeaking
@@ -755,116 +794,6 @@ export default function LiveDemoClassroom() {
             </div>
           )}
 
-          {/* Pre-start Live Demo card (ONLY Name + Language) */}
-          {(phase === 'lobby' || phase === 'connecting') && (
-            <div className="absolute inset-0 z-30 flex items-center justify-center overflow-y-auto bg-[#FAF8F4] p-4 sm:p-6">
-              <div className="my-auto w-full max-w-xl rounded-2xl bg-[#1F3852] p-6 sm:p-8 text-white shadow-xl space-y-5">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-medium text-white/80">Live 1-on-1 Demo</span>
-                  <span className="rounded-full bg-white/10 px-3 py-0.5 text-xs font-medium text-white ring-1 ring-white/25">
-                    Class 9 Maths · Ch 13 · Session 2
-                  </span>
-                </div>
-
-                <div className="space-y-2">
-                  <h2 className="text-2xl sm:text-3xl font-bold leading-tight text-white">
-                    {SESSION_1_DATA.moduleTitle}
-                  </h2>
-                  <p className="text-sm leading-relaxed text-white/80">
-                    {SESSION_1_DATA.description}
-                  </p>
-                </div>
-
-                {errorMsg && (
-                  <div className="rounded-xl border border-rose-300/40 bg-rose-950/60 px-4 py-3 text-xs text-rose-100">
-                    {errorMsg}
-                  </div>
-                )}
-
-                {cooldownRemainingMin > 0 && (
-                  <div className="rounded-xl border border-amber-300/40 bg-amber-950/50 px-4 py-2.5 text-xs text-amber-100">
-                    Free demo is limited to 1 session per hour. Next demo unlocks in ~{cooldownRemainingMin} min.
-                  </div>
-                )}
-
-                <div className="space-y-4">
-                  <div className="space-y-1.5">
-                    <label htmlFor="demo-student-name" className="block text-xs font-semibold uppercase tracking-wider text-white/75">
-                      Your Name
-                    </label>
-                    <input
-                      id="demo-student-name"
-                      type="text"
-                      value={studentName}
-                      onChange={(e) => {
-                        setStudentName(e.target.value)
-                        if (errorMsg) setErrorMsg(null)
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' && phase === 'lobby') {
-                          void startDemo()
-                        }
-                      }}
-                      placeholder="Enter your name"
-                      maxLength={60}
-                      className="h-11 w-full rounded-lg border border-white/20 bg-white/10 px-3.5 text-sm text-white placeholder:text-white/50 focus:border-white focus:outline-none"
-                    />
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <span className="block text-xs font-semibold uppercase tracking-wider text-white/75">
-                      Language
-                    </span>
-                    <div className="grid grid-cols-3 gap-2">
-                      {LANGUAGE_OPTIONS.map((opt) => {
-                        const active = selectedLanguage === opt.id
-                        return (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            onClick={() => setSelectedLanguage(opt.id)}
-                            className={`h-10 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
-                              active
-                                ? 'bg-white text-[#1F3852]'
-                                : 'bg-white/10 text-white hover:bg-white/20 ring-1 ring-white/20'
-                            }`}
-                          >
-                            {opt.label}
-                          </button>
-                        )
-                      })}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="pt-1">
-                  <button
-                    type="button"
-                    disabled={phase === 'connecting' || cooldownRemainingMin > 0}
-                    onClick={() => void startDemo()}
-                    className="inline-flex min-h-12 w-full sm:w-auto items-center justify-center gap-2.5 rounded-lg bg-white px-6 py-3 text-base font-semibold text-[#1F3852] shadow-xs transition-colors hover:bg-white/90 disabled:opacity-60 cursor-pointer"
-                  >
-                    {phase === 'connecting' ? (
-                      <>
-                        <Loader2 className="h-5 w-5 animate-spin" />
-                        <span>Starting lesson…</span>
-                      </>
-                    ) : cooldownRemainingMin > 0 ? (
-                      <>
-                        <Clock className="h-5 w-5" />
-                        <span>Unlocks in ~{cooldownRemainingMin} min</span>
-                      </>
-                    ) : (
-                      <>
-                        <Play className="h-5 w-5 fill-current" />
-                        <span>Start lesson</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
 
           {/* Ended state */}
           {phase === 'ended' && (
