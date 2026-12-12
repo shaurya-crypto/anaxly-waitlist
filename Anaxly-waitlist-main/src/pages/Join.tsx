@@ -4,6 +4,7 @@ import { Check } from 'lucide-react'
 import { HairlinePassDesk } from '../components/HairlineIllustrations'
 import {
   createCheckoutOrder,
+  checkReservation,
   createTokenPackOrder,
   getPublicSiteOrigin,
   rememberReferral,
@@ -33,6 +34,10 @@ function formatInr(paise: number): string {
 export default function Join() {
   const [params] = useSearchParams()
   const rawPlan = params.get('plan')
+  const checkingSeat = params.get('check') === '1'
+  const [seatMessage, setSeatMessage] = useState('')
+  const needsStream = rawPlan === 'crash11' || rawPlan === 'crash12'
+  const [stream, setStream] = useState<'' | 'science' | 'commerce'>('')
   const tokenPack = null as (typeof TOKEN_PACKS)[number] | null
   // Regular subscriptions are not on sale yet: only the free seat or a Crash Course can be taken.
   const plan: PlanId = isPlan(rawPlan) && (rawPlan === 'free' || isCrashPlan(rawPlan)) ? rawPlan : 'free'
@@ -200,6 +205,13 @@ export default function Join() {
       setErrorMsg('Verify your email with the 6-digit OTP first.')
       return
     }
+    if (checkingSeat) {
+      setBusyMode('reserving')
+      try { const result = await checkReservation(email.trim().toLowerCase(), verificationToken); setSeatMessage(result.message ?? 'Unable to check your seat.') }
+      catch { setSeatMessage('Unable to check your seat. Please try again.') }
+      finally { setBusyMode('idle') }
+      return
+    }
     if (codeInput.trim() && !appliedCode?.ok) {
       setErrorMsg('Click Apply to validate your code, or remove it before continuing.')
       return
@@ -238,6 +250,10 @@ export default function Join() {
     }
 
     setErrorMsg(null)
+    if (needsStream && !stream) {
+      setErrorMsg('Please choose your Science or Commerce stream before paying.')
+      return
+    }
     setBusyMode('paying')
 
     try {
@@ -246,7 +262,7 @@ export default function Join() {
       const order = isTokenPack
         ? await createTokenPackOrder(cleanEmail, verificationToken, tokenPack!.id)
         : plan !== 'free'
-        ? await createCheckoutOrder(cleanEmail, verificationToken, plan, cycle, activeCode)
+        ? await createCheckoutOrder(cleanEmail, verificationToken, plan, cycle, activeCode, needsStream ? stream || undefined : undefined)
         : null
 
       if (!order) {
@@ -448,10 +464,11 @@ export default function Join() {
                 </div>
               )}
               <Link to={changeTo} className="btn btn-ghost md"><span>Change plan</span></Link>
+              <Link to="/" className="btn btn-primary md"><span>Done</span></Link>
             </>
           ) : (
             <>
-              <p className="enroll-kicker">{isTokenPack ? 'Token pack checkout' : isPaidPlan ? 'Early access checkout' : 'Join the waitlist'}</p>
+              <p className="enroll-kicker">{checkingSeat ? 'Check my reserved seat — verify your email below' : isTokenPack ? 'Token pack checkout' : isPaidPlan ? 'Early access checkout' : 'Join the waitlist'}</p>
               <h1>{isTokenPack ? `Buy ${tokenPack!.name}` : crash ? `Enrol in the ${chosen.name}` : isPaidPlan ? `Subscribe to ${chosen.name}` : 'Reserve your free seat'}</h1>
               <p className="auth-sub">
                 Verify your email with a 6-digit code, then {isTokenPack ? 'pay securely via Razorpay. These tokens never expire.' : crash ? 'complete one-time Razorpay checkout for the 60-day course.' : isPaidPlan ? 'apply an optional code and pay securely via Razorpay. Your plan renews manually.' : 'lock in your free spot.'}
@@ -481,6 +498,14 @@ export default function Join() {
                 )}
 
                 <div className="field">
+                  {needsStream && <label>
+                    Your stream
+                    <select required value={stream} onChange={(e) => setStream(e.target.value as typeof stream)} disabled={busyMode !== 'idle'}>
+                      <option value="">Choose your stream</option>
+                      <option value="science">Science — Physics, Chemistry, Maths &amp; Biology</option>
+                      <option value="commerce">Commerce — Economics, Business Studies &amp; Accountancy</option>
+                    </select>
+                  </label>}
                   <span>1. Verify your email</span>
                   <div className="inline-row">
                     <input
@@ -619,6 +644,7 @@ export default function Join() {
                   By continuing, you agree to our <Link to="/terms">Terms</Link> and <Link to="/privacy">Privacy Policy</Link>.
                 </p>
 
+                {seatMessage && <p role="status">{seatMessage}</p>}
                 {errorMsg && <p className="err">{errorMsg}</p>}
 
                 <button
@@ -627,7 +653,7 @@ export default function Join() {
                   disabled={otpStep !== 'verified' || busyMode !== 'idle'}
                 >
                   <span>
-                    {busyMode === 'paying'
+                    {checkingSeat ? (busyMode === 'reserving' ? 'Checking…' : 'Check my reserved seat') : busyMode === 'paying'
                       ? 'Opening Razorpay…'
                       : busyMode === 'verifying_payment'
                       ? 'Confirming subscription…'
