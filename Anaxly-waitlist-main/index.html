@@ -87,7 +87,8 @@
           })
           v.addEventListener('ended', finish)
           v.addEventListener('error', finish)
-          loader.querySelector('.ld-skip').addEventListener('click', finish)
+          var skipBtn = loader.querySelector('.ld-skip')
+          if (skipBtn) skipBtn.addEventListener('click', finish)
           // Very slow connection: stop waiting after 12 s and open the site.
           setTimeout(function () { if (!playing) finish() }, 12000)
         })()
