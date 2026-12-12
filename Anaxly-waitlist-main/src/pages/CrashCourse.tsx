@@ -9,12 +9,12 @@ import { crashCourseFaqs } from '../seo/content'
 
 // Content from the Anaxly Crash Course brochure. CBSE (NCERT) only.
 const PHASES = [
-  { days: 'Days 1 – 45', title: 'Course teaching', text: 'The full syllabus is completed through live 1-on-1 classes, with practice questions, past year questions and a weekly mock test.' },
+  { days: 'Days 1 – 45', title: 'Course teaching', text: 'The full syllabus is completed through interactive classes, with practice questions, past year questions and a weekly mock test.' },
   { days: 'Days 46 – 60', title: 'Revision', text: '15 days of focused revision using summaries, flashcards, past year questions, daily Exam Blitz and full board-pattern mock tests.' },
 ]
 
 const FEATURES = [
-  { h: 'Live 1-on-1 Socratic classes', p: 'The tutor speaks 2–3 sentences, then asks you a question. Speak and interrupt the tutor at any time.' },
+  { h: 'Two-way Socratic classes', p: 'The tutor speaks 2–3 sentences, then asks you a question. Speak and interrupt at any time.' },
   { h: 'Interactive chalkboard', p: 'Derivations and steps written live, in Given → Formula → Substitution → Boxed Answer format, with units checked on every result.' },
   { h: 'Master Notes', p: 'Everything on the chalkboard is saved page by page. Revisit any lesson and export a clean PDF without a watermark.' },
   { h: 'Visual tools', p: 'Interactive 3D simulations, animated science diagrams and coordinate or function graphs beside the board.' },
@@ -30,7 +30,7 @@ const FEATURES = [
 
 const ROUTINE = [
   ['Morning · 10 min', 'Exam Blitz sprint'],
-  ['Main session', 'Live 1-on-1 class on the day’s topic'],
+  ['Main session', 'Interactive class on the day’s topic'],
   ['Evening', 'Practice questions, then flashcards'],
   ['Weekly', 'One timed mock test, answer checking and the parent WhatsApp progress card'],
 ]
@@ -115,7 +115,7 @@ export default function CrashCourse({ forClass }: { forClass?: number }) {
                     <span className="text-xs text-[var(--ink-muted)] font-semibold">one-time</span>
                   </div>
                   <ul className="flex-1 py-5 space-y-2.5 text-sm text-[var(--ink-secondary)]">
-                    {['60 days: 45 teaching + 15 revision', 'Live 1-on-1 interactive classes', 'Weekly, monthly & final mock tests', 'Every feature unlocked on enrolment', 'Daily parent dashboard + weekly WhatsApp'].map((f) => (
+                    {['60 days: 45 teaching + 15 revision', 'Two-way voice & chalkboard classes', 'Weekly, monthly & final mock tests', 'Every feature unlocked on enrolment', 'Daily parent dashboard + weekly WhatsApp'].map((f) => (
                       <li key={f} className="flex items-start gap-2"><Check className="w-4 h-4 mt-0.5 shrink-0 text-[var(--accent-primary)]" />{f}</li>
                     ))}
                   </ul>
