@@ -778,7 +778,14 @@ export class GeminiLiveClient {
       this.lastExecutedToolAction = action;
 
       if (typeof textContent === "string") {
-        textContent = cleanChalkboardTypography(textContent);
+        textContent = cleanChalkboardTypography(textContent).trim();
+        const textOptionalActions = new Set([
+          "draw_numerical", "numerical", "open_book_page", "concept_done",
+          "concept_completed", "close_graph", "clear", "new_page",
+        ]);
+        if (!textContent && !textOptionalActions.has(action)) {
+          return { result: "skipped_empty" };
+        }
       }
 
       if (action === "draw_numerical" || action === "numerical") {
@@ -1705,7 +1712,7 @@ export class GeminiLiveClient {
                  }
                }
                // Deliver model turn text if it contains chalkboard bracket tags or if no audio transcript was emitted
-               if (part.text) {
+               if (part.text && !(part as any).thought) {
                  const cleaned = stripSpeechControlArtifacts(this.extractAndExecuteEmbeddedToolCalls(part.text) || '');
                  if (cleaned && (part.text.includes("[") || part.text.includes("write_chalkboard") || part.text.includes("write_chalkboardd") || !hasTeacherTranscript)) {
                    this.turnTeacherTranscriptText += ` ${cleaned}`;

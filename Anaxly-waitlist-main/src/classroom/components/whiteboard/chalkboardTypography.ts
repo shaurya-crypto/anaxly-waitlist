@@ -114,13 +114,22 @@ function replaceBalancedLatexFrac(input: string): string {
   return out
 }
 
+export function stripInternalControlTags(text: string): string {
+  if (!text || typeof text !== 'string') return ''
+  return text
+    .replace(/<\s*(?:thought|thinking|command|tool_code|tool_call|function_call|call|internal|scratchpad|reasoning)\b[^>]*>[\s\S]*?<\/\s*(?:thought|thinking|command|tool_code|tool_call|function_call|call|internal|scratchpad|reasoning)\s*>/gi, ' ')
+    .replace(/<\s*\/?\s*(?:thought|thinking|command|tool_code|tool_call|function_call|call(?::[a-zA-Z0-9_]+)?|internal|scratchpad|reasoning|speech|spoken|control\d*|ctrl\d+)\b[^>]*>/gi, ' ')
+    .replace(/<\|[^|]*\|>/g, ' ')
+    .replace(/\b(?:write_chalkboardd?|write_board|draw_board|plot_mathematical_graph|render_svg_diagram|search_and_show_image|search_and_show_video|highlight_text|concept_completed|concept_done|get_board_content)\s*\([^)]*\)/gi, ' ')
+}
+
 /**
  * Strips Gemini Live native audio prosody / ASR control artifacts
- * (e.g. `<no-speech>`, `{pause}`, `[inaudible]`, `<|no_speech|>`) across chunks.
+ * (e.g. `<no-speech>`, `{pause}`, `[inaudible]`, `<|no_speech|>`, `<command>`) across chunks.
  */
 export function stripSpeechControlArtifacts(text: string): string {
   if (!text || typeof text !== 'string') return ''
-  return text
+  return stripInternalControlTags(text)
     .replace(/[<\[]\s*(?:no[-_ ]?speech|silence|noise|laughter|music|inaudible|pause)\s*[>\]]/gi, ' ')
     .replace(/\{\s*(?:pause|silence|noise|no[-_ ]?speech)\s*\}/gi, ' ')
     .replace(/<\|(?:no_speech|pause|audio_sentinel|end_of_task|silence)\|>/gi, ' ')
@@ -130,8 +139,8 @@ export function stripSpeechControlArtifacts(text: string): string {
 
 export function cleanChalkboardTypography(text: string): string {
   if (!text || typeof text !== 'string') return text || ''
-  // Normalize to NFC and strip zero-width characters so NFD mojibake (e.g. A\u0303[) heals reliably
-  let out = text.normalize('NFC').replace(/[\u200B-\u200D\uFEFF]/g, '')
+  // Normalize to NFC, strip internal model/tool tags, and strip zero-width characters
+  let out = stripInternalControlTags(text).normalize('NFC').replace(/[\u200B-\u200D\uFEFF]/g, '')
 
   // 1. Preserve URLs so their slashes, underscores, and characters are never altered
   const urls: string[] = []
