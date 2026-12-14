@@ -145,8 +145,8 @@ export const ROUTES: RouteMeta[] = [
   },
   {
     path: '/crash-course',
-    title: 'CBSE Crash Course Class 9–12 | Full Syllabus in 60 Days | Anaxly',
-    description: `Live 1-on-1 AI tutoring for CBSE Classes 9–12: the whole syllabus in 45 days, then 15 days of revision, with weekly and monthly mock tests. From ${inr(
+    title: 'CBSE Crash Course for Class 9–12 | 60-Day Plan | Anaxly',
+    description: `Prepare for CBSE exams with a 60-day crash course for Classes 9–12. Live 1-on-1 AI classes, syllabus revision and mock tests. Fees from ${inr(
       Math.min(...CRASH_COURSES.map((c) => c.price)),
     )}.`,
     jsonLd: [crashCourseJsonLd],
@@ -154,8 +154,8 @@ export const ROUTES: RouteMeta[] = [
   ...CRASH_COURSES.map(
     (c): RouteMeta => ({
       path: `/crash-course/class-${c.cls}`,
-      title: `CBSE Class ${c.cls} Crash Course – 60 Days, ${inr(c.price)} | Anaxly`,
-      description: `CBSE Class ${c.cls} crash course: the whole syllabus in 45 days of live 1-on-1 AI tutoring, then 15 days of revision with board-pattern mock tests. One fee of ${inr(c.price)}.`,
+      title: `CBSE Class ${c.cls} Crash Course | 60 Days, ${inr(c.price)} | Anaxly`,
+      description: `Crash course for Class ${c.cls} CBSE: 45 days of syllabus coverage and 15 days of revision. Live 1-on-1 AI classes, past-year questions and mock tests. ${inr(c.price)}.`,
       jsonLd: [classCourseJsonLd(c), breadcrumbs(HOME_CRUMB, ['Crash Course', '/crash-course'], [`Class ${c.cls}`, `/crash-course/class-${c.cls}`])],
     }),
   ),
@@ -167,20 +167,20 @@ export const ROUTES: RouteMeta[] = [
   },
   {
     path: '/cbse-board-exam',
-    title: 'CBSE Board Exam Preparation for Class 10 & 12 | Anaxly',
-    description: 'CBSE Class 10 and 12 board exam preparation: a 15-day revision plan, how step marking works, and a 60-day crash course.',
+    title: 'CBSE Exam Preparation for Class 10 & 12 | Anaxly',
+    description: 'Plan your CBSE board exam preparation for Class 10 and 12. Explore a 15-day revision plan, CBSE marking scheme guidance and 60-day crash courses.',
     jsonLd: [breadcrumbs(HOME_CRUMB, BOARD_CRUMB)],
   },
   {
     path: '/cbse-board-exam/revision-plan',
-    title: '15-Day CBSE Board Exam Revision Plan (Class 10 & 12) | Anaxly',
-    description: 'A day-by-day 15-day revision plan for CBSE Class 10 and 12 Maths and Science: find weak chapters, fix them, practise past-year questions, then full timed papers.',
+    title: 'CBSE Class 10 & 12 Revision Plan | 15-Day Schedule | Anaxly',
+    description: 'Follow a 15-day CBSE exam preparation plan for Class 10 and 12 Maths and Science. Revise weak chapters, practise past-year questions and take timed papers.',
     jsonLd: [breadcrumbs(HOME_CRUMB, BOARD_CRUMB, ['15-day revision plan', '/cbse-board-exam/revision-plan'])],
   },
   {
     path: '/cbse-board-exam/marking-scheme',
-    title: 'How CBSE Step Marking Works – Where Marks Are Won and Lost | Anaxly',
-    description: 'How CBSE board answers are marked step by step: which steps earn marks, why students lose marks they deserve, and how to practise against the marking scheme.',
+    title: 'CBSE Marking Scheme: Class 10 & 12 Step Marking | Anaxly',
+    description: 'Understand the CBSE board exam marking scheme for Class 10 and 12: how steps earn marks, common answer-writing mistakes and how to practise with marking keys.',
     jsonLd: [breadcrumbs(HOME_CRUMB, BOARD_CRUMB, ['Step marking', '/cbse-board-exam/marking-scheme'])],
   },
   {
